@@ -67,33 +67,36 @@ key, so it can encapsulate to it in message_1. Builds on `draft-pocero-authkem-i
 Four variants, each the PQ analogue of one RFC 9528 method. Builds on
 `draft-pocero-authkem-edhoc`.
 
-| §   | Analogue of   | I auth     | R auth       | msg_4         | Extra wire elements                                |
-| --- | ------------- | ---------- | ------------ | ------------- | -------------------------------------------------- |
-| 3.2 | method 1      | sign       | KEM + sign   | optional      | `kem.ct_R` in msg_3                                |
-| 3.3 | method 2      | KEM + sign | sign         | **mandatory** | `kem.ct_I` in msg_4                                |
-| 3.4 | method 3 (v1) | KEM + sign | **KEM only** | **mandatory** | `kem.ct_R` in msg_3, `kem.ct_I` + `MAC_2` in msg_4 |
-| 3.5 | method 3 (v2) | KEM + sign | KEM + sign   | **mandatory** | `kem.ct_R` in msg_3, `kem.ct_I` in msg_4           |
+| §   | Analogue of   | I auth           | R auth            | msg_4         | Extra wire elements                                |
+| --- | ------------- | ---------------- | ----------------- | ------------- | -------------------------------------------------- |
+| 3.2 | method 1      | ML-DSA           | ML-KEM + ML-DSA   | optional      | `kem.ct_R` in msg_3                                |
+| 3.3 | method 2      | ML-KEM + ML-DSA  | ML-DSA            | **mandatory** | `kem.ct_I` in msg_4                                |
+| 3.4 | method 3 (v1) | ML-KEM + ML-DSA  | **ML-KEM only**   | **mandatory** | `kem.ct_R` in msg_3, `kem.ct_I` + `MAC_2` in msg_4 |
+| 3.5 | method 3 (v2) | ML-KEM + ML-DSA  | ML-KEM + ML-DSA   | **mandatory** | `kem.ct_R` in msg_3, `kem.ct_I` in msg_4           |
+
+The draft itself is written against generic `KEM`/`DS` interfaces and names ML-KEM/ML-DSA only
+as examples (§1, §3.1), with no parameter sets; the prototype uses ML-KEM-512 and ML-DSA-44.
 
 ```
-§3.2  I signs — R KEM & signs
+§3.2  I ML-DSA — R ML-KEM + ML-DSA
  |            METHOD, SUITES_I, kem.pk_eph, C_I, EAD_1            |
  |kem.ct_eph, Enc(KEYSTREAM_2, C_R, ID_CRED_R, EAD_2, SIGNATURE_2)|
  |          kem.ct_R, AEAD(ID_CRED_I, SIGNATURE_3, EAD_3)         |
  |                          AEAD(EAD_4)                           |   optional
 
-§3.3  I KEM & signs — R signs
+§3.3  I ML-KEM + ML-DSA — R ML-DSA
  |            METHOD, SUITES_I, kem.pk_eph, C_I, EAD_1            |
  |kem.ct_eph, Enc(KEYSTREAM_2, C_R, ID_CRED_R, EAD_2, SIGNATURE_2)|
  |               AEAD(ID_CRED_I, EAD_3, SIGNATURE_3)              |
  |                      kem.ct_I, AEAD(EAD_4)                     |   MANDATORY
 
-§3.4  both KEM & sign, v1
+§3.4  I ML-KEM + ML-DSA — R ML-KEM only (v1)
  |            METHOD, SUITES_I, kem.pk_eph, C_I, EAD_1            |
  |      kem.ct_eph, Enc(KEYSTREAM_2, C_R, ID_CRED_R, EAD_2)       |
  |         kem.ct_R, AEAD(ID_CRED_I, EAD_3, SIGNATURE_3)          |
  |                 kem.ct_I, AEAD(EAD_4, MAC_2)                   |   MANDATORY
 
-§3.5  both KEM & sign, v2
+§3.5  both ML-KEM + ML-DSA (v2)
  |            METHOD, SUITES_I, kem.pk_eph, C_I, EAD_1            |
  |kem.ct_eph, Enc(KEYSTREAM_2, C_R, ID_CRED_R, EAD_2, SIGNATURE_2)|
  |         kem.ct_R, AEAD(ID_CRED_I, EAD_3, SIGNATURE_3)          |
@@ -228,7 +231,7 @@ The two RFC 9528 columns are **measured**, not estimated: `test_mixed_methods_ar
 (`lib/src/lib.rs:1265`) drives all four classical methods end to end on suite 2 with
 `CredentialTransfer::ByReference` and no EAD, and asserts the message_2/message_3 lengths.
 
-| Message   | RFC 9528 m3 (stat-stat) | RFC 9528 m0 (sig-sig) | §3.5 (both KEM & sign) | §2 IKR           |
+| Message   | RFC 9528 m3 (stat-stat) | RFC 9528 m0 (sig-sig) | §3.5 (both ML-KEM + ML-DSA) | §2 IKR           |
 | --------- | ----------------------- | --------------------- | ---------------------- | ---------------- |
 | message_1 | ~37 B                   | ~37 B                 | ~806 B                 | ~1577 B          |
 | message_2 | **45 B** (measured)     | **102 B** (measured)  | ~3220 B                | ~815 B           |
@@ -242,7 +245,7 @@ that methods 0–2 work (§4), that column is a real baseline the prototype can 
 against rather than a paper estimate.
 
 A `CRED` transferred by value grows from ~107 B to ~2.2 KB (ML-DSA-44 pk 1312 B + ML-KEM-512
-ek 800 B for the KEM & sign variants, where a peer needs _two_ long-term public keys under one
+ek 800 B for the ML-KEM + ML-DSA variants, where a peer needs _two_ long-term public keys under one
 `ID_CRED`).
 
 For reference, this is well past a single 6LoWPAN/802.15.4 frame (127 B) and past the
@@ -716,11 +719,11 @@ stalls or changes direction.
    step, add `Kem` variants to the four `*MethodSpecifics` enums and to `ResponderIdentity` /
    `InitiatorIdentity` / `PrepareMessage2Details`, and extend `check_initiator_identity`. Decide
    the hax exclusion (§5.7) before writing the module, not after.
-9. **Implement §3.5 first** (both KEM & sign, v2). Rationale: it exercises the full
+9. **Implement §3.5 first** (both ML-KEM + ML-DSA, v2). Rationale: it exercises the full
    three-stage `PRK` ladder, both new cleartext elements (`kem.ct_R`, `kem.ct_I`), the
    mandatory message*4 and the `prk_out`-timing change — i.e. it is the \_maximal* variant,
    so everything else becomes a subset. §2 IKR is the easiest but exercises the least.
-   Because §3.5 is "KEM & sign" on both sides, it also proves out the `kem.rs` + `sig.rs`
+   Because §3.5 is ML-KEM + ML-DSA on both sides, it also proves out the `kem.rs` + `sig.rs`
    composition, which is the part of the design most likely to need rework.
 10. **Extend the state machine** for deferred `prk_out` and the message_4 cleartext prefix.
 11. **Write down the CBOR encodings we chose** as we go, and emit test vectors from the
