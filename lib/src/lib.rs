@@ -2007,9 +2007,8 @@ mod test {
         // bstr header(3) + kem.ct_R(768) + bstr header(3) + CIPHERTEXT_3(2440), where
         // PLAINTEXT_3 is ID_CRED_I(1) + bstr header(3) + SIGNATURE_3(2420) and the tag is 16
         assert_eq!(message_3.len(), 3214);
-        // bstr header(1) + empty PLAINTEXT_4 + an 8-byte tag: message_4 has not been moved to
-        // the suite's 16-byte tag yet -- a prototype gap, closed by commit 19.
-        assert_eq!(message_4.len(), 9);
+        // bstr header(1) + empty PLAINTEXT_4 + the suite's 16-byte tag
+        assert_eq!(message_4.len(), 17);
 
         // The classical baseline, same credentials-by-reference and no EAD.
         let i: BytesP256ElemLen = I.try_into().unwrap();
@@ -2078,7 +2077,7 @@ mod test {
             "| Static KEM | ML-KEM-512 |\n",
             "| Signature | ML-DSA-44 |\n",
             "| Hash | SHA-256 (the draft's suites select SHAKE256; both are 32-byte) |\n",
-            "| AEAD | AES-CCM-16-128-128, 16-byte tag, on any message with a KEM prefix |\n",
+            "| AEAD | AES-CCM-16-128-128, 16-byte tag on message_3 and message_4 |\n",
             "| Credentials | by reference (`ID_CRED` = `kid`) |\n",
             "| EAD | absent in all messages |\n",
             "\n",
@@ -2089,13 +2088,25 @@ mod test {
         ));
 
         let variants = [
-            (EDHOCMethod::PqSigKemsig, "3.2", "I signs; R KEM + signs"),
-            (EDHOCMethod::PqKemsigSig, "3.3", "I KEM + signs; R signs"),
-            (EDHOCMethod::PqKemsigKem, "3.4", "I KEM + signs; R KEM only"),
+            (
+                EDHOCMethod::PqSigKemsig,
+                "3.2",
+                "I ML-DSA; R ML-KEM + ML-DSA",
+            ),
+            (
+                EDHOCMethod::PqKemsigSig,
+                "3.3",
+                "I ML-KEM + ML-DSA; R ML-DSA",
+            ),
+            (
+                EDHOCMethod::PqKemsigKem,
+                "3.4",
+                "I ML-KEM + ML-DSA; R ML-KEM only",
+            ),
             (
                 EDHOCMethod::PqKemsigKemsig,
                 "3.5",
-                "I and R both KEM + sign",
+                "I and R both ML-KEM + ML-DSA",
             ),
         ];
 
@@ -2651,11 +2662,12 @@ mod test {
     fn test_pq_suite_is_negotiable() {
         use lakers_shared::EDHOCSuite;
 
-        let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
+        let mut crypto = default_crypto();
+        let (cred_r, r_identity) = pq_material(&mut crypto, PqAuthMode::KemSign, 0x32);
 
         let initiator = EdhocInitiator::new(
             default_crypto(),
-            EDHOCMethod::StatStat,
+            EDHOCMethod::PqSigKemsig,
             EDHOCSuite::PqCipherSuite,
         );
         assert_eq!(
@@ -2666,18 +2678,69 @@ mod test {
         let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
 
         // SUITES_I is a single suite above 23, so it takes the two-byte encoding.
-        assert_eq!(&message_1.as_slice()[1..3], &[0x18, 60]);
+        assert_eq!(&message_1.as_slice()[2..4], &[0x18, 60]);
 
-        let responder = EdhocResponder::new(
-            default_crypto(),
-            ResponderIdentity::StaticDh {
-                r: R.try_into().expect("Wrong length of responder private key"),
-            },
-            cred_r,
-        );
+        let responder =
+            EdhocResponder::new(default_crypto(), ResponderIdentity::Pq(r_identity), cred_r);
         responder
             .process_message_1(&message_1)
             .expect("the backend advertises this suite, so it must be accepted");
+    }
+
+    #[cfg(feature = "pq")]
+    #[cfg(feature = "test-ead-none")]
+    #[test]
+    fn test_pq_method_and_suite_are_locked() {
+        use lakers_shared::EDHOCSuite;
+
+        let classical_on_pq_suite = EdhocInitiator::new(
+            default_crypto(),
+            EDHOCMethod::StatStat,
+            EDHOCSuite::PqCipherSuite,
+        );
+        assert_eq!(
+            classical_on_pq_suite
+                .prepare_message_1(None, &EadItems::new())
+                .unwrap_err(),
+            EDHOCError::UnsupportedCipherSuite
+        );
+
+        let pq_on_classical_suite = EdhocInitiator::new(
+            default_crypto(),
+            EDHOCMethod::PqSigKemsig,
+            EDHOCSuite::CipherSuite2,
+        );
+        assert_eq!(
+            pq_on_classical_suite
+                .prepare_message_1(None, &EadItems::new())
+                .unwrap_err(),
+            EDHOCError::UnsupportedCipherSuite
+        );
+
+        let initiator = EdhocInitiator::new(
+            default_crypto(),
+            EDHOCMethod::PqSigKemsig,
+            EDHOCSuite::PqCipherSuite,
+        );
+        let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        assert_eq!(&message_1.as_slice()[2..4], &[0x18, 60]);
+        let mut on_suite_2 = BufferMessage1::new();
+        on_suite_2
+            .extend_from_slice(&message_1.as_slice()[..2])
+            .unwrap();
+        on_suite_2.push(EDHOCSuite::CipherSuite2 as u8).unwrap();
+        on_suite_2
+            .extend_from_slice(&message_1.as_slice()[4..])
+            .unwrap();
+
+        let mut crypto = default_crypto();
+        let (cred_r, r_identity) = pq_material(&mut crypto, PqAuthMode::KemSign, 0x32);
+        let responder =
+            EdhocResponder::new(default_crypto(), ResponderIdentity::Pq(r_identity), cred_r);
+        assert_eq!(
+            responder.process_message_1(&on_suite_2).unwrap_err(),
+            EDHOCError::UnsupportedCipherSuite
+        );
     }
 
     /// The PSK path above rejected an empty message_3 already; the sig and stat paths reach

@@ -167,9 +167,9 @@ fn r_process_message_1_pq(
     let (_method, suites_i, pk_eph, c_i, ead_1) =
         parse_message_1_sized::<ML_KEM_ENCAPS_KEY_LEN>(message_1)?;
 
-    if !crypto
-        .supported_suites()
-        .contains(&suites_i[suites_i.len() - 1])
+    let selected_suite = suites_i[suites_i.len() - 1];
+    if !crypto.supported_suites().contains(&selected_suite)
+        || !method_fits_suite(method, selected_suite)
     {
         return Err(EDHOCError::UnsupportedCipherSuite);
     }
@@ -190,6 +190,11 @@ fn r_process_message_1_pq(
         c_i,
         ead_1,
     ))
+}
+
+#[cfg(feature = "pq")]
+fn method_fits_suite(method: EDHOCMethod, suite: u8) -> bool {
+    method.pq_modes().is_some() == (suite == EDHOCSuite::PqCipherSuite as u8)
 }
 
 pub fn r_process_message_1(
@@ -230,10 +235,12 @@ pub fn r_process_message_1(
                 // constant: the constant is a single hardcoded entry, so a backend supporting
                 // anything else -- as the rustcrypto one does once `pq` is on -- would have had
                 // its selection rejected here.
-                if crypto
-                    .supported_suites()
-                    .contains(&suites_i[suites_i.len() - 1])
-                {
+                let selected_suite = suites_i[suites_i.len() - 1];
+                #[cfg(feature = "pq")]
+                if !method_fits_suite(method, selected_suite) {
+                    return Err(EDHOCError::UnsupportedCipherSuite);
+                }
+                if crypto.supported_suites().contains(&selected_suite) {
                     // hash message_1 and save the hash to the state to avoid saving the whole message
                     let h_message_1 = crypto.sha256_digest(message_1.as_slice());
                     Ok((
@@ -499,6 +506,11 @@ pub fn r_verify_message_3(
             prk_out_timing: timing,
             #[cfg(feature = "pq")]
             pq_message_4: verified.pq_message_4,
+            #[cfg(feature = "pq")]
+            pq_suite: matches!(
+                state.method_specifics,
+                ProcessingM3MethodSpecifics::Pq { .. }
+            ),
         },
         match timing {
             PrkOutTiming::AtMessage3 => Some(prk_out),
@@ -567,6 +579,13 @@ pub fn r_prepare_message_4(
 
     // compute ciphertext_4
     let plaintext_4 = encode_plaintext_4(&ead_4)?;
+    #[cfg(feature = "pq")]
+    let message_4 = if state.pq_suite {
+        encrypt_message_4_pq(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4, None)?
+    } else {
+        encrypt_message_4::<CcmTagLen8>(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?
+    };
+    #[cfg(not(feature = "pq"))]
     let message_4 =
         encrypt_message_4::<CcmTagLen8>(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?;
 
@@ -612,6 +631,11 @@ pub fn i_prepare_message_1(
     };
     #[cfg(not(feature = "pq"))]
     let eph_pk: &[u8] = &state.g_x[..];
+
+    #[cfg(feature = "pq")]
+    if !method_fits_suite(state.method, state.suites_i[state.suites_i.len() - 1]) {
+        return Err(EDHOCError::UnsupportedCipherSuite);
+    }
 
     let message_1 = encode_message_1(state.method, &state.suites_i, eph_pk, c_i, &ead_1)?;
 
@@ -818,6 +842,11 @@ pub fn i_prepare_message_3(
             prk_out_timing: timing,
             #[cfg(feature = "pq")]
             pq_message_4: prepared.pq_message_4,
+            #[cfg(feature = "pq")]
+            pq_suite: matches!(
+                state.method_specifics,
+                ProcessedM2MethodSpecifics::Pq { .. }
+            ),
         },
         prepared.message_3,
         match timing {
@@ -845,6 +874,13 @@ pub fn i_process_message_4(
         ));
     }
 
+    #[cfg(feature = "pq")]
+    let plaintext_4 = if state.pq_suite {
+        decrypt_message_4_pq(crypto, &state.prk_4e3m, &state.th_4, message_4)?
+    } else {
+        decrypt_message_4::<CcmTagLen8>(crypto, &state.prk_4e3m, &state.th_4, message_4)?
+    };
+    #[cfg(not(feature = "pq"))]
     let plaintext_4 =
         decrypt_message_4::<CcmTagLen8>(crypto, &state.prk_4e3m, &state.th_4, &message_4)?;
     let decoded_p4_res = decode_plaintext_4(&plaintext_4);

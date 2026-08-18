@@ -1066,6 +1066,8 @@ pub struct ProcessedM3 {
     /// Set exactly when `prk_out_timing` is `AtMessage4`.
     #[cfg(feature = "pq")]
     pub pq_message_4: Option<PqMessage4R>,
+    #[cfg(feature = "pq")]
+    pub pq_suite: bool,
 }
 
 #[derive(Debug)]
@@ -1080,6 +1082,8 @@ pub struct WaitM4 {
     /// Set exactly when `prk_out_timing` is `AtMessage4`.
     #[cfg(feature = "pq")]
     pub pq_message_4: Option<PqMessage4I>,
+    #[cfg(feature = "pq")]
+    pub pq_suite: bool,
 }
 
 impl WaitM4 {
@@ -1103,6 +1107,8 @@ impl WaitM4 {
             prk_out_timing: PrkOutTiming::AtMessage3,
             #[cfg(feature = "pq")]
             pq_message_4: None,
+            #[cfg(feature = "pq")]
+            pq_suite: false,
         }
     }
 }
