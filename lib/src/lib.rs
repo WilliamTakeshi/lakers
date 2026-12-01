@@ -1812,6 +1812,84 @@ mod test {
         assert_eq!((m1, m2, m3, m4), (808, 3196, 3206, 780));
     }
 
+    /// §3.4 end to end: the Responder authenticates by KEM *alone*, with no signature at any
+    /// point, and the Initiator with a KEM and a signature.
+    ///
+    /// The most unusual of the four. PLAINTEXT_2 carries `ID_CRED_R` and no authenticator --
+    /// there is nothing to key one with, since `ss_R` does not exist until the Initiator
+    /// encapsulates. The Responder's `MAC_2` is keyed by `PRK_4e3m` and travels *inside*
+    /// message_4, so it is not authenticated to the Initiator until the last message. See D11.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_handshake_kemsig_kem() {
+        let [m1, m2, m3, m4] = pq_handshake(LAKEMethod::PqKemsigKem);
+
+        assert_eq!(m1, 808);
+        // No SIGNATURE_2 at all: bstr header(3) + kem.ct_eph(768) + a CIPHERTEXT_2 that is
+        // just C_R and ID_CRED_R. The one message in all of §3 that stays under a kilobyte.
+        assert_eq!(m2, 773);
+        // message_3 is §3.2's: kem.ct_R in front of a signed PLAINTEXT_3.
+        assert_eq!(m3, 3206);
+        // message_4 is §3.3's 780 plus the 9 bytes of bstr(MAC_2): 8 bytes of MAC and its
+        // one-byte header.
+        assert_eq!(m4, 789);
+    }
+
+    /// §3.4's `MAC_2` is the *only* thing binding the Responder to its credential, so the
+    /// check has to be real rather than incidental.
+    ///
+    /// Flipping a bit on the wire proves nothing: CIPHERTEXT_4's AEAD tag catches it first and
+    /// the MAC is never reached. This test instead rebuilds message_4 with a valid tag and a
+    /// wrong `MAC_2`, by recovering `PRK_4e3m` the way the Initiator does -- decapsulating the
+    /// real `kem.ct_I` with the Initiator's own key -- and re-encrypting under it.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_kem_only_responder_rejects_forged_mac_2() {
+        use lakers_shared::crypto::{hkdf_extract, kem_decapsulate};
+
+        let PqAtMessage3 {
+            initiator,
+            message_3,
+            cred_i,
+            responder,
+            ..
+        } = pq_to_message_3(LAKEMethod::PqKemsigKem);
+        let (responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
+        let (responder, _) = responder.verify_message_3(cred_i).unwrap();
+        let (_responder, message_4) = responder.prepare_message_4(&EadItems::new()).unwrap();
+
+        let mut crypto = default_crypto();
+        let pq = initiator.state.pq_message_4.clone().unwrap();
+        let th_4 = initiator.state.th_4;
+        let (kem_ct_i, _) = crate::lake::strip_kem_ct(&message_4).unwrap();
+        let ss_i = kem_decapsulate(&pq.kem_dk, &kem_ct_i);
+        let prk_4e3m = hkdf_extract(&mut crypto, &pq.salt_4e3m, &ss_i);
+
+        // PLAINTEXT_4 for §3.4 with no EAD is exactly bstr(MAC_2); an all-zero MAC will do.
+        let mut plaintext_4 = BufferPlaintext4::new();
+        plaintext_4.extend_from_slice(&[0x40 + 8]).unwrap();
+        plaintext_4.extend_from_slice(&[0u8; 8]).unwrap();
+        let forged = crate::lake::encrypt_message_4_pq(
+            &mut crypto,
+            &prk_4e3m,
+            &th_4,
+            &plaintext_4,
+            Some(&kem_ct_i),
+        )
+        .unwrap();
+        assert_eq!(forged.len(), message_4.len(), "same shape, different MAC_2");
+
+        // The genuine message_4 is accepted by the same path in test_pq_handshake_kemsig_kem,
+        // so this rejection is the MAC_2 check and not a malformed message.
+        assert_eq!(
+            initiator
+                .process_message_4(&forged)
+                .map(|_| ())
+                .unwrap_err(),
+            LAKEError::MacVerificationFailed
+        );
+    }
+
     /// The methods that defer `PRK_out` to message_4 must refuse to finish without it: there
     /// would be no output key at all. §3.2 is unaffected and still allows it.
     #[cfg(feature = "pq")]

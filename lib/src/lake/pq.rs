@@ -36,12 +36,13 @@ use lakers_shared::crypto::{
     hkdf_extract, kem_decapsulate, kem_encapsulate, mldsa_sign, verify_signature, Cal, TryCryptoRng,
 };
 use lakers_shared::{
-    decode_plaintext_2_sig, decode_plaintext_3_sig, decode_plaintext_4, BufferMessage3,
-    BufferMessage4, BufferPlaintext2, BufferSignature, BytesHashLen, BytesKemDecapsKey,
-    BytesKemEncapsKey, BytesMacSig, BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential,
-    CredentialKey, CredentialTransfer, EadItems, LAKEError, LAKESuite, ParsedMessage2Details,
-    PqAuthMode, PqMessage4I, PqMessage4R, ProcessedM2, ProcessedM2MethodSpecifics, ProcessedM3,
-    ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
+    decode_plaintext_2_no_auth, decode_plaintext_2_sig, decode_plaintext_3_sig,
+    decode_plaintext_4_pq, BufferMessage3, BufferMessage4, BufferPlaintext2, BufferPlaintext4,
+    BufferSignature, BytesHashLen, BytesKemDecapsKey, BytesKemEncapsKey, BytesMac2, BytesMacSig,
+    BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential, CredentialKey, CredentialTransfer,
+    EadItems, LAKEError, LAKESuite, ParsedMessage2Details, PqAuthMode, PqDeferredMac2, PqMessage4I,
+    PqMessage4R, ProcessedM2, ProcessedM2MethodSpecifics, ProcessedM3, ProcessingM2,
+    ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
     WaitM3MethodSpecifics, WaitM4,
 };
 
@@ -91,41 +92,48 @@ pub(crate) fn r_prepare_message_2_pq(
 ) -> Result<PreparedMessage2, LAKEError> {
     credential_keys(&cred_r, r_mode)?;
 
-    // A Responder that authenticates by KEM alone (§3.4) sends no signature here.
-    if !r_mode.signs() {
-        return Err(LAKEError::UnsupportedMethod);
-    }
-    let dsa_sk = dsa_sk.ok_or(LAKEError::MissingIdentity)?;
-
     let id_cred_r = match cred_transfer {
         CredentialTransfer::ByValue => cred_r.by_value()?,
         CredentialTransfer::ByReference => cred_r.by_kid()?,
     };
 
-    let mac_2: BytesMacSig = compute_mac_2(
-        crypto,
-        prk_2e,
-        c_r,
-        id_cred_r.as_full_value(),
-        cred_r.bytes.as_slice(),
-        th_2,
-        ead_2,
-    )?;
+    let (plaintext_2, deferred_mac_2) = if r_mode.signs() {
+        let dsa_sk = dsa_sk.ok_or(LAKEError::MissingIdentity)?;
 
-    let sig_structure = encode_sig_structure(
-        id_cred_r.as_full_value(),
-        th_2,
-        cred_r.bytes.as_slice(),
-        ead_2,
-        &mac_2,
-    )?;
-    let signature_2: BufferSignature = mldsa_sign(crypto, dsa_sk, sig_structure.as_slice())?;
+        let mac_2: BytesMacSig = compute_mac_2(
+            crypto,
+            prk_2e,
+            c_r,
+            id_cred_r.as_full_value(),
+            cred_r.bytes.as_slice(),
+            th_2,
+            ead_2,
+        )?;
 
-    let plaintext_2 = encode_plaintext_2(
-        c_r,
-        Some((id_cred_r.as_encoded_value(), &signature_2.into())),
-        ead_2,
-    )?;
+        let sig_structure = encode_sig_structure(
+            id_cred_r.as_full_value(),
+            th_2,
+            cred_r.bytes.as_slice(),
+            ead_2,
+            &mac_2,
+        )?;
+        let signature_2: BufferSignature = mldsa_sign(crypto, dsa_sk, sig_structure.as_slice())?;
+
+        let plaintext_2 = encode_plaintext_2(
+            c_r,
+            Some((id_cred_r.as_encoded_value(), &signature_2.into())),
+            ead_2,
+        )?;
+        (plaintext_2, None)
+    } else {
+        // §3.4: there is nothing to authenticate with yet, but the Initiator still needs
+        // ID_CRED_R to know which static key to encapsulate to. MAC_2 is keyed by PRK_4e3m,
+        // which does not exist until message_4, so its inputs have to survive until then.
+        let plaintext_2 = encode_plaintext_2_kem_only(c_r, id_cred_r.as_encoded_value(), ead_2)?;
+        let deferred_mac_2 =
+            PqDeferredMac2::new(c_r, id_cred_r.as_full_value(), cred_r.bytes.as_slice())?;
+        (plaintext_2, Some(deferred_mac_2))
+    };
     let th_3 = compute_th_3(crypto, th_2, &plaintext_2, Some(cred_r.bytes.as_slice()));
 
     Ok(PreparedMessage2 {
@@ -140,8 +148,71 @@ pub(crate) fn r_prepare_message_2_pq(
             prk_2e: *prk_2e,
             th_2: *th_2,
             kem_dk: kem_dk.copied(),
+            deferred_mac_2,
         },
     })
+}
+
+/// `PLAINTEXT_2 = (C_R, ID_CRED_R, ?EAD_2)` for §3.4's KEM-only Responder, which has no
+/// `Signature_or_MAC_2` to put beside `ID_CRED_R`.
+fn encode_plaintext_2_kem_only(
+    c_r: ConnId,
+    id_cred_r: &[u8],
+    ead_2: &EadItems,
+) -> Result<BufferPlaintext2, LAKEError> {
+    let mut plaintext_2 = BufferPlaintext2::new();
+    plaintext_2
+        .extend_from_slice(c_r.as_cbor())
+        .map_err(|_| LAKEError::EncodingError)?;
+    plaintext_2
+        .extend_from_slice(id_cred_r)
+        .map_err(|_| LAKEError::EncodingError)?;
+    ead_2.encode(&mut plaintext_2)?;
+    Ok(plaintext_2)
+}
+
+/// `PLAINTEXT_4 = (MAC_2, ?EAD_4)` for §3.4, and RFC 9528's `?EAD_4` for everything else.
+fn encode_plaintext_4_pq(
+    mac_2: Option<&BytesMac2>,
+    ead_4: &EadItems,
+) -> Result<BufferPlaintext4, LAKEError> {
+    let Some(mac_2) = mac_2 else {
+        return encode_plaintext_4(ead_4);
+    };
+
+    let mut plaintext_4 = BufferPlaintext4::new();
+    plaintext_4
+        .push(0x40 | mac_2.len() as u8)
+        .map_err(|_| LAKEError::EncodingError)?;
+    plaintext_4
+        .extend_from_slice(mac_2)
+        .map_err(|_| LAKEError::EncodingError)?;
+    ead_4.encode(&mut plaintext_4)?;
+    Ok(plaintext_4)
+}
+
+/// §3.4's `MAC_2 = LAKE-KDF(PRK_4e3m, 2, (C_R, ID_CRED_R, TH_4, CRED_R, EAD_4), mac_length_2)`.
+///
+/// This is `compute_mac_2` reused verbatim with `TH_4`/`EAD_4` where `TH_2`/`EAD_2` normally
+/// go -- the normalization rule applied one more time: same construction, keyed by the
+/// most-derived PRK available, which here is the only one that exists. The draft's context
+/// omits `CRED_R`; keeping it matches RFC 9528 and the rest of this implementation (see D2).
+fn deferred_mac_2(
+    crypto: &mut impl Cal,
+    prk_4e3m: &BytesHashLen,
+    d: &PqDeferredMac2,
+    th_4: &BytesHashLen,
+    ead_4: &EadItems,
+) -> Result<BytesMac2, LAKEError> {
+    compute_mac_2(
+        crypto,
+        prk_4e3m,
+        d.c_r,
+        d.id_cred_r.as_slice(),
+        d.cred_r.as_slice(),
+        th_4,
+        ead_4,
+    )
 }
 
 /// Decrypt and decode message_3, deriving `PRK_3e2m` from its `kem.ct_R` prefix first, and
@@ -166,6 +237,7 @@ pub(crate) fn r_parse_message_3_pq(
         prk_2e,
         th_2,
         kem_dk,
+        deferred_mac_2,
     } = &state.method_specifics
     else {
         // FIXME: not an error so much as a lack of agreement between peers.
@@ -195,6 +267,7 @@ pub(crate) fn r_parse_message_3_pq(
                 i_mode: *i_mode,
                 signature_3,
                 id_cred_i: id_cred_i.clone(),
+                deferred_mac_2: deferred_mac_2.clone(),
             },
             id_cred: id_cred_i,
             plaintext_3,
@@ -209,11 +282,14 @@ pub(crate) fn i_parse_message_2_pq(
     i_mode: PqAuthMode,
     r_mode: PqAuthMode,
 ) -> Result<DecodedMessage2, LAKEError> {
-    if !r_mode.signs() {
-        return Err(LAKEError::UnsupportedMethod);
-    }
-
-    let (c_r, id_cred_r, signature_2, ead_2) = decode_plaintext_2_sig(plaintext_2, SUITE)?;
+    let (c_r, id_cred_r, signature_2, ead_2) = if r_mode.signs() {
+        let (c_r, id_cred_r, signature_2, ead_2) = decode_plaintext_2_sig(plaintext_2, SUITE)?;
+        (c_r, id_cred_r, Some(signature_2), ead_2)
+    } else {
+        // §3.4: PLAINTEXT_2 carries no authenticator at all, but still an ID_CRED_R.
+        let (c_r, id_cred_r, ead_2) = decode_plaintext_2_no_auth(plaintext_2)?;
+        (c_r, id_cred_r, None, ead_2)
+    };
     Ok(DecodedMessage2 {
         method_specifics: ProcessingM2MethodSpecifics::Pq {
             i_mode,
@@ -275,6 +351,7 @@ pub(crate) fn i_verify_message_2_pq(
             &state.ead_2,
             &mac_2,
         )?;
+        let signature_2 = signature_2.as_ref().ok_or(LAKEError::ParsingError)?;
         verify_signature(
             crypto,
             SUITE,
@@ -283,6 +360,16 @@ pub(crate) fn i_verify_message_2_pq(
             signature_2.as_slice(),
         )?;
     }
+
+    // §3.4: the Responder's MAC_2 is still to come, in message_4.
+    let deferred_mac_2 = match r_mode.signs() {
+        true => None,
+        false => Some(PqDeferredMac2::new(
+            state.c_r,
+            id_cred_r.as_full_value(),
+            valid_cred_r.bytes.as_slice(),
+        )?),
+    };
 
     let (prk_3e2m, kem_ct_r) = match kem_pk.filter(|_| r_mode.uses_kem()) {
         Some(kem_pk) => {
@@ -302,7 +389,11 @@ pub(crate) fn i_verify_message_2_pq(
     );
 
     Ok(VerifiedMessage2 {
-        method_specifics: ProcessedM2MethodSpecifics::Pq { i_mode, kem_ct_r },
+        method_specifics: ProcessedM2MethodSpecifics::Pq {
+            i_mode,
+            kem_ct_r,
+            deferred_mac_2,
+        },
         prk_3e2m,
         // PRK_3e2m either way, but for two different reasons. §3.2's Initiator signs, so
         // PRK_4e3m *equals* PRK_3e2m exactly as in RFC 9528's signature methods. An Initiator
@@ -329,7 +420,12 @@ pub(crate) fn i_prepare_message_3_pq(
     kem_dk: Option<&BytesKemDecapsKey>,
     ead_3: &EadItems,
 ) -> Result<(PreparedMessage3, Option<PqMessage4I>), LAKEError> {
-    let ProcessedM2MethodSpecifics::Pq { i_mode, kem_ct_r } = &state.method_specifics else {
+    let ProcessedM2MethodSpecifics::Pq {
+        i_mode,
+        kem_ct_r,
+        deferred_mac_2,
+    } = &state.method_specifics
+    else {
         // FIXME: not an error so much as a lack of agreement between peers.
         return Err(LAKEError::UnsupportedMethod);
     };
@@ -341,6 +437,7 @@ pub(crate) fn i_prepare_message_3_pq(
         Some(PqMessage4I {
             salt_4e3m: compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3),
             kem_dk: *kem_dk.ok_or(LAKEError::MissingIdentity)?,
+            deferred_mac_2: deferred_mac_2.clone(),
         })
     } else {
         None
@@ -406,6 +503,7 @@ pub(crate) fn r_verify_message_3_pq(
         i_mode,
         signature_3,
         id_cred_i,
+        deferred_mac_2,
     } = &state.method_specifics
     else {
         // FIXME: not an error so much as a lack of agreement between peers.
@@ -426,6 +524,7 @@ pub(crate) fn r_verify_message_3_pq(
         Some(PqMessage4R {
             salt_4e3m: compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3),
             kem_ek: kem_pk.ok_or(LAKEError::UnsupportedMethod)?,
+            deferred_mac_2: deferred_mac_2.clone(),
         })
     } else {
         None
@@ -481,7 +580,13 @@ pub(crate) fn r_prepare_message_4_pq(
     let (ss_i, kem_ct_i) = kem_encapsulate(crypto, &pq.kem_ek);
     let prk_4e3m = hkdf_extract(crypto, &pq.salt_4e3m, &ss_i);
 
-    let plaintext_4 = encode_plaintext_4(ead_4)?;
+    // §3.4: this is the first moment the Responder can authenticate itself at all, so MAC_2
+    // rides inside CIPHERTEXT_4 rather than CIPHERTEXT_2.
+    let mac_2 = match &pq.deferred_mac_2 {
+        Some(d) => Some(deferred_mac_2(crypto, &prk_4e3m, d, &state.th_4, ead_4)?),
+        None => None,
+    };
+    let plaintext_4 = encode_plaintext_4_pq(mac_2.as_ref(), ead_4)?;
     let message_4 = encrypt_message_4_pq(
         crypto,
         &prk_4e3m,
@@ -508,7 +613,19 @@ pub(crate) fn i_process_message_4_pq(
     let prk_4e3m = hkdf_extract(crypto, &pq.salt_4e3m, &ss_i);
 
     let plaintext_4 = decrypt_message_4(crypto, &prk_4e3m, &state.th_4, &ciphertext_part)?;
-    let ead_4 = decode_plaintext_4(&plaintext_4)?;
+    let (mac_2, ead_4) = decode_plaintext_4_pq(&plaintext_4, pq.deferred_mac_2.is_some())?;
+
+    // §3.4: until this check passes the Responder has not authenticated itself at any point in
+    // the exchange -- see D11. Note the order: EAD_4 is an input to MAC_2, so it has to be
+    // decoded before the MAC can be recomputed, and is therefore read from an as-yet
+    // unauthenticated peer. CIPHERTEXT_4's AEAD tag has already passed, which is what makes
+    // that safe.
+    if let Some(d) = pq.deferred_mac_2.as_ref() {
+        let expected = deferred_mac_2(crypto, &prk_4e3m, d, &state.th_4, &ead_4)?;
+        if mac_2.ok_or(LAKEError::ParsingError)? != expected {
+            return Err(LAKEError::MacVerificationFailed);
+        }
+    }
 
     Ok((prk_4e3m, ead_4))
 }

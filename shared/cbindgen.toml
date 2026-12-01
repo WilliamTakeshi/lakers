@@ -30,7 +30,7 @@ header = """
 #define _MAX_KDF_CONTENT_LEN_4096
 #define _MAX_BUFFER_LEN_4096
 #define _MAX_CONNID_ENCODED_LEN_24
-#define _MAX_EAD_LEN_4096
+#define _MAX_EAD_LEN_1024
 #define _MAX_CRED_LEN_4096
 #endif
 

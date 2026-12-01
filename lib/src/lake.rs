@@ -1415,7 +1415,7 @@ fn prepend_kem_ct(
 /// This is a separate step rather than part of decryption because of the ordering the KEM
 /// forces: the PRK that decrypts the rest is derived *from* this ciphertext.
 #[cfg(feature = "pq")]
-fn strip_kem_ct(
+pub(crate) fn strip_kem_ct(
     message: &LakeMessageBuffer,
 ) -> Result<(BytesKemCiphertext, LakeMessageBuffer), LAKEError> {
     let mut decoder = CBORDecoder::new(message.as_slice());
