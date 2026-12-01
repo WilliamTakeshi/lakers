@@ -105,16 +105,77 @@ pub struct LakeResponderDone<Crypto: Cal> {
     crypto: Crypto,
 }
 
+/// The post-quantum private keys of one role.
+///
+/// Which keys are present *is* the [`PqAuthMode`], exactly as it is for the public side in
+/// [`CredentialKey`]: there is no separate mode field to disagree with the key material, so a
+/// "signs but holds no signing key" identity cannot be constructed.
+///
+/// Note the size: an ML-KEM-512 decapsulation key is 1632 bytes and an ML-DSA-44 signing key
+/// 2560, so the `KemSign` case is a ~4.2 kB value that the typestate chain moves around.
+/// Acceptable for a host-side prototype, not for the embedded targets.
+#[cfg(feature = "pq")]
+#[derive(Debug)]
+pub enum PqIdentity {
+    Kem {
+        kem_dk: BytesKemDecapsKey,
+    },
+    Sign {
+        dsa_sk: BytesPqSignKey,
+    },
+    KemSign {
+        kem_dk: BytesKemDecapsKey,
+        dsa_sk: BytesPqSignKey,
+    },
+}
+
+#[cfg(feature = "pq")]
+impl PqIdentity {
+    pub fn mode(&self) -> PqAuthMode {
+        match self {
+            PqIdentity::Kem { .. } => PqAuthMode::Kem,
+            PqIdentity::Sign { .. } => PqAuthMode::Sign,
+            PqIdentity::KemSign { .. } => PqAuthMode::KemSign,
+        }
+    }
+
+    pub fn kem_dk(&self) -> Option<&BytesKemDecapsKey> {
+        match self {
+            PqIdentity::Kem { kem_dk } | PqIdentity::KemSign { kem_dk, .. } => Some(kem_dk),
+            PqIdentity::Sign { .. } => None,
+        }
+    }
+
+    pub fn dsa_sk(&self) -> Option<&BytesPqSignKey> {
+        match self {
+            PqIdentity::Sign { dsa_sk } | PqIdentity::KemSign { dsa_sk, .. } => Some(dsa_sk),
+            PqIdentity::Kem { .. } => None,
+        }
+    }
+}
+
 pub enum ResponderIdentity<K> {
-    StatStat { r: BytesP256ElemLen },
-    SigSig { r: K },
+    StatStat {
+        r: BytesP256ElemLen,
+    },
+    SigSig {
+        r: K,
+    },
     Psk,
+    #[cfg(feature = "pq")]
+    Pq(PqIdentity),
 }
 
 pub enum InitiatorIdentity<K> {
-    StatStat { i: BytesP256ElemLen },
-    SigSig { i: K },
+    StatStat {
+        i: BytesP256ElemLen,
+    },
+    SigSig {
+        i: K,
+    },
     Psk,
+    #[cfg(feature = "pq")]
+    Pq(PqIdentity),
 }
 
 #[cfg(not(hax))]
@@ -124,6 +185,8 @@ impl<K> core::fmt::Debug for ResponderIdentity<K> {
             Self::StatStat { .. } => f.debug_struct("StatStat").finish_non_exhaustive(),
             Self::SigSig { .. } => f.debug_struct("SigSig").finish_non_exhaustive(),
             Self::Psk => f.write_str("Psk"),
+            #[cfg(feature = "pq")]
+            Self::Pq(identity) => f.debug_tuple("Pq").field(&identity.mode()).finish(),
         }
     }
 }
@@ -135,6 +198,8 @@ impl<K> core::fmt::Debug for InitiatorIdentity<K> {
             Self::StatStat { .. } => f.debug_struct("StatStat").finish_non_exhaustive(),
             Self::SigSig { .. } => f.debug_struct("SigSig").finish_non_exhaustive(),
             Self::Psk => f.write_str("Psk"),
+            #[cfg(feature = "pq")]
+            Self::Pq(identity) => f.debug_tuple("Pq").field(&identity.mode()).finish(),
         }
     }
 }
@@ -169,6 +234,46 @@ impl_debug!(
     LakeResponderProcessedM3,
     LakeResponderDone,
 );
+
+/// Rejects a Responder identity whose authentication method disagrees with the method
+/// announced in message_1, and on success produces the per-method details
+/// `r_prepare_message_2` needs.
+fn check_responder_identity<'a, K>(
+    method: LAKEMethod,
+    identity: &'a ResponderIdentity<K>,
+    cred_transfer: CredentialTransfer,
+) -> Result<PrepareMessage2Details<'a, K>, LAKEError> {
+    // A post-quantum method fixes the Responder's mode, so the check is that the identity
+    // supplies exactly the key material that mode needs. Handled before the classical table so
+    // that a PQ method paired with a classical identity, or the reverse, falls through to the
+    // error.
+    #[cfg(feature = "pq")]
+    if let Some((_, responder_mode)) = method.pq_modes() {
+        return match identity {
+            ResponderIdentity::Pq(pq) if pq.mode() == responder_mode => {
+                Ok(PrepareMessage2Details::Pq {
+                    mode: responder_mode,
+                    kem_dk: pq.kem_dk(),
+                    dsa_sk: pq.dsa_sk(),
+                    cred_transfer,
+                })
+            }
+            _ => Err(LAKEError::MissingIdentity),
+        };
+    }
+
+    match (method, identity) {
+        (LAKEMethod::StatStat, ResponderIdentity::StatStat { r }) => {
+            Ok(PrepareMessage2Details::StatStat { r, cred_transfer })
+        }
+        (LAKEMethod::SigSig, ResponderIdentity::SigSig { r }) => {
+            Ok(PrepareMessage2Details::SigSig { r, cred_transfer })
+        }
+        (LAKEMethod::PSK, ResponderIdentity::Psk) => Ok(PrepareMessage2Details::Psk {}),
+        // FIXME: Distinguish `MissingIdentity` from `MethodIdentityMismatch` here;
+        _ => Err(LAKEError::MissingIdentity), // or UnsupportedMethod
+    }
+}
 
 impl<Crypto: Cal> LakeResponder<Crypto> {
     pub fn new(
@@ -223,17 +328,7 @@ impl<Crypto: Cal> LakeResponderProcessedM1<Crypto> {
             None => generate_connection_identifier_cbor(&mut self.crypto),
         };
 
-        let method_details = match (self.state.method, &self.r) {
-            (LAKEMethod::StatStat, ResponderIdentity::StatStat { r }) => {
-                PrepareMessage2Details::StatStat { r, cred_transfer }
-            }
-            (LAKEMethod::SigSig, ResponderIdentity::SigSig { r }) => {
-                PrepareMessage2Details::SigSig { r, cred_transfer }
-            }
-            (LAKEMethod::PSK, ResponderIdentity::Psk) => PrepareMessage2Details::Psk {},
-            // FIXME: Distinguish `MissingIdentity` from `MethodIdentityMismatch` here;
-            _ => return Err(LAKEError::MissingIdentity), // or UnsupportedMethod
-        };
+        let method_details = check_responder_identity(self.state.method, &self.r, cred_transfer)?;
 
         match r_prepare_message_2(
             &self.state,
@@ -1038,6 +1133,76 @@ mod test {
         let truncated_message_3 = BufferMessage3::new_from_slice(&[0x41]).unwrap();
         let err = responder.parse_message_3(&truncated_message_3).unwrap_err();
         assert_eq!(err, LAKEError::ParsingError);
+    }
+
+    /// The Responder's method/identity agreement check must accept exactly the mode the method
+    /// names for that role, and reject every other pairing -- including a PQ method with a
+    /// classical identity and the reverse.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_responder_identity_must_match_the_method() {
+        fn identity(mode: PqAuthMode) -> ResponderIdentity<()> {
+            ResponderIdentity::Pq(match mode {
+                PqAuthMode::Kem => PqIdentity::Kem {
+                    kem_dk: [0u8; ML_KEM_DECAPS_KEY_LEN],
+                },
+                PqAuthMode::Sign => PqIdentity::Sign {
+                    dsa_sk: [0u8; ML_DSA_SIGN_KEY_LEN],
+                },
+                PqAuthMode::KemSign => PqIdentity::KemSign {
+                    kem_dk: [0u8; ML_KEM_DECAPS_KEY_LEN],
+                    dsa_sk: [0u8; ML_DSA_SIGN_KEY_LEN],
+                },
+            })
+        }
+        let check = |method, identity: &ResponderIdentity<()>| {
+            check_responder_identity(method, identity, CredentialTransfer::ByReference).is_ok()
+        };
+
+        for method in [
+            LAKEMethod::PqSigKemsig,
+            LAKEMethod::PqKemsigSig,
+            LAKEMethod::PqKemsigKem,
+            LAKEMethod::PqKemsigKemsig,
+        ] {
+            let (_, want) = method.pq_modes().unwrap();
+            for mode in [PqAuthMode::Sign, PqAuthMode::Kem, PqAuthMode::KemSign] {
+                assert_eq!(
+                    check(method, &identity(mode)),
+                    mode == want,
+                    "{method:?} / {mode:?}"
+                );
+            }
+            assert!(!check(method, &ResponderIdentity::Psk));
+        }
+
+        for method in [LAKEMethod::SigSig, LAKEMethod::StatStat, LAKEMethod::PSK] {
+            assert!(!check(method, &identity(PqAuthMode::KemSign)));
+        }
+    }
+
+    /// Which keys a `PqIdentity` holds is its mode; there is no separate field to disagree.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_identity_mode_follows_its_keys() {
+        let kem = PqIdentity::Kem {
+            kem_dk: [1u8; ML_KEM_DECAPS_KEY_LEN],
+        };
+        assert_eq!(kem.mode(), PqAuthMode::Kem);
+        assert!(kem.kem_dk().is_some() && kem.dsa_sk().is_none());
+
+        let sign = PqIdentity::Sign {
+            dsa_sk: [2u8; ML_DSA_SIGN_KEY_LEN],
+        };
+        assert_eq!(sign.mode(), PqAuthMode::Sign);
+        assert!(sign.kem_dk().is_none() && sign.dsa_sk().is_some());
+
+        let both = PqIdentity::KemSign {
+            kem_dk: [1u8; ML_KEM_DECAPS_KEY_LEN],
+            dsa_sk: [2u8; ML_DSA_SIGN_KEY_LEN],
+        };
+        assert_eq!(both.mode(), PqAuthMode::KemSign);
+        assert!(both.kem_dk().is_some() && both.dsa_sk().is_some());
     }
 
     /// A classical method cannot run under the PQ suite: neither the Initiator nor the
