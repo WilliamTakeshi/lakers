@@ -197,6 +197,10 @@ pub unsafe extern "C" fn initiator_verify_message_2(
             lakers::credential_check_or_fetch(cred_expected, id_cred_r.clone())
         }
         ProcessingM2MethodSpecifics::Psk {} => cred_expected.ok_or(LAKEError::MissingIdentity),
+        // Catch-all rather than a cfg'd arm: a `cfg` here tests this crate's own features,
+        // not lakers'. The post-quantum methods have no C surface.
+        #[allow(unreachable_patterns)]
+        _ => Err(LAKEError::UnsupportedMethod),
     };
 
     match valid_cred_r

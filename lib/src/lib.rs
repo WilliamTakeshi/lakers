@@ -105,6 +105,23 @@ pub struct LakeResponderDone<Crypto: Cal> {
     crypto: Crypto,
 }
 
+/// The randomness the post-quantum methods need beyond the [`Cal`]: ML-KEM encapsulation and
+/// ML-DSA signing are randomised, and a `Cal` has no random number generator.
+///
+/// Required on the protocol steps that encapsulate or sign. Without `pq` it is implemented for
+/// every type, so it adds no bound to the classical API.
+#[cfg(feature = "pq")]
+pub trait PqRng: TryCryptoRng {}
+#[cfg(feature = "pq")]
+impl<T: TryCryptoRng> PqRng for T {}
+/// The randomness the post-quantum methods need beyond the [`Cal`].
+///
+/// Without `pq` it is implemented for every type, so it adds no bound to the classical API.
+#[cfg(not(feature = "pq"))]
+pub trait PqRng {}
+#[cfg(not(feature = "pq"))]
+impl<T> PqRng for T {}
+
 /// The post-quantum private keys of one role.
 ///
 /// Which keys are present *is* the [`PqAuthMode`], exactly as it is for the public side in
@@ -330,14 +347,37 @@ impl<Crypto: Cal> LakeResponderProcessedM1<Crypto> {
 
         let method_details = check_responder_identity(self.state.method, &self.r, cred_transfer)?;
 
-        match r_prepare_message_2(
+        #[cfg(feature = "pq")]
+        let prepared = if self.state.method.pq_modes().is_some() {
+            r_prepare_message_2_pq(
+                &self.state,
+                &mut self.crypto,
+                self.cred_r,
+                method_details,
+                c_r,
+                ead_2,
+            )
+        } else {
+            r_prepare_message_2(
+                &self.state,
+                &mut self.crypto,
+                self.cred_r,
+                method_details,
+                c_r,
+                ead_2,
+            )
+        };
+        #[cfg(not(feature = "pq"))]
+        let prepared = r_prepare_message_2(
             &self.state,
             &mut self.crypto,
             self.cred_r,
             method_details,
             c_r,
             ead_2,
-        ) {
+        );
+
+        match prepared {
             Ok((state, message_2)) => Ok((
                 LakeResponderWaitM3 {
                     state,
@@ -585,7 +625,10 @@ impl<'a, Crypto: Cal> LakeInitiatorProcessingM2<Crypto> {
     pub fn verify_message_2(
         mut self,
         cred_expected: Option<Credential>,
-    ) -> Result<LakeInitiatorProcessedM2<Crypto>, LAKEError> {
+    ) -> Result<LakeInitiatorProcessedM2<Crypto>, LAKEError>
+    where
+        Crypto: PqRng,
+    {
         trace!("Enter verify_message_2");
         let i = self.i.as_ref().ok_or(LAKEError::MissingIdentity)?;
         let valid_cred_r = match &self.state.method_specifics {
@@ -596,8 +639,23 @@ impl<'a, Crypto: Cal> LakeInitiatorProcessingM2<Crypto> {
             ProcessingM2MethodSpecifics::Psk {} => {
                 cred_expected.ok_or(LAKEError::MissingIdentity)?
             }
+            #[cfg(feature = "pq")]
+            ProcessingM2MethodSpecifics::Pq { id_cred_r, .. } => {
+                credential_check_or_fetch(cred_expected, id_cred_r.clone())?
+            }
         };
-        match i_verify_message_2(&self.state, &mut self.crypto, valid_cred_r, i) {
+
+        #[cfg(feature = "pq")]
+        let verified = match self.state.method_specifics {
+            ProcessingM2MethodSpecifics::Pq { .. } => {
+                i_verify_message_2_pq(&self.state, &mut self.crypto, valid_cred_r, i)
+            }
+            _ => i_verify_message_2(&self.state, &mut self.crypto, valid_cred_r, i),
+        };
+        #[cfg(not(feature = "pq"))]
+        let verified = i_verify_message_2(&self.state, &mut self.crypto, valid_cred_r, i);
+
+        match verified {
             Ok(state) => Ok(LakeInitiatorProcessedM2 {
                 state,
                 i: self.i,
@@ -813,6 +871,8 @@ mod test {
     use super::*;
     use hexlit::hex;
     use lakers_crypto::default_crypto;
+    #[cfg(feature = "pq")]
+    use lakers_shared::crypto::{kem_generate_key_pair, mldsa_generate_key_pair};
     use test_vectors_common::*;
     const CRED_I_PSK: &[u8] =
         &hex!("A20269696E69746961746F7208A101A30104024110205050930FF462A77A3540CF546325DEA214");
@@ -1214,12 +1274,8 @@ mod test {
         assert!(both.kem_dk().is_some() && both.dsa_sk().is_some());
     }
 
-    /// The public API up to the point the ephemeral KEM reaches: the Initiator sends an
-    /// ML-KEM ephemeral `kem.pk_eph` instead of `G_X`, and the Responder accepts it while
-    /// processing message_1.
-    ///
-    /// `prepare_message_2` still fails, because the per-mode authentication module does not
-    /// exist yet; asserted here so that the boundary is explicit rather than accidental.
+    /// The Initiator sends an ML-KEM ephemeral `kem.pk_eph` instead of `G_X`, and the Responder
+    /// accepts it while processing message_1.
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_ephemeral_reaches_the_responder() {
@@ -1246,17 +1302,144 @@ mod test {
             }),
             cred_r,
         );
-        let (responder, _c_i, _ead_1) = responder
+        responder
             .process_message_1(&message_1)
             .expect("the responder accepts kem.pk_eph here");
+    }
 
+    /// Builds a post-quantum CCS:
+    /// `{ 8: { 1: { 1: 7, 2: h'<kid>', ? -1: <ML-DSA pk>, ? -2: <ML-KEM ek> } } }`.
+    #[cfg(feature = "pq")]
+    fn pq_ccs(
+        kid: u8,
+        dsa_pk: Option<&BytesPqVerifyKey>,
+        kem_ek: Option<&BytesKemEncapsKey>,
+    ) -> Credential {
+        let entries = 0xa2 + u8::from(dsa_pk.is_some()) + u8::from(kem_ek.is_some());
+        let mut ccs = BufferCred::new();
+        ccs.extend_from_slice(&[0xa1, 0x08, 0xa1, 0x01, entries, 0x01, 0x07, 0x02, 0x41, kid])
+            .unwrap();
+        if let Some(dsa_pk) = dsa_pk {
+            ccs.extend_from_slice(&[0x20, 0x59, 0x05, 0x20]).unwrap();
+            ccs.extend_from_slice(dsa_pk).unwrap();
+        }
+        if let Some(kem_ek) = kem_ek {
+            ccs.extend_from_slice(&[0x21, 0x59, 0x03, 0x20]).unwrap();
+            ccs.extend_from_slice(kem_ek).unwrap();
+        }
+
+        Credential::parse_ccs(ccs.as_slice()).unwrap()
+    }
+
+    /// Credential and identity for one role, from its [`PqAuthMode`] alone.
+    ///
+    /// Which keys the credential carries *is* the mode, so this is the only place a test has to
+    /// know the difference between the §3 variants.
+    #[cfg(feature = "pq")]
+    fn pq_material(mode: PqAuthMode, kid: u8) -> (Credential, PqIdentity) {
+        let mut crypto = default_crypto();
+        let (dsa_sk, dsa_pk) = mldsa_generate_key_pair(&mut crypto);
+        let (kem_dk, kem_ek) = kem_generate_key_pair(&mut crypto);
+
+        match mode {
+            PqAuthMode::Sign => (
+                pq_ccs(kid, Some(&dsa_pk), None),
+                PqIdentity::Sign { dsa_sk },
+            ),
+            PqAuthMode::Kem => (pq_ccs(kid, None, Some(&kem_ek)), PqIdentity::Kem { kem_dk }),
+            PqAuthMode::KemSign => (
+                pq_ccs(kid, Some(&dsa_pk), Some(&kem_ek)),
+                PqIdentity::KemSign { kem_dk, dsa_sk },
+            ),
+        }
+    }
+
+    /// §3.2's message_2, end to end: the Responder signs a MAC_2 keyed by PRK_2e with ML-DSA,
+    /// and the Initiator verifies it and encapsulates to the Responder's static KEM key.
+    ///
+    /// PRK_2e rather than PRK_3e2m is the whole point -- the Responder authenticates by KEM
+    /// here, so ss_R does not exist yet and PRK_3e2m is not computable at message_2.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_message_2_sig_kemsig() {
+        let (cred_r, r_identity) = pq_material(PqAuthMode::KemSign, 0x32);
+        let (cred_i, i_identity) = pq_material(PqAuthMode::Sign, 0x2b);
+
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::PqSigKemsig,
+            LAKESuite::PqCipherSuite,
+        );
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::Pq(r_identity),
+            cred_r.clone(),
+        );
+
+        let (initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let (_responder, message_2) = responder
+            .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+            .expect("responder signs MAC_2 with ML-DSA");
+
+        // kem.ct_eph (768) + C_R + ID_CRED_R + a 2420-byte ML-DSA signature.
+        assert!(
+            message_2.len() > ML_KEM_CIPHERTEXT_LEN + ML_DSA_SIGNATURE_LEN,
+            "message_2 was {} bytes",
+            message_2.len()
+        );
+
+        let (mut initiator, _c_r, _ead_2) = initiator.parse_message_2(&message_2).unwrap();
+        initiator
+            .set_identity(InitiatorIdentity::Pq(i_identity), cred_i)
+            .unwrap();
+        initiator
+            .verify_message_2(Some(cred_r))
+            .expect("initiator verifies SIGNATURE_2 and encapsulates to kem.pk_R");
+    }
+
+    /// A tampered SIGNATURE_2 must be rejected, not merely produce a different key.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_message_2_rejects_tampered_signature() {
+        let (cred_r, r_identity) = pq_material(PqAuthMode::KemSign, 0x32);
+        let (cred_i, i_identity) = pq_material(PqAuthMode::Sign, 0x2b);
+
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::PqSigKemsig,
+            LAKESuite::PqCipherSuite,
+        );
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::Pq(r_identity),
+            cred_r.clone(),
+        );
+
+        let (initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let (_responder, message_2) = responder
+            .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+            .unwrap();
+
+        // Flip a bit in the last byte of CIPHERTEXT_2, inside SIGNATURE_2.
+        let mut tampered = BufferMessage2::new_from_slice(message_2.as_slice()).unwrap();
+        let last = tampered.len() - 1;
+        #[allow(deprecated)]
+        {
+            tampered.content[last] ^= 0x01;
+        }
+
+        let (mut initiator, _c_r, _ead_2) = initiator.parse_message_2(&tampered).unwrap();
+        initiator
+            .set_identity(InitiatorIdentity::Pq(i_identity), cred_i)
+            .unwrap();
         assert_eq!(
-            responder
-                .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+            initiator
+                .verify_message_2(Some(cred_r))
                 .map(|_| ())
                 .unwrap_err(),
-            LAKEError::UnsupportedMethod,
-            "authentication is not wired up yet"
+            LAKEError::SignatureVerificationFailed
         );
     }
 

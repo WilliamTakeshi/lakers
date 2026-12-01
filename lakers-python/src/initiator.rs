@@ -122,6 +122,10 @@ impl PyLakeInitiator {
             ParsedMessage2Details::StatStat { id_cred_r }
             | ParsedMessage2Details::SigSig { id_cred_r } => id_cred_r,
             ParsedMessage2Details::Psk {} => IdCred::new(),
+            // Catch-all rather than a cfg'd arm: a `cfg` here would test this crate's own
+            // features, not lakers'. The post-quantum methods have no Python surface.
+            #[allow(unreachable_patterns)]
+            _ => IdCred::new(),
         };
         self.processing_m2 = Some(state);
         Ok((

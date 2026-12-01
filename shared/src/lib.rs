@@ -754,7 +754,21 @@ pub struct WaitM2 {
 pub enum WaitM3MethodSpecifics {
     StatStat {},
     SigSig {},
-    Psk { cred_r: Credential },
+    Psk {
+        cred_r: Credential,
+    },
+    /// For the post-quantum methods the Responder is mid-ladder at this point. When it
+    /// authenticates by KEM it cannot know `PRK_3e2m` yet -- `ss_R` only exists once the
+    /// Initiator encapsulates and sends `kem.ct_R` in message_3 -- so it carries `PRK_2e` and
+    /// its own decapsulation key forward instead, and derives `PRK_3e2m` on receiving
+    /// message_3.
+    #[cfg(feature = "pq")]
+    Pq {
+        i_mode: PqAuthMode,
+        r_mode: PqAuthMode,
+        prk_2e: BytesHashLen,
+        kem_dk: Option<BytesKemDecapsKey>,
+    },
 }
 #[derive(Debug)]
 pub struct WaitM3 {
@@ -835,6 +849,15 @@ pub enum ProcessingM2MethodSpecifics {
         id_cred_r: IdCred,
     },
     Psk {},
+    /// The modes of both roles, as the method in message_1 named them, so that the
+    /// Initiator's identity can be checked against its own.
+    #[cfg(feature = "pq")]
+    Pq {
+        i_mode: PqAuthMode,
+        r_mode: PqAuthMode,
+        signature_2: BufferSignature,
+        id_cred_r: IdCred,
+    },
 }
 #[derive(Debug)]
 #[repr(C)]
@@ -851,9 +874,17 @@ pub struct ProcessingM2 {
 
 #[derive(Debug)]
 pub enum ParsedMessage2Details {
-    StatStat { id_cred_r: IdCred },
-    SigSig { id_cred_r: IdCred },
+    StatStat {
+        id_cred_r: IdCred,
+    },
+    SigSig {
+        id_cred_r: IdCred,
+    },
     Psk {},
+    #[cfg(feature = "pq")]
+    Pq {
+        id_cred_r: IdCred,
+    },
 }
 
 #[derive(Debug)]
@@ -861,7 +892,16 @@ pub enum ParsedMessage2Details {
 pub enum ProcessedM2MethodSpecifics {
     StatStat {},
     SigSig {},
-    Psk { cred_r: Credential },
+    Psk {
+        cred_r: Credential,
+    },
+    /// `kem_ct_r` is the ciphertext the Initiator produced against the Responder's static KEM
+    /// key; it has to ride in message_3 so the Responder can complete its own ladder.
+    #[cfg(feature = "pq")]
+    Pq {
+        i_mode: PqAuthMode,
+        kem_ct_r: Option<BytesKemCiphertext>,
+    },
 }
 
 #[derive(Debug)]

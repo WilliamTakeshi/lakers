@@ -250,6 +250,10 @@ impl ProcessingM2C {
                     },
                 };
             }
+            // The C API rejects methods it does not know before reaching here; see the
+            // catch-all note in initiator.rs.
+            #[allow(unreachable_patterns)]
+            _ => unreachable!("the c api has no post-quantum methods"),
         }
     }
 }
@@ -401,6 +405,8 @@ impl ProcessedM2C {
                     },
                 };
             }
+            #[allow(unreachable_patterns)]
+            _ => unreachable!("the c api has no post-quantum methods"),
         }
     }
 }

@@ -5,8 +5,9 @@ use lakers_shared::crypto::{
 };
 #[cfg(feature = "pq")]
 use lakers_shared::{
-    crypto::{kem_generate_key_pair, TryCryptoRng},
-    parse_message_1_sized, CBORDecoder, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
+    crypto::{kem_decapsulate, kem_encapsulate, kem_generate_key_pair, TryCryptoRng},
+    parse_message_1_sized, parse_message_2_sized, CBORDecoder, ML_KEM_CIPHERTEXT_LEN,
+    ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
 };
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
@@ -23,6 +24,8 @@ use lakers_shared::{
     MAX_BUFFER_LEN, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN, MAX_SUITES_LEN,
     SHA256_DIGEST_LEN,
 };
+#[cfg(feature = "pq")]
+mod pq;
 mod psk;
 mod sig;
 mod stat;
@@ -264,14 +267,27 @@ pub fn r_prepare_message_2<C: Cal>(
         _ => return Err(LAKEError::UnsupportedMethod),
     };
 
+    finish_message_2(state, crypto, prepared, &th_2, &prk_2e, &state.g_y[..])
+}
+
+/// The method-independent end of message_2: encrypt `PLAINTEXT_2` and prefix the ephemeral
+/// element, which is `G_Y` classically and `kem.ct_eph` for the post-quantum methods.
+fn finish_message_2(
+    state: &ProcessingM1,
+    crypto: &mut impl Cal,
+    prepared: PreparedMessage2,
+    th_2: &BytesHashLen,
+    prk_2e: &BytesHashLen,
+    eph: &[u8],
+) -> Result<(WaitM3, BufferMessage2), LAKEError> {
     let mut ct: BufferCiphertext2 = BufferCiphertext2::new();
     ct.fill_with_slice(prepared.plaintext_2.as_slice()).unwrap(); // TODO(hax): can we prove with hax that this won't panic since they use the same underlying buffer length?
 
-    let ciphertext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ct);
+    let ciphertext_2 = encrypt_decrypt_ciphertext_2(crypto, prk_2e, th_2, &ct);
 
     ct.fill_with_slice(ciphertext_2.as_slice()).unwrap(); // TODO(hax): same as just above.
 
-    let message_2 = encode_message_2(&state.g_y[..], &ct)?;
+    let message_2 = encode_message_2(eph, &ct)?;
 
     Ok((
         WaitM3 {
@@ -284,6 +300,55 @@ pub fn r_prepare_message_2<C: Cal>(
     ))
 }
 
+/// The post-quantum counterpart of [`r_prepare_message_2`].
+///
+/// The Responder encapsulates to the Initiator's `kem.pk_eph` here, and `PRK_2e` is extracted
+/// from the resulting `ss_eph` where the classical methods use `G_XY`.
+#[cfg(feature = "pq")]
+pub fn r_prepare_message_2_pq<C: Cal + TryCryptoRng>(
+    state: &ProcessingM1,
+    crypto: &mut C,
+    cred_r: Credential,
+    method_details: PrepareMessage2Details<'_, SignSecretKeyOf<C>>,
+    c_r: ConnId,
+    ead_2: &EadItems,
+) -> Result<(WaitM3, BufferMessage2), LAKEError> {
+    let (i_mode, r_mode) = state
+        .method
+        .pq_modes()
+        .ok_or(LAKEError::UnsupportedMethod)?;
+    let (kem_dk, dsa_sk, cred_transfer) = match method_details {
+        PrepareMessage2Details::Pq {
+            mode,
+            kem_dk,
+            dsa_sk,
+            cred_transfer,
+        } if mode == r_mode => (kem_dk, dsa_sk, cred_transfer),
+        _ => return Err(LAKEError::UnsupportedMethod),
+    };
+    let pk_eph = state.kem_pk_eph.ok_or(LAKEError::UnsupportedMethod)?;
+
+    let (ss_eph, ct_eph) = kem_encapsulate(crypto, &pk_eph);
+    let th_2 = compute_th_2(crypto, &ct_eph[..], &state.h_message_1)?;
+    let prk_2e = hkdf_extract(crypto, &th_2, &ss_eph);
+
+    let prepared = pq::r_prepare_message_2_pq(
+        crypto,
+        cred_r,
+        dsa_sk,
+        kem_dk,
+        c_r,
+        cred_transfer,
+        ead_2,
+        &th_2,
+        &prk_2e,
+        i_mode,
+        r_mode,
+    )?;
+
+    finish_message_2(state, crypto, prepared, &th_2, &prk_2e, &ct_eph[..])
+}
+
 pub fn r_parse_message_3(
     state: &WaitM3,
     crypto: &mut impl Cal,
@@ -293,6 +358,10 @@ pub fn r_parse_message_3(
         WaitM3MethodSpecifics::StatStat { .. } => r_parse_message_3_stat(state, crypto, message_3)?,
         WaitM3MethodSpecifics::SigSig { .. } => r_parse_message_3_sig(state, crypto, message_3)?,
         WaitM3MethodSpecifics::Psk { .. } => return Err(LAKEError::UnsupportedMethod),
+        // message_3 carries kem.ct_R, from which PRK_3e2m has to be derived before the
+        // ciphertext can be decrypted at all. Wired up next.
+        #[cfg(feature = "pq")]
+        WaitM3MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
     };
 
     Ok((
@@ -328,6 +397,8 @@ where
             cred_r,
             resolve_cred_i,
         )?,
+        #[cfg(feature = "pq")]
+        WaitM3MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
     };
 
     Ok((
@@ -482,15 +553,42 @@ pub fn i_parse_message_2<'a>(
     crypto: &mut impl Cal,
     message_2: &BufferMessage2,
 ) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
-    let (g_y, ciphertext_2) = parse_message_2(message_2)?;
-    let th_2 = compute_th_2(crypto, &g_y[..], &state.h_message_1)?;
-    let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2);
+    // Unlike the Responder with message_1, the Initiator knows its own method, so it knows
+    // how wide the leading ephemeral element is before parsing.
+    #[cfg(feature = "pq")]
+    let (g_y, th_2, prk_2e, ciphertext_2) = match &state.kem_sk_eph {
+        Some(kem_sk_eph) => {
+            let (ct_eph, ciphertext_2) = parse_message_2_sized::<ML_KEM_CIPHERTEXT_LEN>(message_2)?;
+            let ss_eph = kem_decapsulate(kem_sk_eph, &ct_eph);
+            let th_2 = compute_th_2(crypto, &ct_eph[..], &state.h_message_1)?;
+            let prk_2e = hkdf_extract(crypto, &th_2, &ss_eph);
+            ([0x00; P256_ELEM_LEN], th_2, prk_2e, ciphertext_2)
+        }
+        None => {
+            let (g_y, ciphertext_2) = parse_message_2(message_2)?;
+            let th_2 = compute_th_2(crypto, &g_y[..], &state.h_message_1)?;
+            let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2);
+            (g_y, th_2, prk_2e, ciphertext_2)
+        }
+    };
+    #[cfg(not(feature = "pq"))]
+    let (g_y, th_2, prk_2e, ciphertext_2) = {
+        let (g_y, ciphertext_2) = parse_message_2(message_2)?;
+        let th_2 = compute_th_2(crypto, &g_y[..], &state.h_message_1)?;
+        let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2);
+        (g_y, th_2, prk_2e, ciphertext_2)
+    };
     let plaintext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ciphertext_2);
 
     let decoded = match state.method {
         LAKEMethod::SigSig => i_parse_message_2_sig(&plaintext_2),
         LAKEMethod::StatStat => i_parse_message_2_stat(&plaintext_2),
         LAKEMethod::PSK => i_parse_message_2_psk(&plaintext_2),
+        #[cfg(feature = "pq")]
+        method if method.pq_modes().is_some() => {
+            let (i_mode, r_mode) = method.pq_modes().unwrap();
+            pq::i_parse_message_2_pq(&plaintext_2, i_mode, r_mode)
+        }
         _ => Err(LAKEError::UnsupportedMethod),
     }?;
 
@@ -543,6 +641,29 @@ pub fn i_verify_message_2<K>(
     })
 }
 
+/// The post-quantum counterpart of [`i_verify_message_2`]: besides verifying the Responder, the
+/// Initiator encapsulates to the Responder's static KEM key, which needs randomness.
+#[cfg(feature = "pq")]
+pub fn i_verify_message_2_pq<K>(
+    state: &ProcessingM2,
+    crypto: &mut (impl Cal + TryCryptoRng),
+    valid_cred_r: Credential,
+    i: &InitiatorIdentity<K>,
+) -> Result<ProcessedM2, LAKEError> {
+    let InitiatorIdentity::Pq(identity) = i else {
+        // FIXME: it is not an error, but more a lack of agreement between peers.
+        return Err(LAKEError::MissingIdentity);
+    };
+    let verified = pq::i_verify_message_2_pq(state, crypto, valid_cred_r, identity.mode())?;
+
+    Ok(ProcessedM2 {
+        method_specifics: verified.method_specifics,
+        prk_3e2m: verified.prk_3e2m,
+        prk_4e3m: verified.prk_4e3m,
+        th_3: verified.th_3,
+    })
+}
+
 pub fn i_prepare_message_3<C: Cal>(
     state: &ProcessedM2,
     crypto: &mut C,
@@ -562,6 +683,9 @@ pub fn i_prepare_message_3<C: Cal>(
         ProcessedM2MethodSpecifics::Psk { .. } => {
             i_prepare_message_3_psk(state, crypto, cred_i, cred_transfer, ead_3)?
         }
+        // Needs the kem.ct_R prefix and an ML-DSA SIGNATURE_3; wired up next.
+        #[cfg(feature = "pq")]
+        ProcessedM2MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
     };
 
     let mut prk_out: BytesHashLen = Default::default();
