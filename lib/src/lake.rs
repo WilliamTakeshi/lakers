@@ -6,7 +6,7 @@ use lakers_shared::crypto::{
 #[cfg(feature = "pq")]
 use lakers_shared::{
     crypto::{kem_decapsulate, kem_encapsulate, kem_generate_key_pair, TryCryptoRng},
-    parse_message_1_sized, parse_message_2_sized, BytesKemCiphertext, CBORDecoder,
+    parse_message_1_sized, parse_message_2_sized, BytesKemCiphertext, BytesPqSignKey, CBORDecoder,
     ML_KEM_CIPHERTEXT_LEN, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
 };
 use lakers_shared::{
@@ -458,10 +458,10 @@ pub fn r_verify_message_3(
             id_cred_psk,
             cred_r,
         } => r_verify_message_3_psk(state, crypto, valid_cred_i, id_cred_psk, cred_r, &salt_4e3m)?,
-        // Verifying SIGNATURE_3 and computing TH_4 is the initiator-authentication half of
-        // §3.2; wired up next.
         #[cfg(feature = "pq")]
-        ProcessingM3MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
+        ProcessingM3MethodSpecifics::Pq { .. } => {
+            pq::r_verify_message_3_pq(state, crypto, valid_cred_i)?
+        }
     };
 
     let mut prk_out: BytesHashLen = Default::default();
@@ -711,11 +711,35 @@ pub fn i_prepare_message_3<C: Cal>(
         ProcessedM2MethodSpecifics::Psk { .. } => {
             i_prepare_message_3_psk(state, crypto, cred_i, cred_transfer, ead_3)?
         }
-        // Needs the kem.ct_R prefix and an ML-DSA SIGNATURE_3; wired up next.
+        // Signing with ML-DSA needs randomness; see `i_prepare_message_3_pq`.
         #[cfg(feature = "pq")]
         ProcessedM2MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
     };
 
+    finish_message_3(state, crypto, prepared)
+}
+
+/// The post-quantum counterpart of [`i_prepare_message_3`]. `dsa_sk` is the Initiator's ML-DSA
+/// signing key; every §3 variant has the Initiator sign message_3.
+#[cfg(feature = "pq")]
+pub fn i_prepare_message_3_pq(
+    state: &ProcessedM2,
+    crypto: &mut (impl Cal + TryCryptoRng),
+    cred_i: Credential,
+    cred_transfer: CredentialTransfer,
+    dsa_sk: &BytesPqSignKey,
+    ead_3: &EadItems,
+) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
+    let prepared = pq::i_prepare_message_3_pq(state, crypto, cred_i, cred_transfer, dsa_sk, ead_3)?;
+    finish_message_3(state, crypto, prepared)
+}
+
+/// The method-independent end of message_3: derive `PRK_out` and `PRK_exporter`.
+fn finish_message_3(
+    state: &ProcessedM2,
+    crypto: &mut impl Cal,
+    prepared: PreparedMessage3,
+) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
     let mut prk_out: BytesHashLen = Default::default();
     lake_kdf(crypto, &state.prk_4e3m, 7u8, &prepared.th_4, &mut prk_out);
 
@@ -1195,10 +1219,7 @@ fn encrypt_message_3(
 /// The wire shape is the two-element CBOR sequence `bstr(kem.ct_R), bstr(CIPHERTEXT_3)`,
 /// matching the comma in the draft's figures; a Responder that does not authenticate by KEM
 /// (§3.3) gets no prefix and the message is RFC 9528's single `bstr`.
-// The Initiator does not reach this yet: it needs SIGNATURE_3, which is the next commit.
-// Exercised meanwhile by the message_3 tests.
 #[cfg(feature = "pq")]
-#[allow(dead_code)]
 pub(crate) fn encrypt_message_3_pq(
     crypto: &mut impl Cal,
     prk_3e2m: &BytesHashLen,

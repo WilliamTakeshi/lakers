@@ -26,9 +26,10 @@
 //! generator, so the functions that perform them also take a [`TryCryptoRng`].
 
 use super::{
-    compute_mac_2, compute_salt_3e2m, compute_th_3, decrypt_message_3, encode_plaintext_2,
-    encode_sig_structure, strip_kem_ct, DecodedMessage2, ParsedMessage3, PreparedMessage2,
-    VerifiedMessage2,
+    compute_mac_2, compute_mac_3, compute_salt_3e2m, compute_th_3, compute_th_4, decrypt_message_3,
+    encode_plaintext_2, encode_plaintext_3, encode_sig_structure, encrypt_message_3_pq,
+    strip_kem_ct, DecodedMessage2, ParsedMessage3, PreparedMessage2, PreparedMessage3, Th4Input,
+    VerifiedMessage2, VerifiedMessage3,
 };
 use lakers_shared::crypto::{
     hkdf_extract, kem_decapsulate, kem_encapsulate, mldsa_sign, verify_signature, Cal, TryCryptoRng,
@@ -37,18 +38,19 @@ use lakers_shared::{
     decode_plaintext_2_sig, decode_plaintext_3_sig, BufferMessage3, BufferPlaintext2,
     BufferSignature, BytesHashLen, BytesKemDecapsKey, BytesKemEncapsKey, BytesMacSig,
     BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential, CredentialKey, CredentialTransfer,
-    EadItems, LAKEError, LAKESuite, ParsedMessage2Details, PqAuthMode, ProcessedM2MethodSpecifics,
-    ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3MethodSpecifics, WaitM3,
-    WaitM3MethodSpecifics,
+    EadItems, LAKEError, LAKESuite, ParsedMessage2Details, PqAuthMode, ProcessedM2,
+    ProcessedM2MethodSpecifics, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
+    ProcessingM3MethodSpecifics, WaitM3, WaitM3MethodSpecifics,
 };
 
 const SUITE: LAKESuite = LAKESuite::PqCipherSuite;
 
-/// The Responder's public key material, split out of a credential according to its mode.
+/// A peer's public key material, split out of its credential according to its mode.
 ///
-/// A mode/credential disagreement is caught here rather than deeper in: a Responder that is
+/// A mode/credential disagreement is caught here rather than deeper in: a peer that is
 /// supposed to sign but whose credential carries no ML-DSA key cannot authenticate at all.
-fn responder_keys(
+/// Both roles use this -- nothing about it is role-specific.
+fn credential_keys(
     cred: &Credential,
     mode: PqAuthMode,
 ) -> Result<(Option<BytesKemEncapsKey>, Option<BytesPqVerifyKey>), LAKEError> {
@@ -85,7 +87,7 @@ pub(crate) fn r_prepare_message_2_pq(
     i_mode: PqAuthMode,
     r_mode: PqAuthMode,
 ) -> Result<PreparedMessage2, LAKEError> {
-    responder_keys(&cred_r, r_mode)?;
+    credential_keys(&cred_r, r_mode)?;
 
     // A Responder that authenticates by KEM alone (§3.4) sends no signature here.
     if !r_mode.signs() {
@@ -250,7 +252,7 @@ pub(crate) fn i_verify_message_2_pq(
         return Err(LAKEError::MissingIdentity);
     }
 
-    let (kem_pk, dsa_pk) = responder_keys(&valid_cred_r, r_mode)?;
+    let (kem_pk, dsa_pk) = credential_keys(&valid_cred_r, r_mode)?;
 
     if let Some(dsa_pk) = dsa_pk.filter(|_| r_mode.signs()) {
         // Keyed by PRK_2e, not PRK_3e2m: see the module comment.
@@ -311,4 +313,140 @@ pub(crate) fn i_verify_message_2_pq(
         prk_4e3m: prk_3e2m,
         th_3,
     })
+}
+
+/// Sign `MAC_3` with ML-DSA and send it, with `kem.ct_R` in front when the Responder
+/// authenticates by KEM.
+///
+/// The MAC is keyed by `state.prk_4e3m`: `PRK_3e2m` when the Initiator only signs (§3.2, where
+/// the ladder passes through exactly as in RFC 9528's signature methods).
+pub(crate) fn i_prepare_message_3_pq(
+    state: &ProcessedM2,
+    crypto: &mut (impl Cal + TryCryptoRng),
+    cred_i: Credential,
+    cred_transfer: CredentialTransfer,
+    dsa_sk: &BytesPqSignKey,
+    ead_3: &EadItems,
+) -> Result<PreparedMessage3, LAKEError> {
+    let ProcessedM2MethodSpecifics::Pq { i_mode, kem_ct_r } = &state.method_specifics else {
+        // FIXME: not an error so much as a lack of agreement between peers.
+        return Err(LAKEError::UnsupportedMethod);
+    };
+
+    // An Initiator that also authenticates by KEM cannot finish its ladder here; `PRK_4e3m`
+    // waits on message_4's kem.ct_I.
+    if i_mode.uses_kem() {
+        return Err(LAKEError::UnsupportedMethod);
+    }
+
+    let id_cred_i = match cred_transfer {
+        CredentialTransfer::ByValue => cred_i.by_value()?,
+        CredentialTransfer::ByReference => cred_i.by_kid()?,
+    };
+
+    let mac_3: BytesMacSig = compute_mac_3(
+        crypto,
+        &state.prk_4e3m,
+        &state.th_3,
+        id_cred_i.as_full_value(),
+        cred_i.bytes.as_slice(),
+        ead_3,
+    )?;
+
+    let sig_structure = encode_sig_structure(
+        id_cred_i.as_full_value(),
+        &state.th_3,
+        cred_i.bytes.as_slice(),
+        ead_3,
+        &mac_3,
+    )?;
+    let signature_3: BufferSignature = mldsa_sign(crypto, dsa_sk, sig_structure.as_slice())?;
+
+    let plaintext_3 = encode_plaintext_3(
+        Some((id_cred_i.as_encoded_value(), &signature_3.into())),
+        ead_3,
+    )?;
+    let message_3 = encrypt_message_3_pq(
+        crypto,
+        &state.prk_3e2m,
+        &state.th_3,
+        &plaintext_3,
+        kem_ct_r.as_ref(),
+    )?;
+
+    let th_4 = compute_th_4(
+        crypto,
+        &state.th_3,
+        cred_i.bytes.as_slice(),
+        Th4Input::Stat {
+            plaintext_3: &plaintext_3,
+        },
+    );
+
+    Ok(PreparedMessage3 { message_3, th_4 })
+}
+
+/// Verify `SIGNATURE_3` and close the transcript.
+///
+/// `TH_4` is `H(TH_3, PLAINTEXT_3, CRED_I)`, reused verbatim from the classical signature
+/// path: `CRED_I` rather than `ID_CRED_I`, which is divergence D4 in `pq_edhoc_section3.md`.
+pub(crate) fn r_verify_message_3_pq(
+    state: &ProcessingM3,
+    crypto: &mut impl Cal,
+    valid_cred_i: Credential,
+) -> Result<VerifiedMessage3, LAKEError> {
+    let ProcessingM3MethodSpecifics::Pq {
+        i_mode,
+        signature_3,
+        id_cred_i,
+    } = &state.method_specifics
+    else {
+        // FIXME: not an error so much as a lack of agreement between peers.
+        return Err(LAKEError::UnsupportedMethod);
+    };
+
+    // Mirrors the Initiator's refusal above: with a KEM in play `PRK_4e3m` is not derivable
+    // until message_4 has delivered kem.ct_I.
+    if i_mode.uses_kem() {
+        return Err(LAKEError::UnsupportedMethod);
+    }
+    let prk_4e3m = state.prk_3e2m;
+
+    let (_kem_pk, dsa_pk) = credential_keys(&valid_cred_i, *i_mode)?;
+    let dsa_pk = dsa_pk.ok_or(LAKEError::UnsupportedMethod)?;
+
+    let mac_3: BytesMacSig = compute_mac_3(
+        crypto,
+        &prk_4e3m,
+        &state.th_3,
+        id_cred_i.as_full_value(),
+        valid_cred_i.bytes.as_slice(),
+        &state.ead_3,
+    )?;
+
+    let sig_structure = encode_sig_structure(
+        id_cred_i.as_full_value(),
+        &state.th_3,
+        valid_cred_i.bytes.as_slice(),
+        &state.ead_3,
+        &mac_3,
+    )?;
+    verify_signature(
+        crypto,
+        SUITE,
+        &dsa_pk,
+        sig_structure.as_slice(),
+        signature_3.as_slice(),
+    )?;
+
+    let th_4 = compute_th_4(
+        crypto,
+        &state.th_3,
+        valid_cred_i.bytes.as_slice(),
+        Th4Input::Stat {
+            plaintext_3: &state.plaintext_3,
+        },
+    );
+
+    Ok(VerifiedMessage3 { prk_4e3m, th_4 })
 }
