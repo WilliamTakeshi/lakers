@@ -514,7 +514,16 @@ impl<'a, Crypto: Cal> LakeInitiator<Crypto> {
             None => generate_connection_identifier_cbor(&mut self.crypto),
         };
 
-        match i_prepare_message_1(&self.state, &mut self.crypto, c_i, ead_1) {
+        #[cfg(feature = "pq")]
+        let prepared = if self.state.method.pq_modes().is_some() {
+            i_prepare_message_1_pq(&self.state, &mut self.crypto, c_i, ead_1)
+        } else {
+            i_prepare_message_1(&self.state, &mut self.crypto, c_i, ead_1)
+        };
+        #[cfg(not(feature = "pq"))]
+        let prepared = i_prepare_message_1(&self.state, &mut self.crypto, c_i, ead_1);
+
+        match prepared {
             Ok((state, message_1)) => Ok((
                 LakeInitiatorWaitM2 {
                     state,
@@ -1203,6 +1212,97 @@ mod test {
         };
         assert_eq!(both.mode(), PqAuthMode::KemSign);
         assert!(both.kem_dk().is_some() && both.dsa_sk().is_some());
+    }
+
+    /// The public API up to the point the ephemeral KEM reaches: the Initiator sends an
+    /// ML-KEM ephemeral `kem.pk_eph` instead of `G_X`, and the Responder accepts it while
+    /// processing message_1.
+    ///
+    /// `prepare_message_2` still fails, because the per-mode authentication module does not
+    /// exist yet; asserted here so that the boundary is explicit rather than accidental.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_ephemeral_reaches_the_responder() {
+        let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
+
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::PqSigKemsig,
+            LAKESuite::PqCipherSuite,
+        );
+        let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+
+        // METHOD 40 needs the one-byte-uint form, then SUITES_I 60, then an 800-byte bstr.
+        assert_eq!(
+            &message_1.as_slice()[..7],
+            &[0x18, 40, 0x18, 60, 0x59, 0x03, 0x20]
+        );
+
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::Pq(PqIdentity::KemSign {
+                kem_dk: [0u8; ML_KEM_DECAPS_KEY_LEN],
+                dsa_sk: [0u8; ML_DSA_SIGN_KEY_LEN],
+            }),
+            cred_r,
+        );
+        let (responder, _c_i, _ead_1) = responder
+            .process_message_1(&message_1)
+            .expect("the responder accepts kem.pk_eph here");
+
+        assert_eq!(
+            responder
+                .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+                .map(|_| ())
+                .unwrap_err(),
+            LAKEError::UnsupportedMethod,
+            "authentication is not wired up yet"
+        );
+    }
+
+    /// A PQ method cannot run under a classical suite: neither the Initiator nor the Responder
+    /// accepts that combination.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_method_rejects_classical_suite() {
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::PqSigKemsig,
+            LAKESuite::CipherSuite2,
+        );
+        assert_eq!(
+            initiator
+                .prepare_message_1(None, &EadItems::new())
+                .unwrap_err(),
+            LAKEError::UnsupportedCipherSuite
+        );
+
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::PqSigKemsig,
+            LAKESuite::PqCipherSuite,
+        );
+        let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        assert_eq!(&message_1.as_slice()[2..4], &[0x18, 60]);
+        let mut on_suite_2 = BufferMessage1::new_from_slice(&message_1.as_slice()[..2]).unwrap();
+        on_suite_2.push(LAKESuite::CipherSuite2 as u8).unwrap();
+        on_suite_2
+            .extend_from_slice(&message_1.as_slice()[4..])
+            .unwrap();
+
+        let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::Pq(PqIdentity::KemSign {
+                kem_dk: [0u8; ML_KEM_DECAPS_KEY_LEN],
+                dsa_sk: [0u8; ML_DSA_SIGN_KEY_LEN],
+            }),
+            cred_r,
+        );
+        assert_eq!(
+            responder.process_message_1(&on_suite_2).unwrap_err(),
+            LAKEError::UnsupportedCipherSuite
+        );
     }
 
     /// A classical method cannot run under the PQ suite: neither the Initiator nor the

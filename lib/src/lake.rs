@@ -3,6 +3,11 @@ use lakers_shared::crypto::{
     aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, sha256_digest,
     supported_suites, Cal, Sha256, SignSecretKeyOf,
 };
+#[cfg(feature = "pq")]
+use lakers_shared::{
+    crypto::{kem_generate_key_pair, TryCryptoRng},
+    parse_message_1_sized, CBORDecoder, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
+};
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
     BufferCiphertext2, BufferCiphertext3, BufferCiphertext4, BufferContext, BufferMessage1,
@@ -16,7 +21,7 @@ use lakers_shared::{
     AES_CCM_TAG_LEN, CBOR_BYTE_STRING, CBOR_MAJOR_ARRAY, CBOR_MAJOR_BYTE_STRING,
     CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE, MAC_LENGTH_2, MAC_LENGTH_3, MAC_LENGTH_SIG,
     MAX_BUFFER_LEN, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN, MAX_SUITES_LEN,
-    P256_ELEM_LEN, SHA256_DIGEST_LEN,
+    SHA256_DIGEST_LEN,
 };
 mod psk;
 mod sig;
@@ -126,11 +131,65 @@ pub fn lake_key_update(
     state.prk_out
 }
 
+/// Process a post-quantum message_1, which carries the Initiator's `kem.pk_eph` where a
+/// classical one carries `G_X`.
+///
+/// There is no ephemeral key generation here. With Diffie-Hellman both peers generate a pair;
+/// with a KEM only the Initiator does, and the Responder answers with a ciphertext, which it
+/// produces when it prepares message_2. The `y`/`g_y` in `ResponderStart` are generated eagerly
+/// at construction, before the method is known, and simply go unused on this path.
+#[cfg(feature = "pq")]
+fn r_process_message_1_pq(
+    state: &ResponderStart,
+    crypto: &mut impl Cal,
+    message_1: &BufferMessage1,
+    method: LAKEMethod,
+) -> Result<(ProcessingM1, ConnId, EadItems), LAKEError> {
+    let (_method, suites_i, pk_eph, c_i, ead_1) =
+        parse_message_1_sized::<ML_KEM_ENCAPS_KEY_LEN>(message_1)?;
+
+    let selected_suite = suites_i[suites_i.len() - 1];
+    if !supported_suites().contains(&selected_suite) || !method.fits_suite(selected_suite) {
+        return Err(LAKEError::UnsupportedCipherSuite);
+    }
+
+    let h_message_1 = sha256_digest(crypto, message_1.as_slice());
+
+    Ok((
+        ProcessingM1 {
+            method,
+            y: state.y,
+            g_y: state.g_y,
+            c_i,
+            g_x: [0x00; P256_ELEM_LEN],
+            h_message_1,
+            kem_pk_eph: Some(pk_eph),
+        },
+        c_i,
+        ead_1,
+    ))
+}
+
 pub fn r_process_message_1(
     state: &ResponderStart,
     crypto: &mut impl Cal,
     message_1: &BufferMessage1,
 ) -> Result<(ProcessingM1, ConnId, EadItems), LAKEError> {
+    // METHOD comes first, and the width of the ephemeral element that follows depends on it,
+    // so it has to be read before the message can be parsed. Unlike the Initiator with
+    // message_2, the Responder cannot be told the width in advance.
+    #[cfg(feature = "pq")]
+    {
+        let mut probe = CBORDecoder::new(message_1.as_slice());
+        if let Ok(raw) = probe.u8() {
+            if let Ok(method) = LAKEMethod::try_from(raw) {
+                if method.pq_modes().is_some() {
+                    return r_process_message_1_pq(state, crypto, message_1, method);
+                }
+            }
+        }
+    }
+
     // Step 1: decode message_1
     // g_x will be saved to the state
     if let Ok((method, suites_i, g_x, c_i, ead_1)) = parse_message_1(message_1) {
@@ -153,6 +212,8 @@ pub fn r_process_message_1(
                             c_i,
                             g_x,
                             h_message_1,
+                            #[cfg(feature = "pq")]
+                            kem_pk_eph: None,
                         },
                         c_i,
                         ead_1,
@@ -177,7 +238,7 @@ pub fn r_prepare_message_2<C: Cal>(
     c_r: ConnId,
     ead_2: &EadItems,
 ) -> Result<(WaitM3, BufferMessage2), LAKEError> {
-    let th_2 = compute_th_2(crypto, &state.g_y, &state.h_message_1);
+    let th_2 = compute_th_2(crypto, &state.g_y[..], &state.h_message_1)?;
     let prk_2e = compute_prk_2e(crypto, &state.y, &state.g_x, &th_2);
 
     let prepared = match (state.method, method_details) {
@@ -376,6 +437,41 @@ pub fn i_prepare_message_1(
             method: state.method,
             x: state.x,
             h_message_1,
+            #[cfg(feature = "pq")]
+            kem_sk_eph: None,
+        },
+        message_1,
+    ))
+}
+
+/// The post-quantum counterpart of [`i_prepare_message_1`]: message_1 carries a fresh ephemeral
+/// ML-KEM encapsulation key `kem.pk_eph` where a classical one carries `G_X`, and the
+/// decapsulation key is kept for message_2.
+#[cfg(feature = "pq")]
+pub fn i_prepare_message_1_pq(
+    state: &InitiatorStart,
+    crypto: &mut (impl Cal + TryCryptoRng),
+    c_i: ConnId,
+    ead_1: &EadItems,
+) -> Result<(WaitM2, BufferMessage1), LAKEError> {
+    if state.method.pq_modes().is_none()
+        || !state
+            .method
+            .fits_suite(state.suites_i[state.suites_i.len() - 1])
+    {
+        return Err(LAKEError::UnsupportedCipherSuite);
+    }
+
+    let (sk_eph, pk_eph) = kem_generate_key_pair(crypto);
+    let message_1 = encode_message_1(state.method, &state.suites_i, &pk_eph[..], c_i, &ead_1)?;
+    let h_message_1 = sha256_digest(crypto, message_1.as_slice());
+
+    Ok((
+        WaitM2 {
+            method: state.method,
+            x: state.x,
+            h_message_1,
+            kem_sk_eph: Some(sk_eph),
         },
         message_1,
     ))
@@ -387,7 +483,7 @@ pub fn i_parse_message_2<'a>(
     message_2: &BufferMessage2,
 ) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
     let (g_y, ciphertext_2) = parse_message_2(message_2)?;
-    let th_2 = compute_th_2(crypto, &g_y, &state.h_message_1);
+    let th_2 = compute_th_2(crypto, &g_y[..], &state.h_message_1)?;
     let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2);
     let plaintext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ciphertext_2);
 
@@ -526,7 +622,22 @@ fn encode_message_1(
 ) -> Result<BufferMessage1, LAKEError> {
     let mut output = BufferMessage1::new();
 
-    output.push(method.into()).unwrap(); // CBOR unsigned int less than 24 is encoded verbatim
+    // METHOD is a CBOR unsigned int. Values up to 23 encode verbatim; from 24 up they need the
+    // one-byte-uint header, and emitting the value bare would be read back as a *negative*
+    // integer (0x28 is -9, not 40).
+    let method_value: u8 = method.into();
+    if method_value < CBOR_UINT_1BYTE {
+        output
+            .push(method_value)
+            .map_err(|_| LAKEError::EncodingError)?;
+    } else {
+        output
+            .push(CBOR_UINT_1BYTE)
+            .map_err(|_| LAKEError::EncodingError)?;
+        output
+            .push(method_value)
+            .map_err(|_| LAKEError::EncodingError)?;
+    }
 
     if suites.len() == 1 {
         // only one suite, will be encoded as a single integer
@@ -583,23 +694,27 @@ fn encode_message_2(
     Ok(output)
 }
 
+/// `TH_2 = H(bstr(eph), bstr(H(message_1)))`, where `eph` is `G_Y` classically and
+/// `kem.ct_eph` for the post-quantum methods.
+///
+/// Streamed rather than assembled on the stack: a 768-byte `kem.ct_eph` would need a buffer
+/// 24x the size of the classical one, and its bstr header is three bytes rather than two.
+/// Output is unchanged for a 32-byte element, which encodes as 0x58 0x20 either way.
 fn compute_th_2(
     crypto: &mut impl Cal,
-    g_y: &BytesP256ElemLen,
+    eph: &[u8],
     h_message_1: &BytesHashLen,
-) -> BytesHashLen {
-    // Whether this makes sense to build as a whole on the stack and then hash or feed into a
-    // hasher is probably a stack-size-vs-flash-size trade-off, which has yet to be evaluated.
-    let mut message = [0x00; 4 + P256_ELEM_LEN + SHA256_DIGEST_LEN];
-    message[0] = CBOR_BYTE_STRING;
-    message[1] = P256_ELEM_LEN as u8;
-    message[2..2 + P256_ELEM_LEN].copy_from_slice(g_y);
-    message[2 + P256_ELEM_LEN] = CBOR_BYTE_STRING;
-    message[3 + P256_ELEM_LEN] = SHA256_DIGEST_LEN as u8;
-    message[4 + P256_ELEM_LEN..4 + P256_ELEM_LEN + SHA256_DIGEST_LEN]
-        .copy_from_slice(&h_message_1[..]);
+) -> Result<BytesHashLen, LAKEError> {
+    let mut header = LakeBuffer::<3>::new();
+    encode_bstr_header(&mut header, eph.len())?;
 
-    sha256_digest(crypto, message.as_slice())
+    let mut hash = Sha256::new(crypto);
+    hash.update(header.as_slice());
+    hash.update(eph);
+    hash.update(&[CBOR_BYTE_STRING, SHA256_DIGEST_LEN as u8]);
+    hash.update(h_message_1);
+
+    Ok(hash.finalize())
 }
 
 fn compute_th_3(
@@ -1257,7 +1372,7 @@ mod tests {
     use lakers_shared::{
         decode_plaintext_2, decode_plaintext_3, parse_eads, parse_message_1_sized,
         parse_message_2_sized, parse_message_3, parse_suites_i, BytesMac2, BytesMac3, CBORDecoder,
-        EADItem, MAX_KDF_CONTEXT_LEN,
+        EADItem, MAX_KDF_CONTEXT_LEN, P256_ELEM_LEN,
     };
     // test vectors (TV)
 
@@ -1597,6 +1712,73 @@ mod tests {
         assert_eq!(&wrong_eph[..], &ct_eph[..P256_ELEM_LEN]);
     }
 
+    /// The ephemeral KEM, end to end at the message-framing level: the Initiator generates a
+    /// key pair and sends `kem.pk_eph`; the Responder encapsulates to it and returns
+    /// `kem.ct_eph`; both sides arrive at the same `TH_2` and `PRK_2e`.
+    ///
+    /// No static authentication is involved -- that is what `lake/pq.rs` will add. This is
+    /// the KEM analogue of the ephemeral half of an RFC 9528 handshake, and the point where
+    /// `ss_eph` replaces `G_XY`.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_ephemeral_kem_key_agreement() {
+        use lakers_shared::crypto::{kem_decapsulate, kem_encapsulate};
+        use lakers_shared::{LAKESuite, ML_KEM_CIPHERTEXT_LEN};
+
+        if MAX_MESSAGE_SIZE_LEN < ML_KEM_ENCAPS_KEY_LEN + 64 {
+            return;
+        }
+        let mut crypto = default_crypto();
+
+        // --- Initiator: generate the ephemeral pair, send kem.pk_eph in message_1
+        let (sk_eph, pk_eph) = kem_generate_key_pair(&mut crypto);
+        let suites =
+            LakeBuffer::<MAX_SUITES_LEN>::new_from_slice(&[LAKESuite::PqCipherSuite as u8])
+                .unwrap();
+        let message_1 = encode_message_1(
+            LAKEMethod::PqSigKemsig,
+            &suites,
+            &pk_eph[..],
+            C_I_TV,
+            &EadItems::new(),
+        )
+        .unwrap();
+
+        // --- Responder: encapsulate, derive TH_2 and PRK_2e
+        let (_m, _s, pk_rx, _c, _e) =
+            parse_message_1_sized::<ML_KEM_ENCAPS_KEY_LEN>(&message_1).unwrap();
+        assert_eq!(pk_rx, pk_eph);
+
+        let h_message_1 = sha256_digest(&mut crypto, message_1.as_slice());
+        let (ss_r, ct_eph) = kem_encapsulate(&mut crypto, &pk_rx);
+        let th_2_r = compute_th_2(&mut crypto, &ct_eph[..], &h_message_1).unwrap();
+        let prk_2e_r = hkdf_extract(&mut crypto, &th_2_r, &ss_r);
+
+        // --- message_2 carries kem.ct_eph where G_Y used to be
+        let ciphertext_2 = BufferCiphertext2::new_from_slice(&[0xcd; 16]).unwrap();
+        let message_2 = encode_message_2(&ct_eph[..], &ciphertext_2).unwrap();
+        let (ct_rx, c2_rx) = parse_message_2_sized::<ML_KEM_CIPHERTEXT_LEN>(&message_2).unwrap();
+        assert_eq!(ct_rx, ct_eph);
+        assert_eq!(c2_rx, ciphertext_2);
+
+        // --- Initiator: decapsulate and arrive at the same secrets
+        let ss_i = kem_decapsulate(&sk_eph, &ct_rx);
+        let th_2_i = compute_th_2(&mut crypto, &ct_rx[..], &h_message_1).unwrap();
+        let prk_2e_i = hkdf_extract(&mut crypto, &th_2_i, &ss_i);
+
+        assert_eq!(ss_i, ss_r, "ephemeral shared secret must agree");
+        assert_eq!(th_2_i, th_2_r, "TH_2 must agree");
+        assert_eq!(prk_2e_i, prk_2e_r, "PRK_2e must agree");
+
+        // A different ephemeral key must not reach the same secret. ML-KEM decapsulation
+        // succeeds on any well-formed ciphertext (implicit rejection), so the failure shows up
+        // as a different PRK_2e rather than an error.
+        let (other_sk, _) = kem_generate_key_pair(&mut crypto);
+        let ss_wrong = kem_decapsulate(&other_sk, &ct_rx);
+        assert_ne!(ss_wrong, ss_r);
+        assert_ne!(hkdf_extract(&mut crypto, &th_2_i, &ss_wrong), prk_2e_r);
+    }
+
     /// Suite 24 is assigned (A256GCM with P-384 and ES384) and encodes as `0x18 0x18`: 24 is
     /// itself the CBOR "one length byte follows" header, so it cannot be written verbatim. The
     /// boundary used to be `<=`, which emitted a bare `0x18` and left the decoder consuming the
@@ -1803,13 +1985,13 @@ mod tests {
 
     #[test]
     fn test_compute_th_2() {
-        let th_2 = compute_th_2(&mut default_crypto(), &G_Y_TV, &H_MESSAGE_1_TV);
+        let th_2 = compute_th_2(&mut default_crypto(), &G_Y_TV, &H_MESSAGE_1_TV).unwrap();
         assert_eq!(th_2, TH_2_TV);
     }
 
     #[test]
     fn test_compute_th_2_psk() {
-        let th_2 = compute_th_2(&mut default_crypto(), &G_Y_PSK_TV, &H_MESSAGE_1_PSK_TV);
+        let th_2 = compute_th_2(&mut default_crypto(), &G_Y_PSK_TV, &H_MESSAGE_1_PSK_TV).unwrap();
         assert_eq!(th_2, TH_2_PSK_TV);
     }
 

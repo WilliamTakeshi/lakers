@@ -733,6 +733,10 @@ pub struct ProcessingM1 {
     pub c_i: ConnId,
     pub g_x: BytesP256ElemLen, // ephemeral public key of the initiator
     pub h_message_1: BytesHashLen,
+    /// The Initiator's `kem.pk_eph`, for the post-quantum methods, where `y`/`g_y`/`g_x` are
+    /// unused. The Responder encapsulates to it when it prepares message_2.
+    #[cfg(feature = "pq")]
+    pub kem_pk_eph: Option<BytesKemEncapsKey>,
 }
 
 #[derive(Clone, Debug)]
@@ -741,6 +745,10 @@ pub struct WaitM2 {
     pub method: LAKEMethod,
     pub x: BytesP256ElemLen, // ephemeral private key of the initiator
     pub h_message_1: BytesHashLen,
+    /// The ephemeral KEM decapsulation key, needed to recover `ss_eph` from `kem.ct_eph` in
+    /// message_2. Set for the post-quantum methods.
+    #[cfg(feature = "pq")]
+    pub kem_sk_eph: Option<BytesKemDecapsKey>,
 }
 #[derive(Debug)]
 pub enum WaitM3MethodSpecifics {
