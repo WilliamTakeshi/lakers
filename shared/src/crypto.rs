@@ -47,7 +47,15 @@ pub fn prepare_suites_i(
 
 /// Returns the list of cryptographic suites supported by this crate.
 pub fn supported_suites() -> LakeBuffer<MAX_SUITES_LEN> {
-    LakeBuffer::<MAX_SUITES_LEN>::new_from_slice(&[LAKESuite::CipherSuite2 as u8])
+    #[cfg(not(feature = "pq"))]
+    let suites = [LAKESuite::CipherSuite2 as u8];
+    #[cfg(feature = "pq")]
+    let suites = [
+        LAKESuite::CipherSuite2 as u8,
+        LAKESuite::PqCipherSuite as u8,
+    ];
+
+    LakeBuffer::<MAX_SUITES_LEN>::new_from_slice(&suites)
         .expect("the slice is of a length that always fits")
 }
 
@@ -228,6 +236,8 @@ pub fn p256_generate_key_pair<C: Cal>(crypto: &mut C) -> (BytesP256ElemLen, Byte
 fn signature_algorithm<C: Cal>(suite: LAKESuite) -> Result<SignAlgorithmOf<C>, LAKEError> {
     let cose_alg = match suite {
         LAKESuite::CipherSuite2 => COSE_ALG_ES256,
+        #[cfg(feature = "pq")]
+        LAKESuite::PqCipherSuite => return Err(LAKEError::UnsupportedCipherSuite),
     };
     SignAlgorithmOf::<C>::from_cose_number(cose_alg).ok_or(LAKEError::UnsupportedCipherSuite)
 }
@@ -284,15 +294,16 @@ pub fn verify_signature<C: Cal>(
     message: &[u8],
     signature: &[u8],
 ) -> Result<(), LAKEError> {
-    let alg = signature_algorithm::<C>(suite)?;
     match suite {
         LAKESuite::CipherSuite2 => verify_ec2_x_only::<C, { P256_ELEM_LEN + 1 }>(
             crypto.sign(),
-            alg,
+            signature_algorithm::<C>(suite)?,
             public_key,
             message,
             signature,
         ),
+        #[cfg(feature = "pq")]
+        LAKESuite::PqCipherSuite => mldsa_verify(public_key, message, signature),
     }
 }
 
@@ -497,6 +508,48 @@ mod tests {
     };
 
     const ES256_SIGNATURE_LEN: usize = LAKESuite::CipherSuite2.signature_length();
+
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_suite_is_supported() {
+        assert!(supported_suites().contains(&(LAKESuite::PqCipherSuite as u8)));
+        assert!(prepare_suites_i(&supported_suites(), LAKESuite::PqCipherSuite as u8).is_ok());
+        assert_eq!(
+            LAKESuite::PqCipherSuite.signature_length(),
+            crate::ML_DSA_SIGNATURE_LEN
+        );
+    }
+
+    /// ML-DSA is not provided by the [`Cal`], so the PQ suite verifies through [`mldsa_verify`]
+    /// rather than through the Cal's sign provider.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_verify_signature_pq_suite() {
+        let mut crypto = Standalone::standalone();
+        let (sk, pk) = mldsa_generate_key_pair(&mut crypto);
+        let signature: PqSignature = mldsa_sign(&mut crypto, &sk, PQ_SIG_MESSAGE).unwrap();
+
+        assert_eq!(
+            verify_signature(
+                &mut crypto,
+                LAKESuite::PqCipherSuite,
+                &pk,
+                PQ_SIG_MESSAGE,
+                signature.as_slice()
+            ),
+            Ok(())
+        );
+        assert_eq!(
+            verify_signature(
+                &mut crypto,
+                LAKESuite::PqCipherSuite,
+                &pk,
+                b"a different message",
+                signature.as_slice()
+            ),
+            Err(LAKEError::SignatureVerificationFailed)
+        );
+    }
 
     /// Encapsulating to a freshly generated key and decapsulating with its counterpart must
     /// agree, and two encapsulations to the same key must differ (encapsulation is randomised).

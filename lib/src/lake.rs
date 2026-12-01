@@ -1,7 +1,7 @@
 use crate::InitiatorIdentity;
 use lakers_shared::crypto::{
-    aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, sha256_digest, Cal,
-    Sha256, SignSecretKeyOf,
+    aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, sha256_digest,
+    supported_suites, Cal, Sha256, SignSecretKeyOf,
 };
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
@@ -14,9 +14,9 @@ use lakers_shared::{
     ProcessedM3, ProcessingM1, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
     ProcessingM3MethodSpecifics, ResponderStart, WaitM2, WaitM3, WaitM3MethodSpecifics, WaitM4,
     AES_CCM_TAG_LEN, CBOR_BYTE_STRING, CBOR_MAJOR_ARRAY, CBOR_MAJOR_BYTE_STRING,
-    CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE, LAKE_SUPPORTED_SUITES, MAC_LENGTH_2, MAC_LENGTH_3,
-    MAC_LENGTH_SIG, MAX_BUFFER_LEN, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN,
-    MAX_SUITES_LEN, P256_ELEM_LEN, SHA256_DIGEST_LEN,
+    CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE, MAC_LENGTH_2, MAC_LENGTH_3, MAC_LENGTH_SIG,
+    MAX_BUFFER_LEN, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN, MAX_SUITES_LEN,
+    P256_ELEM_LEN, SHA256_DIGEST_LEN,
 };
 mod psk;
 mod sig;
@@ -140,7 +140,7 @@ pub fn r_process_message_1(
         match method {
             LAKEMethod::SigSig | LAKEMethod::StatStat | LAKEMethod::PSK => {
                 // Step 2: verify that the selected cipher suite is supported
-                if suites_i[suites_i.len() - 1] == LAKE_SUPPORTED_SUITES[0] {
+                if supported_suites().contains(&suites_i[suites_i.len() - 1]) {
                     // hash message_1 and save the hash to the state to avoid saving the whole message
                     let h_message_1 = sha256_digest(crypto, message_1.as_slice());
                     Ok((
@@ -518,7 +518,7 @@ fn encode_message_1(
 
     if suites.len() == 1 {
         // only one suite, will be encoded as a single integer
-        if suites[0] <= CBOR_UINT_1BYTE {
+        if suites[0] < CBOR_UINT_1BYTE {
             output.push(suites[0]).unwrap();
         } else {
             output.push(CBOR_UINT_1BYTE).unwrap();
@@ -530,7 +530,7 @@ fn encode_message_1(
             .push(CBOR_MAJOR_ARRAY + (suites.len() as u8))
             .unwrap();
         for &suite in suites.as_slice().iter() {
-            if suite <= CBOR_UINT_1BYTE {
+            if suite < CBOR_UINT_1BYTE {
                 output.push(suite).unwrap();
             } else {
                 output.push(CBOR_UINT_1BYTE).unwrap();
@@ -1528,6 +1528,40 @@ mod tests {
 
         assert_eq!(message_1.len(), 37);
         assert_eq!(message_1, MESSAGE_1_PSK_TV);
+    }
+
+    /// Suite 24 is assigned (A256GCM with P-384 and ES384) and encodes as `0x18 0x18`: 24 is
+    /// itself the CBOR "one length byte follows" header, so it cannot be written verbatim. The
+    /// boundary used to be `<=`, which emitted a bare `0x18` and left the decoder consuming the
+    /// following byte as the suite value.
+    #[test]
+    fn test_encode_message_1_suite_boundary() {
+        for (suite, expected) in [
+            (23u8, &[0x17u8][..]),
+            (24u8, &[0x18, 0x18][..]),
+            (25u8, &[0x18, 0x19][..]),
+            (60u8, &[0x18, 0x3c][..]),
+        ] {
+            let suites = LakeBuffer::<MAX_SUITES_LEN>::new_from_slice(&[suite]).unwrap();
+            let message_1 = encode_message_1(
+                LAKEMethod::StatStat,
+                &suites,
+                &G_X_TV,
+                C_I_TV,
+                &EadItems::new(),
+            )
+            .unwrap();
+
+            // METHOD is one byte, then SUITES_I.
+            assert_eq!(&message_1.as_slice()[1..1 + expected.len()], expected);
+
+            let (_method, parsed, _g_x, _c_i, _ead) = parse_message_1(&message_1).unwrap();
+            assert_eq!(
+                parsed.as_slice(),
+                &[suite],
+                "suite {suite} did not round-trip"
+            );
+        }
     }
 
     #[test]

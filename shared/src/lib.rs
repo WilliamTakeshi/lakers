@@ -101,7 +101,11 @@ pub const ML_DSA_SIGN_KEY_LEN: usize = 2560;
 #[cfg(feature = "pq")]
 pub const ML_DSA_SIGNATURE_LEN: usize = 2420;
 /// Length of the longest signature of a supported suite, see [`LAKESuite::signature_length`]
+#[cfg(not(feature = "pq"))]
 pub const MAX_SIGNATURE_LEN: usize = 64;
+/// Length of the longest signature of a supported suite, see [`LAKESuite::signature_length`]
+#[cfg(feature = "pq")]
+pub const MAX_SIGNATURE_LEN: usize = ML_DSA_SIGNATURE_LEN;
 pub const VOUCHER_LEN: usize = MAC_LENGTH;
 pub const MAX_EAD_ITEMS: usize = 4;
 
@@ -487,6 +491,25 @@ pub enum LAKESuite {
     CipherSuite2 = 2,
     // add others, such as:
     // CiherSuite3 = 3,
+    /// Provisional post-quantum suite: ML-KEM-512, ML-DSA-44, AES-CCM-16-64-128, SHA-256.
+    ///
+    /// **Locally chosen and not interoperable.** `draft-spm-lake-pqsuites` has not been
+    /// assigned code points -- its suites are still `TBD1`/`TBD2` -- so there is nothing to
+    /// conform to yet. 60 is currently unassigned in the IANA EDHOC Cipher Suites registry and
+    /// sits in its 24-65535 "Specification Required" range, which is where a real registration
+    /// for this would come from.
+    ///
+    /// Not in the registry's Private Use range, which for cipher suites is only -24 to -21:
+    /// suite values are handled as `u8` throughout (`parse_suites_i`, `encode_message_1`,
+    /// `LakeBuffer<MAX_SUITES_LEN>`), so a negative code point would mean re-typing the whole
+    /// suite path.
+    ///
+    /// Two deviations from pqsuites, both because the suite's classical algorithms go through
+    /// the [`Cal`](crate::Cal), which does not have the ones pqsuites selects: SHA-256 instead of
+    /// SHAKE256 (both 32-byte outputs, so nothing downstream changes), and AES-CCM-16-64-128
+    /// with its 8-byte tag instead of AES-CCM-16-128-128.
+    #[cfg(feature = "pq")]
+    PqCipherSuite = 60,
 }
 
 impl LAKESuite {
@@ -494,6 +517,8 @@ impl LAKESuite {
     pub const fn signature_length(self) -> usize {
         match self {
             LAKESuite::CipherSuite2 => 64,
+            #[cfg(feature = "pq")]
+            LAKESuite::PqCipherSuite => ML_DSA_SIGNATURE_LEN,
         }
     }
 }
