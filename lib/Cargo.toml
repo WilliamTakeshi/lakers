@@ -34,5 +34,14 @@ log = ["dep:log"]
 large_buffers = [ "lakers-shared/large_buffers" ]
 pq_buffers = [ "lakers-shared/pq_buffers" ]
 
+## Post-quantum EDHOC, per draft-papon-lake-pq-edhoc.
+##
+## Experimental, and not interoperable: the draft assigns no method code points or
+## cipher suites, so everything behind this flag uses locally-chosen values.
+##
+## Selects `pq_buffers` separately -- this flag only turns the code on, it does not
+## make the messages fit. A PQ handshake needs both.
+pq = [ "lakers-shared/pq" ]
+
 [lib]
 crate-type = ["rlib"]

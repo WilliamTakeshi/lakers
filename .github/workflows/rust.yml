@@ -47,14 +47,16 @@ jobs:
       fail-fast: false
       matrix:
         ead: [ead-none, ead-authz]
-        buffers: [default-buffers, large-buffers]
+        # `pq-buffers` also turns on `lakers/pq`: the post-quantum code is only
+        # meaningful with buffers large enough to hold its messages.
+        buffers: [default-buffers, large-buffers, pq-buffers]
 
     steps:
     - name: Checkout repo
       uses: actions/checkout@v4
 
     - name: Run unit tests with feature matrix # note that we only add `--package lakers-ead-authz` when testing with that config
-      run: RUST_BACKTRACE=1 cargo test -p lakers -p lakers-crypto -p lakers-shared ${{ matrix.ead == 'ead-authz' && '-p lakers-ead-authz' || '' }}  --no-default-features --features="lakers-crypto/rustcrypto, test-${{ matrix.ead }}${{ matrix.buffers == 'large-buffers' && ', lakers/large_buffers' || '' }}" --no-fail-fast -- --test-threads 1
+      run: RUST_BACKTRACE=1 cargo test -p lakers -p lakers-crypto -p lakers-shared ${{ matrix.ead == 'ead-authz' && '-p lakers-ead-authz' || '' }}  --no-default-features --features="lakers-crypto/rustcrypto, test-${{ matrix.ead }}${{ matrix.buffers == 'large-buffers' && ', lakers/large_buffers' || matrix.buffers == 'pq-buffers' && ', lakers/pq, lakers/pq_buffers' || '' }}" --no-fail-fast -- --test-threads 1
 
 
   unit-tests-lakers-c:
