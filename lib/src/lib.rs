@@ -1716,11 +1716,11 @@ mod test {
         // bstr header(3) + kem.ct_eph(768) + CIPHERTEXT_2(2425), where PLAINTEXT_2 is
         // C_R(1) + ID_CRED_R(1) + bstr header(3) + SIGNATURE_2(2420)
         assert_eq!(message_2, 3196);
-        // bstr header(3) + kem.ct_R(768) + bstr header(3) + CIPHERTEXT_3(2432), where
-        // PLAINTEXT_3 is ID_CRED_I(1) + bstr header(3) + SIGNATURE_3(2420) and the tag is 8
-        assert_eq!(message_3, 3206);
-        // bstr header(1) + empty PLAINTEXT_4 + the 8-byte tag
-        assert_eq!(message_4, 9);
+        // bstr header(3) + kem.ct_R(768) + bstr header(3) + CIPHERTEXT_3(2440), where
+        // PLAINTEXT_3 is ID_CRED_I(1) + bstr header(3) + SIGNATURE_3(2420) and the tag is 16
+        assert_eq!(message_3, 3214);
+        // bstr header(1) + empty PLAINTEXT_4 + the PQ suite's 16-byte tag
+        assert_eq!(message_4, 17);
 
         let (sigsig_message_2, sigsig_message_3) = sigsig_wire_sizes();
         assert_eq!((sigsig_message_2, sigsig_message_3), (102, 77));
@@ -1778,10 +1778,10 @@ mod test {
         // material -- the same size as §3.2's, which also has a 2420-byte SIGNATURE_2.
         assert_eq!(m2, 3196);
         // No kem.ct_R prefix here: message_3 is one bstr, 771 bytes shorter than §3.2's.
-        assert_eq!(m3, 2435);
+        assert_eq!(m3, 2443);
         // message_4 is where this variant pays: bstr header(3) + kem.ct_I(768) + bstr
-        // header(1) + an empty PLAINTEXT_4 + the 8-byte tag.
-        assert_eq!(m4, 780);
+        // header(1) + an empty PLAINTEXT_4 + the 16-byte tag.
+        assert_eq!(m4, 788);
     }
 
     /// §3.5 end to end: both roles authenticate with a KEM *and* a signature.
@@ -1809,7 +1809,7 @@ mod test {
         // message_4 is §3.3's, for the same reason from the other side.
         assert_eq!(m4, k4);
 
-        assert_eq!((m1, m2, m3, m4), (808, 3196, 3206, 780));
+        assert_eq!((m1, m2, m3, m4), (808, 3196, 3214, 788));
     }
 
     /// §3.4 end to end: the Responder authenticates by KEM *alone*, with no signature at any
@@ -1829,10 +1829,11 @@ mod test {
         // just C_R and ID_CRED_R. The one message in all of §3 that stays under a kilobyte.
         assert_eq!(m2, 773);
         // message_3 is §3.2's: kem.ct_R in front of a signed PLAINTEXT_3.
-        assert_eq!(m3, 3206);
-        // message_4 is §3.3's 780 plus the 9 bytes of bstr(MAC_2): 8 bytes of MAC and its
-        // one-byte header.
-        assert_eq!(m4, 789);
+        assert_eq!(m3, 3214);
+        // message_4 is §3.3's 788 plus the 10 bytes of bstr(MAC_2) -- 8 bytes of MAC, its
+        // one-byte header, and one more because CIPHERTEXT_4 crosses 23 bytes and its own bstr
+        // header widens.
+        assert_eq!(m4, 798);
     }
 
     /// §3.4's `MAC_2` is the *only* thing binding the Responder to its credential, so the
@@ -1940,7 +1941,7 @@ mod test {
             "| Static KEM | ML-KEM-512 |\n",
             "| Signature | ML-DSA-44 |\n",
             "| Hash | SHA-256 (the draft's suites select SHAKE256; both are 32-byte) |\n",
-            "| AEAD | AES-CCM-16-64-128, 8-byte tag (pqsuites selects AES-CCM-16-128-128) |\n",
+            "| AEAD | AES-CCM-16-128-128, 16-byte tag on message_3 and message_4 |\n",
             "| Credentials | by reference (`ID_CRED` = `kid`) |\n",
             "| EAD | absent in all messages |\n",
             "\n",

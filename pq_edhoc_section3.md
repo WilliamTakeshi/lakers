@@ -372,9 +372,9 @@ message.
 derivable while the registration is pending.
 
 The lakers prototype squats on **60**, currently unassigned, for
-`ML-KEM-512 + ML-DSA-44 + AES-CCM-16-64-128 + SHA-256`. The AEAD differs from pqsuites'
-AES-CCM-16-128-128 because lakers takes its classical algorithms from embedded-cal, which does
-not provide AES-CCM-16-128-128 yet; tags are therefore 8 bytes rather than 16 (see §6). Two
+`ML-KEM-512 + ML-DSA-44 + AES-CCM-16-128-128 + SHA-256`. lakers takes its classical
+algorithms from embedded-cal, which does not provide AES-CCM-16-128-128 yet, so the prototype
+does that AEAD in software (see §6). Two
 notes on the code point, since the registry ranges are easy to get wrong:
 
 - The IANA EDHOC Cipher Suites registry allocates **-65536..-25** Specification Required,
@@ -592,10 +592,10 @@ datagram 6LoWPAN can reassemble is **2047 octets**. Measured from the working im
 
 | §   | Messages over 2047 bytes               |
 | --- | -------------------------------------- |
-| 3.2 | `message_2` (3196), `message_3` (3206) |
-| 3.3 | `message_2` (3196), `message_3` (2435) |
-| 3.4 | `message_3` (3206)                     |
-| 3.5 | `message_2` (3196), `message_3` (3206) |
+| 3.2 | `message_2` (3196), `message_3` (3214) |
+| 3.3 | `message_2` (3196), `message_3` (2443) |
+| 3.4 | `message_3` (3214)                     |
+| 3.5 | `message_2` (3196), `message_3` (3214) |
 
 This is not a tuning problem. An ML-DSA-44 signature is 2420 bytes on its own, so any message
 carrying one is over the limit before anything else is added, and no parameter choice inside
@@ -630,7 +630,7 @@ resolution proposed above.
 | METHOD code points        | none                             | 40–43, marked TBD                           | D5                                                                                                                               |
 | Cipher suite              | none                             | 60, locally chosen, marked TBD              | D6                                                                                                                               |
 | Hash                      | SHAKE256 (via pqsuites)          | **SHA-256**                                 | prototype scope; both are 32-byte outputs so the key schedule and all sizes are unaffected. A deliberate, documented divergence. |
-| AEAD                      | AES-CCM-16-128-128 (via pqsuites) | **AES-CCM-16-64-128**                      | embedded-cal, which lakers takes its classical algorithms from, has no AES-CCM-16-128-128 yet. Tags are 8 bytes, not 16, so message_3 and message_4 are 8 bytes smaller than pqsuites' would be. |
+| AEAD                      | AES-CCM-16-128-128 (via pqsuites) | AES-CCM-16-128-128, 16-byte tag on every message_3 and message_4 | done in software (RustCrypto `ccm`), because embedded-cal, which lakers takes its classical algorithms from, has no AES-CCM-16-128-128 yet. |
 | CBOR encodings            | none                             | as in D7                                    | D7                                                                                                                               |
 | Two-key credential        | none                             | one AKP COSE_Key, `-1` sig / `-2` KEM       | D8                                                                                                                               |
 | Test vectors              | none                             | a _sample trace_, not reproducible          | D15                                                                                                                              |
@@ -643,7 +643,7 @@ All figures below are **measured from the working implementation**, not estimate
 `test_pq_wire_sizes`, `test_pq_handshake_kemsig_sig`, `test_pq_handshake_kemsig_kem` and
 `test_pq_handshake_kemsig_kemsig` in `lib/src/lib.rs` assert them, so they cannot drift
 silently. Configuration: ML-KEM-512 (ephemeral and static), ML-DSA-44, SHA-256,
-AES-CCM-16-64-128 (8-byte tags, see §6), credentials **by reference**, no EAD in any message.
+AES-CCM-16-128-128, credentials **by reference**, no EAD in any message.
 The SigSig baseline comes from `sigsig_wire_sizes` in the same file, at cipher suite 2.
 
 > **TODO(port):** the StatStat row was measured on the pre-port codebase
@@ -655,10 +655,10 @@ The SigSig baseline comes from `sigsig_wire_sizes` in the same file, at cipher s
 | ---------- | --------: | --------: | --------: | --------: | ----: | -----------: |
 | 0 SigSig   |        37 |       102 |        77 |         9 |   225 |         1.0x |
 | 3 StatStat |        37 |        45 |        19 |         9 |   110 |         0.5x |
-| 40 §3.2    |       808 |      3196 |      3206 |         9 |  7219 |        32.1x |
-| 41 §3.3    |       808 |      3196 |      2435 |       780 |  7219 |        32.1x |
-| 42 §3.4    |       808 |       773 |      3206 |       789 |  5576 |        24.8x |
-| 43 §3.5    |       808 |      3196 |      3206 |       780 |  7990 |        35.5x |
+| 40 §3.2    |       808 |      3196 |      3214 |        17 |  7235 |        32.2x |
+| 41 §3.3    |       808 |      3196 |      2443 |       788 |  7235 |        32.2x |
+| 42 §3.4    |       808 |       773 |      3214 |       798 |  5593 |        24.9x |
+| 43 §3.5    |       808 |      3196 |      3214 |       788 |  8006 |        35.6x |
 
 Reading the table:
 
@@ -670,13 +670,14 @@ Reading the table:
   ciphertext plus two bytes of `C_R` and `ID_CRED_R`. It is the only message in all of §3 that
   stays under a kilobyte.
 - **message_3 follows the Responder's mode too**, because that is what decides whether
-  `kem.ct_R` is present: 3206 with the prefix, 2435 without. The 771-byte difference is
+  `kem.ct_R` is present: 3214 with the prefix, 2443 without. The 771-byte difference is
   `kem.ct_R` and its bstr header exactly.
-- **message_4 follows the Initiator's mode.** 9 bytes when it only signs (§3.2, RFC 9528's
-  empty CIPHERTEXT_4 unchanged), 780 when `kem.ct_I` rides along, 789 for §3.4 where the
-  deferred `MAC_2` adds nine more — eight of MAC and one of bstr header.
+- **message_4 follows the Initiator's mode.** 17 bytes when it only signs (§3.2: RFC 9528's
+  empty CIPHERTEXT_4, but with the PQ suite's 16-byte tag), 788 when `kem.ct_I` rides along,
+  798 for §3.4 where the deferred `MAC_2` adds ten more — eight of MAC, one of bstr header,
+  and one because CIPHERTEXT_4 crosses 23 bytes and its own header widens.
 
-The cheapest variant is **§3.4 at 24.8x**, and it is cheapest precisely because its Responder
+The cheapest variant is **§3.4 at 24.9x**, and it is cheapest precisely because its Responder
 never signs — which is also what makes it the one variant whose Responder is unauthenticated
 until the last message (D11). That trade is worth stating explicitly in the draft.
 
@@ -772,6 +773,6 @@ Two further observations for implementers, not defects:
    regenerated and diffed, or be specified as a verifiable-but-not-reproducible trace?
 8. **D16:** given that every variant exceeds RFC 4944's 2047-octet reassembly limit, should the
    draft require a transport with its own segmentation, and say so in an Applicability section?
-9. **§7:** §3.4 is both the cheapest variant (24.8x rather than 35.5x) and the only one whose
+9. **§7:** §3.4 is both the cheapest variant (24.9x rather than 35.6x) and the only one whose
    Responder is unauthenticated until message_4. Is that trade deliberate, and should the draft
    present it as the reason to choose §3.4?

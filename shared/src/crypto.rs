@@ -335,6 +335,73 @@ fn verify_ec2_x_only<C: Cal, const COMPRESSED_LEN: usize>(
     Err(LAKEError::SignatureVerificationFailed)
 }
 
+#[cfg(feature = "pq")]
+type AesCcm16_128_128 = ccm::Ccm<aes::Aes128, ccm::consts::U16, ccm::consts::U13>;
+
+/// AES-CCM-16-128-128 (COSE algorithm 30), the PQ suite's AEAD, in software.
+///
+/// Done here rather than through the [`Cal`] because no `Cal` provides it yet; the classical
+/// suite's AES-CCM-16-64-128 still goes through [`aes_ccm_encrypt`].
+#[cfg(feature = "pq")]
+pub fn aes_ccm_16_128_128_encrypt<const N: usize>(
+    key: &BytesCcmKeyLen,
+    iv: &BytesCcmIvLen,
+    ad: &[u8],
+    plaintext: &[u8],
+) -> Result<LakeBuffer<N>, LAKEError> {
+    use ccm::{aead::AeadInOut, KeyInit};
+
+    let mut outbuffer =
+        LakeBuffer::<N>::new_from_slice(plaintext).map_err(|_| LAKEError::EncodingError)?;
+    #[allow(
+        deprecated,
+        reason = "LakeBuffer has no non-deprecated mutable-slice accessor"
+    )]
+    let tag = AesCcm16_128_128::new(key.into())
+        .encrypt_inout_detached(
+            iv.into(),
+            ad,
+            (&mut outbuffer.content[..plaintext.len()]).into(),
+        )
+        .map_err(|_| LAKEError::EncodingError)?;
+    outbuffer
+        .extend_from_slice(tag.as_slice())
+        .map_err(|_| LAKEError::EncodingError)?;
+    Ok(outbuffer)
+}
+
+/// The counterpart of [`aes_ccm_16_128_128_encrypt`]: `ciphertext` ends in the 16-byte tag.
+#[cfg(feature = "pq")]
+pub fn aes_ccm_16_128_128_decrypt<const N: usize>(
+    key: &BytesCcmKeyLen,
+    iv: &BytesCcmIvLen,
+    ad: &[u8],
+    ciphertext: &[u8],
+) -> Result<LakeBuffer<N>, LAKEError> {
+    use ccm::{aead::AeadInOut, KeyInit};
+
+    let plaintext_len = ciphertext
+        .len()
+        .checked_sub(crate::PQ_AEAD_TAG_LEN)
+        .ok_or(LAKEError::ParsingError)?;
+    let (plaintext, tag) = ciphertext.split_at(plaintext_len);
+    let mut buffer =
+        LakeBuffer::<N>::new_from_slice(plaintext).map_err(|_| LAKEError::ParsingError)?;
+    #[allow(
+        deprecated,
+        reason = "LakeBuffer has no non-deprecated mutable-slice accessor"
+    )]
+    AesCcm16_128_128::new(key.into())
+        .decrypt_inout_detached(
+            iv.into(),
+            ad,
+            (&mut buffer.content[..plaintext_len]).into(),
+            tag.try_into().map_err(|_| LAKEError::ParsingError)?,
+        )
+        .map_err(|_| LAKEError::MacVerificationFailed)?;
+    Ok(buffer)
+}
+
 /// Generates an ML-KEM-512 key pair, and returns `(decapsulation_key, encapsulation_key)` to
 /// match [`p256_generate_key_pair`]'s private-then-public order.
 #[cfg(feature = "pq")]
@@ -508,6 +575,49 @@ mod tests {
     };
 
     const ES256_SIGNATURE_LEN: usize = LAKESuite::CipherSuite2.signature_length();
+
+    /// CCM's tag length only changes the MAC, not the counter-mode keystream, so the software
+    /// AES-CCM-16-128-128 must produce the same ciphertext body as the Cal's AES-CCM-16-64-128
+    /// for the same key, nonce, AD and plaintext. That pins the key and nonce plumbing to the
+    /// Cal's implementation without inventing vectors.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_aes_ccm_16_128_128_matches_the_cal_keystream() {
+        let key: BytesCcmKeyLen = core::array::from_fn(|i| i as u8);
+        let iv: BytesCcmIvLen = core::array::from_fn(|i| 0x40 + i as u8);
+        let ad = b"enc_structure";
+        let plaintext = [0x5au8; 40];
+
+        let mut crypto = Standalone::standalone();
+        let tag8: LakeBuffer<64> = aes_ccm_encrypt(&mut crypto, &key, &iv, ad, &plaintext);
+        let tag16: LakeBuffer<64> = aes_ccm_16_128_128_encrypt(&key, &iv, ad, &plaintext).unwrap();
+
+        assert_eq!(tag16.len(), plaintext.len() + crate::PQ_AEAD_TAG_LEN);
+        assert_eq!(
+            &tag16.as_slice()[..plaintext.len()],
+            &tag8.as_slice()[..plaintext.len()]
+        );
+        assert_ne!(
+            &tag16.as_slice()[plaintext.len()..plaintext.len() + AES_CCM_TAG_LEN],
+            &tag8.as_slice()[plaintext.len()..]
+        );
+
+        let decrypted: LakeBuffer<64> =
+            aes_ccm_16_128_128_decrypt(&key, &iv, ad, tag16.as_slice()).unwrap();
+        assert_eq!(decrypted.as_slice(), &plaintext);
+
+        let mut tampered = [0u8; 56];
+        tampered.copy_from_slice(tag16.as_slice());
+        tampered[55] ^= 1;
+        assert_eq!(
+            aes_ccm_16_128_128_decrypt::<64>(&key, &iv, ad, &tampered),
+            Err(LAKEError::MacVerificationFailed)
+        );
+        assert_eq!(
+            aes_ccm_16_128_128_decrypt::<64>(&key, &iv, ad, &tampered[..15]),
+            Err(LAKEError::ParsingError)
+        );
+    }
 
     #[cfg(feature = "pq")]
     #[test]

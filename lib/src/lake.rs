@@ -5,9 +5,13 @@ use lakers_shared::crypto::{
 };
 #[cfg(feature = "pq")]
 use lakers_shared::{
-    crypto::{kem_decapsulate, kem_encapsulate, kem_generate_key_pair, TryCryptoRng},
+    crypto::{
+        aes_ccm_16_128_128_decrypt, aes_ccm_16_128_128_encrypt, kem_decapsulate, kem_encapsulate,
+        kem_generate_key_pair, TryCryptoRng,
+    },
     parse_message_1_sized, parse_message_2_sized, BytesKemCiphertext, BytesKemDecapsKey,
     BytesPqSignKey, CBORDecoder, ML_KEM_CIPHERTEXT_LEN, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
+    PQ_AEAD_TAG_LEN,
 };
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
@@ -489,6 +493,11 @@ pub fn r_verify_message_3(
             prk_out_timing: timing,
             #[cfg(feature = "pq")]
             pq_message_4,
+            #[cfg(feature = "pq")]
+            pq_suite: matches!(
+                state.method_specifics,
+                ProcessingM3MethodSpecifics::Pq { .. }
+            ),
         },
         match timing {
             PrkOutTiming::AtMessage3 => Some(prk_out),
@@ -540,10 +549,10 @@ pub fn r_prepare_message_4(
     crypto: &mut impl Cal,
     ead_4: &EadItems,
 ) -> Result<(Completed, BufferMessage4), LAKEError> {
-    // A deferred ladder finishes with an encapsulation, which needs randomness; see
-    // `r_prepare_message_4_pq`.
+    // The PQ suite's message_4 is `r_prepare_message_4_pq`'s: a deferred ladder finishes with an
+    // encapsulation, which needs randomness, and the suite's AEAD is not the Cal's.
     #[cfg(feature = "pq")]
-    if state.pq_message_4.is_some() {
+    if state.pq_suite {
         return Err(LAKEError::UnsupportedMethod);
     }
 
@@ -564,7 +573,8 @@ pub fn r_prepare_message_4(
 ///
 /// A deferred ladder finishes here: message_4 carries `kem.ct_I`, and `PRK_4e3m` -- and so
 /// `PRK_out` -- only exist once it has been sent. For §3.2, whose `PRK_out` already exists,
-/// this is the classical message_4.
+/// this is RFC 9528's message_4 under the PQ suite's AEAD. For a classical method it is the
+/// classical message_4.
 #[cfg(feature = "pq")]
 pub fn r_prepare_message_4_pq(
     state: &ProcessedM3,
@@ -573,7 +583,11 @@ pub fn r_prepare_message_4_pq(
 ) -> Result<(Completed, BufferMessage4), LAKEError> {
     let Some(pq) = &state.pq_message_4 else {
         let plaintext_4 = encode_plaintext_4(&ead_4)?;
-        let message_4 = encrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?;
+        let message_4 = if state.pq_suite {
+            encrypt_message_4_pq(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4, None)?
+        } else {
+            encrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?
+        };
         return Ok((
             Completed {
                 prk_out: state.prk_out,
@@ -865,6 +879,11 @@ fn finish_message_3(
             prk_out_timing: timing,
             #[cfg(feature = "pq")]
             pq_message_4: None,
+            #[cfg(feature = "pq")]
+            pq_suite: matches!(
+                state.method_specifics,
+                ProcessedM2MethodSpecifics::Pq { .. }
+            ),
         },
         prepared.message_3,
         match timing {
@@ -893,6 +912,13 @@ pub fn i_process_message_4(
         ));
     }
 
+    #[cfg(feature = "pq")]
+    let plaintext_4 = if state.pq_suite {
+        decrypt_message_4_pq(crypto, &state.prk_4e3m, &state.th_4, message_4)?
+    } else {
+        decrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &message_4)?
+    };
+    #[cfg(not(feature = "pq"))]
     let plaintext_4 = decrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &message_4)?;
     let decoded_p4_res = decode_plaintext_4(&plaintext_4);
 
@@ -1356,6 +1382,8 @@ fn encrypt_message_3(
 /// The wire shape is the two-element CBOR sequence `bstr(kem.ct_R), bstr(CIPHERTEXT_3)`,
 /// matching the comma in the draft's figures; a Responder that does not authenticate by KEM
 /// (§3.3) gets no prefix and the message is RFC 9528's single `bstr`.
+///
+/// CIPHERTEXT_3 uses the PQ suite's AES-CCM-16-128-128, with its 16-byte tag.
 #[cfg(feature = "pq")]
 pub(crate) fn encrypt_message_3_pq(
     crypto: &mut impl Cal,
@@ -1364,7 +1392,15 @@ pub(crate) fn encrypt_message_3_pq(
     plaintext_3: &BufferPlaintext3,
     kem_ct_r: Option<&BytesKemCiphertext>,
 ) -> Result<BufferMessage3, LAKEError> {
-    let ciphertext_part = encrypt_message_3(crypto, prk_3e2m, th_3, plaintext_3, None)?;
+    let (k_3, iv_3) = compute_k_3_iv_3(crypto, prk_3e2m, th_3);
+    let external_aad = build_external_aad(th_3, None)?;
+    let enc_structure = encode_enc_structure(external_aad.as_slice())?;
+    let ciphertext_part = seal_pq(
+        &k_3,
+        &iv_3,
+        enc_structure.as_slice(),
+        plaintext_3.as_slice(),
+    )?;
 
     match kem_ct_r {
         Some(kem_ct_r) => prepend_kem_ct(kem_ct_r, &ciphertext_part),
@@ -1372,10 +1408,30 @@ pub(crate) fn encrypt_message_3_pq(
     }
 }
 
+/// The counterpart of [`encrypt_message_3_pq`], taking what [`strip_kem_ct`] left.
+#[cfg(feature = "pq")]
+pub(crate) fn decrypt_message_3_pq(
+    crypto: &mut impl Cal,
+    prk_3e2m: &BytesHashLen,
+    th_3: &BytesHashLen,
+    ciphertext_part: &BufferMessage3,
+) -> Result<BufferPlaintext3, LAKEError> {
+    let (k_3, iv_3) = compute_k_3_iv_3(crypto, prk_3e2m, th_3);
+    let external_aad = build_external_aad(th_3, None)?;
+    let enc_structure = encode_enc_structure(external_aad.as_slice())?;
+    aes_ccm_16_128_128_decrypt(
+        &k_3,
+        &iv_3,
+        enc_structure.as_slice(),
+        parse_bstr_message(ciphertext_part)?,
+    )
+}
+
 /// message_4 for a post-quantum method, optionally prefixed with `kem.ct_I`.
 ///
 /// Same shape as message_3: the two-element CBOR sequence `bstr(kem.ct_I), bstr(CIPHERTEXT_4)`
-/// when the Initiator authenticates by KEM, and RFC 9528's single `bstr` otherwise.
+/// when the Initiator authenticates by KEM, and RFC 9528's single `bstr` otherwise. Also the
+/// PQ suite's 16-byte tag, including for §3.2's message_4, which has no prefix.
 #[cfg(feature = "pq")]
 pub(crate) fn encrypt_message_4_pq(
     crypto: &mut impl Cal,
@@ -1384,12 +1440,54 @@ pub(crate) fn encrypt_message_4_pq(
     plaintext_4: &BufferPlaintext4,
     kem_ct_i: Option<&BytesKemCiphertext>,
 ) -> Result<BufferMessage4, LAKEError> {
-    let ciphertext_part = encrypt_message_4(crypto, prk_4e3m, th_4, plaintext_4)?;
+    let (k_4, iv_4) = compute_k_4_iv_4(crypto, prk_4e3m, th_4);
+    let enc_structure = encode_enc_structure(th_4)?;
+    let ciphertext_part = seal_pq(
+        &k_4,
+        &iv_4,
+        enc_structure.as_slice(),
+        plaintext_4.as_slice(),
+    )?;
 
     match kem_ct_i {
         Some(kem_ct_i) => prepend_kem_ct(kem_ct_i, &ciphertext_part),
         None => Ok(ciphertext_part),
     }
+}
+
+/// The counterpart of [`encrypt_message_4_pq`], taking what [`strip_kem_ct`] left.
+#[cfg(feature = "pq")]
+pub(crate) fn decrypt_message_4_pq(
+    crypto: &mut impl Cal,
+    prk_4e3m: &BytesHashLen,
+    th_4: &BytesHashLen,
+    ciphertext_part: &BufferMessage4,
+) -> Result<BufferPlaintext4, LAKEError> {
+    let (k_4, iv_4) = compute_k_4_iv_4(crypto, prk_4e3m, th_4);
+    let enc_structure = encode_enc_structure(th_4)?;
+    aes_ccm_16_128_128_decrypt(
+        &k_4,
+        &iv_4,
+        enc_structure.as_slice(),
+        parse_bstr_message(ciphertext_part)?,
+    )
+}
+
+/// `bstr(CIPHERTEXT)` under the PQ suite's AES-CCM-16-128-128.
+#[cfg(feature = "pq")]
+fn seal_pq(
+    key: &BytesCcmKeyLen,
+    iv: &BytesCcmIvLen,
+    ad: &[u8],
+    plaintext: &[u8],
+) -> Result<LakeMessageBuffer, LAKEError> {
+    let mut output = LakeMessageBuffer::new();
+    encode_bstr_header(&mut output, plaintext.len() + PQ_AEAD_TAG_LEN)?;
+    let ciphertext: LakeMessageBuffer = aes_ccm_16_128_128_encrypt(key, iv, ad, plaintext)?;
+    output
+        .extend_from_slice(ciphertext.as_slice())
+        .map_err(|_| LAKEError::EncodingError)?;
+    Ok(output)
 }
 
 /// Prepend `bstr(kem.ct)` to an already-encoded message.

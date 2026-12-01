@@ -27,7 +27,7 @@
 
 use super::{
     compute_mac_2, compute_mac_3, compute_salt_3e2m, compute_salt_4e3m, compute_th_3, compute_th_4,
-    decrypt_message_3, decrypt_message_4, encode_plaintext_2, encode_plaintext_3,
+    decrypt_message_3_pq, decrypt_message_4_pq, encode_plaintext_2, encode_plaintext_3,
     encode_plaintext_4, encode_sig_structure, encrypt_message_3_pq, encrypt_message_4_pq,
     strip_kem_ct, DecodedMessage2, ParsedMessage3, PreparedMessage2, PreparedMessage3, Th4Input,
     VerifiedMessage2, VerifiedMessage3,
@@ -256,7 +256,7 @@ pub(crate) fn r_parse_message_3_pq(
         (*prk_2e, message_3.clone())
     };
 
-    let plaintext_3 = decrypt_message_3(crypto, &prk_3e2m, &state.th_3, &ciphertext_part, None)?;
+    let plaintext_3 = decrypt_message_3_pq(crypto, &prk_3e2m, &state.th_3, &ciphertext_part)?;
 
     // Every §3 variant has the Initiator sign message_3, whether or not it also uses a KEM.
     let (id_cred_i, signature_3, ead_3) = decode_plaintext_3_sig(&plaintext_3, SUITE)?;
@@ -612,7 +612,7 @@ pub(crate) fn i_process_message_4_pq(
     let ss_i = kem_decapsulate(&pq.kem_dk, &kem_ct_i);
     let prk_4e3m = hkdf_extract(crypto, &pq.salt_4e3m, &ss_i);
 
-    let plaintext_4 = decrypt_message_4(crypto, &prk_4e3m, &state.th_4, &ciphertext_part)?;
+    let plaintext_4 = decrypt_message_4_pq(crypto, &prk_4e3m, &state.th_4, &ciphertext_part)?;
     let (mac_2, ead_4) = decode_plaintext_4_pq(&plaintext_4, pq.deferred_mac_2.is_some())?;
 
     // §3.4: until this check passes the Responder has not authenticated itself at any point in

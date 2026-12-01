@@ -69,6 +69,9 @@ pub const SHA256_DIGEST_LEN: usize = 32;
 pub const AES_CCM_KEY_LEN: usize = 16;
 pub const AES_CCM_IV_LEN: usize = 13;
 pub const AES_CCM_TAG_LEN: usize = 8;
+/// The tag length of the PQ suite's AEAD, AES-CCM-16-128-128.
+#[cfg(feature = "pq")]
+pub const PQ_AEAD_TAG_LEN: usize = 16;
 pub const MAC_LENGTH: usize = 8; // used for EAD Zeroconf
 pub const MAC_LENGTH_2: usize = MAC_LENGTH;
 pub const MAC_LENGTH_3: usize = MAC_LENGTH_2;
@@ -585,7 +588,7 @@ pub enum LAKESuite {
     CipherSuite2 = 2,
     // add others, such as:
     // CiherSuite3 = 3,
-    /// Provisional post-quantum suite: ML-KEM-512, ML-DSA-44, AES-CCM-16-64-128, SHA-256.
+    /// Provisional post-quantum suite: ML-KEM-512, ML-DSA-44, AES-CCM-16-128-128, SHA-256.
     ///
     /// **Locally chosen and not interoperable.** `draft-spm-lake-pqsuites` has not been
     /// assigned code points -- its suites are still `TBD1`/`TBD2` -- so there is nothing to
@@ -598,10 +601,10 @@ pub enum LAKESuite {
     /// `LakeBuffer<MAX_SUITES_LEN>`), so a negative code point would mean re-typing the whole
     /// suite path.
     ///
-    /// Two deviations from pqsuites, both because the suite's classical algorithms go through
-    /// the [`Cal`](crate::Cal), which does not have the ones pqsuites selects: SHA-256 instead of
-    /// SHAKE256 (both 32-byte outputs, so nothing downstream changes), and AES-CCM-16-64-128
-    /// with its 8-byte tag instead of AES-CCM-16-128-128.
+    /// One deviation from pqsuites: SHA-256 instead of SHAKE256, because the suite's hash goes
+    /// through the [`Cal`](crate::Cal), which has no SHAKE256. Both are 32-byte outputs, so
+    /// nothing downstream changes. The Cal has no AES-CCM-16-128-128 either; that one is done
+    /// in software, see [`aes_ccm_16_128_128_encrypt`](crate::crypto::aes_ccm_16_128_128_encrypt).
     #[cfg(feature = "pq")]
     PqCipherSuite = 60,
 }
@@ -1065,6 +1068,10 @@ pub struct ProcessedM3 {
     /// Set exactly when `prk_out_timing` is `AtMessage4`.
     #[cfg(feature = "pq")]
     pub pq_message_4: Option<PqMessage4R>,
+    /// Set for the post-quantum methods, which only run under the PQ suite and so take its
+    /// AEAD on message_4 even when it carries no `kem.ct_I` (§3.2).
+    #[cfg(feature = "pq")]
+    pub pq_suite: bool,
 }
 
 #[derive(Debug)]
@@ -1079,6 +1086,9 @@ pub struct WaitM4 {
     /// Set exactly when `prk_out_timing` is `AtMessage4`.
     #[cfg(feature = "pq")]
     pub pq_message_4: Option<PqMessage4I>,
+    /// The Initiator's twin of [`ProcessedM3::pq_suite`].
+    #[cfg(feature = "pq")]
+    pub pq_suite: bool,
 }
 
 impl WaitM4 {
@@ -1102,6 +1112,8 @@ impl WaitM4 {
             prk_out_timing: PrkOutTiming::AtMessage3,
             #[cfg(feature = "pq")]
             pq_message_4: None,
+            #[cfg(feature = "pq")]
+            pq_suite: false,
         }
     }
 }

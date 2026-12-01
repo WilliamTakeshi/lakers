@@ -36,6 +36,11 @@ rand_core = { version = "0.10", default-features = false }
 libcrux-ml-kem = { version = "=0.0.10", default-features = false, features = [ "mlkem512" ], optional = true }
 libcrux-ml-dsa = { version = "=0.0.10", default-features = false, features = [ "mldsa44" ], optional = true }
 
+# AES-CCM-16-128-128 for the PQ suite, in software: the Cal does not provide it yet.
+# The same versions embedded-cal-rustcrypto uses for its AES-CCM-16-64-128.
+aes = { version = "0.9.3", default-features = false, optional = true }
+ccm = { version = "0.6.1", default-features = false, optional = true }
+
 [dev-dependencies]
 embedded-cal-rustcrypto = { workspace = true, features = ["standalone"] }
 hexlit = "0.5.3"
@@ -53,7 +58,7 @@ python-bindings = ["pyo3", "hex"]
 ## uses locally-chosen values and is not interoperable.
 ##
 ## Orthogonal to `pq_buffers`, which sizes the buffers. A PQ handshake needs both.
-pq = [ "dep:libcrux-ml-kem", "dep:libcrux-ml-dsa" ]
+pq = [ "dep:libcrux-ml-kem", "dep:libcrux-ml-dsa", "dep:aes", "dep:ccm" ]
 
 ## For all arbitrarily limited buffers, pick the maximum.
 ##
