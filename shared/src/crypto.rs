@@ -324,6 +324,63 @@ fn verify_ec2_x_only<C: Cal, const COMPRESSED_LEN: usize>(
     Err(LAKEError::SignatureVerificationFailed)
 }
 
+/// Generates an ML-KEM-512 key pair, and returns `(decapsulation_key, encapsulation_key)` to
+/// match [`p256_generate_key_pair`]'s private-then-public order.
+#[cfg(feature = "pq")]
+pub fn kem_generate_key_pair(
+    rng: &mut impl TryCryptoRng,
+) -> (crate::BytesKemDecapsKey, crate::BytesKemEncapsKey) {
+    let mut seed = [0u8; libcrux_ml_kem::KEY_GENERATION_SEED_SIZE];
+    rng.try_fill_bytes(&mut seed)
+        .expect("cal random number generation must not fail");
+
+    let key_pair = libcrux_ml_kem::mlkem512::portable::generate_key_pair(seed);
+
+    (*key_pair.sk(), *key_pair.pk())
+}
+
+/// Encapsulates to an ML-KEM-512 encapsulation key, and returns `(shared_secret, ciphertext)`.
+#[cfg(feature = "pq")]
+pub fn kem_encapsulate(
+    rng: &mut impl TryCryptoRng,
+    encaps_key: &crate::BytesKemEncapsKey,
+) -> (crate::BytesKemSharedSecret, crate::BytesKemCiphertext) {
+    let mut randomness = [0u8; libcrux_ml_kem::ENCAPS_SEED_SIZE];
+    rng.try_fill_bytes(&mut randomness)
+        .expect("cal random number generation must not fail");
+
+    let encaps_key = libcrux_ml_kem::mlkem512::MlKem512PublicKey::from(*encaps_key);
+    let (ciphertext, shared_secret) =
+        libcrux_ml_kem::mlkem512::portable::encapsulate(&encaps_key, randomness);
+
+    (shared_secret, *ciphertext.as_slice())
+}
+
+/// Decapsulates an ML-KEM-512 ciphertext.
+///
+/// ML-KEM uses implicit rejection: a malformed or attacker-chosen ciphertext yields a
+/// *pseudorandom shared secret*, not an error. Callers must not treat a return as evidence that
+/// the ciphertext was genuine -- that only follows once a MAC or AEAD keyed by the resulting
+/// secret verifies.
+#[cfg(feature = "pq")]
+pub fn kem_decapsulate(
+    decaps_key: &crate::BytesKemDecapsKey,
+    ciphertext: &crate::BytesKemCiphertext,
+) -> crate::BytesKemSharedSecret {
+    let decaps_key = libcrux_ml_kem::mlkem512::MlKem512PrivateKey::from(*decaps_key);
+    let ciphertext = libcrux_ml_kem::mlkem512::MlKem512Ciphertext::from(*ciphertext);
+
+    libcrux_ml_kem::mlkem512::portable::decapsulate(&decaps_key, &ciphertext)
+}
+
+#[cfg(feature = "pq")]
+const _: () = {
+    assert!(crate::ML_KEM_SHARED_SECRET_LEN == libcrux_ml_kem::SHARED_SECRET_SIZE);
+    assert!(crate::ML_KEM_ENCAPS_KEY_LEN == libcrux_ml_kem::mlkem512::MlKem512PublicKey::len());
+    assert!(crate::ML_KEM_DECAPS_KEY_LEN == libcrux_ml_kem::mlkem512::MlKem512PrivateKey::len());
+    assert!(crate::ML_KEM_CIPHERTEXT_LEN == libcrux_ml_kem::mlkem512::MlKem512Ciphertext::len());
+};
+
 pub fn get_random_byte(crypto: &mut impl TryCryptoRng) -> u8 {
     let mut byte = [0u8; 1];
     crypto
@@ -373,6 +430,57 @@ mod tests {
     };
 
     const ES256_SIGNATURE_LEN: usize = LAKESuite::CipherSuite2.signature_length();
+
+    /// Encapsulating to a freshly generated key and decapsulating with its counterpart must
+    /// agree, and two encapsulations to the same key must differ (encapsulation is randomised).
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_mlkem_roundtrip() {
+        let mut crypto = Standalone::standalone();
+        let (dk, ek) = kem_generate_key_pair(&mut crypto);
+
+        let (ss_enc, ct) = kem_encapsulate(&mut crypto, &ek);
+        let ss_dec = kem_decapsulate(&dk, &ct);
+
+        assert_eq!(ss_enc, ss_dec, "shared secrets must agree");
+        assert_ne!(ss_enc, [0u8; crate::ML_KEM_SHARED_SECRET_LEN]);
+
+        let (ss_again, ct_again) = kem_encapsulate(&mut crypto, &ek);
+        assert_ne!(ct, ct_again, "encapsulation must be randomised");
+        assert_ne!(ss_enc, ss_again, "encapsulation must be randomised");
+
+        let (other_dk, _) = kem_generate_key_pair(&mut crypto);
+        assert_ne!(dk, other_dk, "key generation must be randomised");
+    }
+
+    /// ML-KEM decapsulation uses *implicit rejection*: a corrupted ciphertext yields a
+    /// pseudorandom shared secret rather than an error.
+    ///
+    /// This is the property that makes error handling in PQ-EDHOC different from RFC 9528 --
+    /// a bad ciphertext cannot be detected where it is decapsulated, only later when a MAC or
+    /// AEAD keyed by the result fails.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_mlkem_implicit_rejection() {
+        let mut crypto = Standalone::standalone();
+        let (dk, ek) = kem_generate_key_pair(&mut crypto);
+        let (ss, ct) = kem_encapsulate(&mut crypto, &ek);
+
+        for byte in [
+            0usize,
+            crate::ML_KEM_CIPHERTEXT_LEN / 2,
+            crate::ML_KEM_CIPHERTEXT_LEN - 1,
+        ] {
+            let mut tampered = ct;
+            tampered[byte] ^= 0x01;
+
+            assert_ne!(
+                ss,
+                kem_decapsulate(&dk, &tampered),
+                "implicit rejection must yield a different secret"
+            );
+        }
+    }
 
     #[test]
     fn test_aes_ccm_roundtrip() {

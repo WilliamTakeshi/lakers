@@ -29,6 +29,12 @@ hax-lib.workspace = true
 embedded-cal.workspace = true
 rand_core = { version = "0.10", default-features = false }
 
+# Pinned exactly: libcrux is pre-1.0 and has been shipping breaking changes at
+# roughly one release per two months (0.0.7 Feb 2026 -> 0.0.10 Jul 2026).
+# `default-features = false` keeps out `std`, `alloc` and the mlkem768/1024
+# parameter sets we do not use.
+libcrux-ml-kem = { version = "=0.0.10", default-features = false, features = [ "mlkem512" ], optional = true }
+
 [dev-dependencies]
 embedded-cal-rustcrypto = { workspace = true, features = ["standalone"] }
 hexlit = "0.5.3"
@@ -46,7 +52,7 @@ python-bindings = ["pyo3", "hex"]
 ## uses locally-chosen values and is not interoperable.
 ##
 ## Orthogonal to `pq_buffers`, which sizes the buffers. A PQ handshake needs both.
-pq = []
+pq = [ "dep:libcrux-ml-kem" ]
 
 ## For all arbitrarily limited buffers, pick the maximum.
 ##
