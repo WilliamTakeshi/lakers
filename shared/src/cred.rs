@@ -1,8 +1,8 @@
 use super::*;
 
-pub type BufferCred = LakeBuffer<192>; // arbitrary size
+pub type BufferCred = LakeBuffer<MAX_CRED_LEN>;
 pub type BufferKid = LakeBuffer<16>; // variable size, up to 16 bytes
-pub type BufferIdCred = LakeBuffer<192>; // variable size, can contain either the contents of a BufferCred or a BufferKid
+pub type BufferIdCred = LakeBuffer<MAX_CRED_LEN>; // variable size, can contain either the contents of a BufferCred or a BufferKid
 pub type BytesKeyEC2 = [u8; 32];
 
 #[derive(Clone, Debug)]
