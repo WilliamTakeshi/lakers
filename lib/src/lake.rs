@@ -880,26 +880,12 @@ fn encrypt_message_3(
 ) -> Result<BufferMessage3, LAKEError> {
     let mut output: BufferMessage3 = BufferMessage3::new();
     let bytestring_length = plaintext_3.len() + AES_CCM_TAG_LEN;
-    // FIXME: Reuse CBOR encoder
-    if bytestring_length < 24 {
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | (bytestring_length) as u8)
-            .map_err(|_| LAKEError::EncodingError)?;
-    } else {
-        // FIXME: Assumes we don't exceed 256 bytes which is the current buffer size
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | 24)
-            .map_err(|_| LAKEError::EncodingError)?;
-        output
-            .push(bytestring_length as _)
-            .map_err(|_| LAKEError::EncodingError)?;
-    };
 
-    // FIXME: Make the function fallible, especially with the prospect of algorithm agility
-    assert!(
-        output.len() + bytestring_length <= MAX_MESSAGE_SIZE_LEN,
-        "Tried to encode a message that is too large."
-    );
+    encode_bstr_header(&mut output, bytestring_length)?;
+
+    if output.len() + bytestring_length > MAX_MESSAGE_SIZE_LEN {
+        return Err(LAKEError::EncodingError);
+    }
 
     let external_aad = build_external_aad(th_3, psk_fields)?;
     let enc_structure = encode_enc_structure(external_aad.as_slice())?;
@@ -956,21 +942,12 @@ fn encrypt_message_4(
 ) -> Result<BufferMessage4, LAKEError> {
     let mut output: BufferMessage4 = BufferMessage4::new();
     let bytestring_length = plaintext_4.len() + AES_CCM_TAG_LEN;
-    // FIXME: Reuse CBOR encoder
-    if bytestring_length < 24 {
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | (bytestring_length) as u8)
-            .map_err(|_| LAKEError::EncodingError)?;
-    } else {
-        // FIXME: Assumes we don't exceed 256 bytes which is the current buffer size
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | 24)
-            .map_err(|_| LAKEError::EncodingError)?;
-        output
-            .push(bytestring_length as _)
-            .map_err(|_| LAKEError::EncodingError)?;
-    };
-    // FIXME: Make the function fallible, especially with the prospect of algorithm agility
+
+    encode_bstr_header(&mut output, bytestring_length)?;
+
+    if output.len() + bytestring_length > MAX_MESSAGE_SIZE_LEN {
+        return Err(LAKEError::EncodingError);
+    }
 
     let enc_structure = encode_enc_structure(th_4)?;
 
@@ -1863,6 +1840,48 @@ mod tests {
         );
         assert!(plaintext_3.is_ok());
         assert_eq!(plaintext_3.unwrap(), PLAINTEXT_3_TV);
+    }
+
+    /// A message_3 whose ciphertext exceeds 255 bytes needs a two-byte CBOR length header. The
+    /// old encoder truncated the length into a single byte, so the pair round-tripped only below
+    /// 256 bytes.
+    ///
+    /// Only reachable when the buffers are large enough, so this runs on the `large-buffers` CI
+    /// leg and is skipped otherwise.
+    #[test]
+    fn test_encrypt_decrypt_message_3_two_byte_length() {
+        const PLAINTEXT_LEN: usize = 256;
+
+        if MAX_MESSAGE_SIZE_LEN < PLAINTEXT_LEN + AES_CCM_TAG_LEN + 3 {
+            return;
+        }
+
+        let plaintext_3 = BufferPlaintext3::new_from_slice(&[0x5a; PLAINTEXT_LEN]).unwrap();
+        let message_3 = encrypt_message_3(
+            &mut default_crypto(),
+            &PRK_3E2M_TV,
+            &TH_3_TV,
+            &plaintext_3,
+            None,
+        )
+        .unwrap();
+
+        let payload_len = PLAINTEXT_LEN + AES_CCM_TAG_LEN;
+        assert_eq!(message_3.len(), payload_len + 3);
+        assert_eq!(
+            &message_3.as_slice()[..3],
+            &[0x59, (payload_len >> 8) as u8, payload_len as u8]
+        );
+
+        let roundtrip = decrypt_message_3(
+            &mut default_crypto(),
+            &PRK_3E2M_TV,
+            &TH_3_TV,
+            &message_3,
+            None,
+        )
+        .unwrap();
+        assert_eq!(roundtrip, plaintext_3);
     }
 
     #[test]
