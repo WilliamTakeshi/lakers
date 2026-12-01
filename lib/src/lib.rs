@@ -1471,16 +1471,25 @@ mod test {
         );
     }
 
-    /// Drive §3.2 to the point where message_3 has been built but not yet parsed, and hand
-    /// back both roles plus the message and the Initiator's `PRK_out`.
+    /// §3.2 up to the point where message_3 has been built but not yet parsed.
     #[cfg(feature = "pq")]
-    fn pq_sig_kemsig_to_message_3() -> (
-        LakeInitiatorWaitM4<lakers_crypto::Crypto>,
-        BytesHashLen,
-        BufferMessage3,
-        Credential,
-        LakeResponderWaitM3<lakers_crypto::Crypto>,
-    ) {
+    struct PqAtMessage3 {
+        initiator: LakeInitiatorWaitM4<lakers_crypto::Crypto>,
+        i_prk_out: BytesHashLen,
+        message_1_len: usize,
+        message_2_len: usize,
+        message_3: BufferMessage3,
+        cred_i: Credential,
+        responder: LakeResponderWaitM3<lakers_crypto::Crypto>,
+    }
+
+    /// Drive §3.2 to the point where message_3 has been built but not yet parsed.
+    ///
+    /// A function of its own so that its intermediate states are off the stack again before
+    /// the caller goes on: with `pq_buffers`, a whole handshake in one test frame overflows the
+    /// test thread's stack.
+    #[cfg(feature = "pq")]
+    fn pq_sig_kemsig_to_message_3() -> PqAtMessage3 {
         let (cred_r, r_identity) = pq_material(PqAuthMode::KemSign, 0x32);
         let (cred_i, i_identity) = pq_material(PqAuthMode::Sign, 0x2b);
 
@@ -1511,15 +1520,31 @@ mod test {
             .prepare_message_3(CredentialTransfer::ByReference, &EadItems::new())
             .expect("the initiator signs MAC_3 with ML-DSA and prepends kem.ct_R");
 
-        (initiator, i_prk_out, message_3, cred_i, responder)
+        PqAtMessage3 {
+            initiator,
+            i_prk_out,
+            message_1_len: message_1.len(),
+            message_2_len: message_2.len(),
+            message_3,
+            cred_i,
+            responder,
+        }
     }
 
-    /// §3.2 end to end. Both roles reach the same `PRK_out` despite deriving `PRK_3e2m` one
-    /// message apart, which is the whole point of the variant.
+    /// §3.2 end to end, the post-quantum twin of [`test_handshake_sigsig_by_reference`]. Both
+    /// roles reach the same `PRK_out` despite deriving `PRK_3e2m` one message apart, which is
+    /// the whole point of the variant, and then agree on everything derived from it.
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_handshake_sig_kemsig() {
-        let (initiator, i_prk_out, message_3, cred_i, responder) = pq_sig_kemsig_to_message_3();
+        let PqAtMessage3 {
+            initiator,
+            i_prk_out,
+            message_3,
+            cred_i,
+            responder,
+            ..
+        } = pq_sig_kemsig_to_message_3();
 
         // bstr(kem.ct_R) with the two-byte length header, then bstr(CIPHERTEXT_3).
         assert_eq!(&message_3.as_slice()[..3], &[0x59, 0x03, 0x00]);
@@ -1537,12 +1562,132 @@ mod test {
             cred_i.by_kid().unwrap().as_encoded_value()
         );
 
-        let (_responder, r_prk_out) = responder
+        let (responder, r_prk_out) = responder
             .verify_message_3(cred_i)
             .expect("the responder verifies SIGNATURE_3 with ML-DSA");
 
         assert_eq!(i_prk_out, r_prk_out);
         assert_eq!(initiator.state.prk_out, r_prk_out);
+
+        // §3.2's message_4 is optional and carries no key material, so it is RFC 9528's
+        // message_4 unchanged.
+        let (mut responder, message_4) = responder.prepare_message_4(&EadItems::new()).unwrap();
+        let (mut initiator, _ead_4) = initiator.process_message_4(&message_4).unwrap();
+
+        let mut i_oscore_secret = [0; 16];
+        initiator.lake_exporter(0u8, &[], &mut i_oscore_secret);
+        let mut i_oscore_salt = [0; 8];
+        initiator.lake_exporter(1u8, &[], &mut i_oscore_salt);
+
+        let mut r_oscore_secret = [0; 16];
+        responder.lake_exporter(0u8, &[], &mut r_oscore_secret);
+        let mut r_oscore_salt = [0; 8];
+        responder.lake_exporter(1u8, &[], &mut r_oscore_salt);
+
+        assert_eq!(i_oscore_secret, r_oscore_secret);
+        assert_eq!(i_oscore_salt, r_oscore_salt);
+
+        // LAKE-KeyUpdate has to keep the two sides in step too.
+        let context = b"e6bf4b7f83f9436c";
+        assert_eq!(
+            initiator.lake_key_update(context),
+            responder.lake_key_update(context)
+        );
+
+        let mut i_updated = [0; 16];
+        initiator.lake_exporter(0u8, &[], &mut i_updated);
+        let mut r_updated = [0; 16];
+        responder.lake_exporter(0u8, &[], &mut r_updated);
+
+        assert_eq!(i_updated, r_updated);
+        assert_ne!(i_updated, i_oscore_secret, "key update must change the key");
+    }
+
+    /// Run §3.2 end to end and return the four message sizes.
+    #[cfg(feature = "pq")]
+    fn pq_sig_kemsig_wire_sizes() -> [usize; 4] {
+        let PqAtMessage3 {
+            message_1_len,
+            message_2_len,
+            message_3,
+            cred_i,
+            responder,
+            ..
+        } = pq_sig_kemsig_to_message_3();
+
+        let (responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
+        let (responder, _prk_out) = responder.verify_message_3(cred_i).unwrap();
+        let (_responder, message_4) = responder.prepare_message_4(&EadItems::new()).unwrap();
+
+        [
+            message_1_len,
+            message_2_len,
+            message_3.len(),
+            message_4.len(),
+        ]
+    }
+
+    /// The classical SigSig message_2 and message_3 sizes, by reference and without EAD.
+    #[cfg(feature = "pq")]
+    fn sigsig_wire_sizes() -> (usize, usize) {
+        let cred_i = Credential::parse_ccs(CRED_I.try_into().unwrap()).unwrap();
+        let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
+        let mut crypto_r = default_crypto();
+        let r = crypto::import_signing_key(&mut crypto_r, LAKESuite::CipherSuite2, R).unwrap();
+
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::SigSig,
+            LAKESuite::CipherSuite2,
+        );
+        let responder =
+            LakeResponder::new(crypto_r, ResponderIdentity::SigSig { r }, cred_r.clone());
+
+        let (initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let (_responder, message_2) = responder
+            .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+            .unwrap();
+        let (mut initiator, _c_r, _ead_2) = initiator.parse_message_2(&message_2).unwrap();
+        let i =
+            crypto::import_signing_key(&mut initiator.crypto, LAKESuite::CipherSuite2, I).unwrap();
+        initiator
+            .set_identity(InitiatorIdentity::SigSig { i }, cred_i)
+            .unwrap();
+        let initiator = initiator.verify_message_2(Some(cred_r)).unwrap();
+        let (_initiator, message_3, _prk_out) = initiator
+            .prepare_message_3(CredentialTransfer::ByReference, &EadItems::new())
+            .unwrap();
+
+        (message_2.len(), message_3.len())
+    }
+
+    /// The measured cost of §3.2, against the classical SigSig baseline. Pinned so that an
+    /// encoding change has to be a deliberate edit to these numbers -- they are the wire sizes
+    /// reported to the WG.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_wire_sizes() {
+        let [message_1, message_2, message_3, message_4] = pq_sig_kemsig_wire_sizes();
+
+        // METHOD(2) + SUITES_I(2) + bstr header(3) + kem.pk_eph(800) + C_I(1)
+        assert_eq!(message_1, 808);
+        // bstr header(3) + kem.ct_eph(768) + CIPHERTEXT_2(2425), where PLAINTEXT_2 is
+        // C_R(1) + ID_CRED_R(1) + bstr header(3) + SIGNATURE_2(2420)
+        assert_eq!(message_2, 3196);
+        // bstr header(3) + kem.ct_R(768) + bstr header(3) + CIPHERTEXT_3(2432), where
+        // PLAINTEXT_3 is ID_CRED_I(1) + bstr header(3) + SIGNATURE_3(2420) and the tag is 8
+        assert_eq!(message_3, 3206);
+        // bstr header(1) + empty PLAINTEXT_4 + the 8-byte tag
+        assert_eq!(message_4, 9);
+
+        let (sigsig_message_2, sigsig_message_3) = sigsig_wire_sizes();
+        assert_eq!((sigsig_message_2, sigsig_message_3), (102, 77));
+
+        // Roughly 31x and 42x. Both messages are far past any single 802.15.4 frame, which is
+        // the point worth reporting: §3.2 needs fragmentation at every hop.
+        assert!(message_2 > 30 * sigsig_message_2);
+        assert!(message_3 > 40 * sigsig_message_3);
     }
 
     /// A tampered SIGNATURE_3 must be rejected. The bit is flipped inside PLAINTEXT_3 rather
@@ -1551,7 +1696,12 @@ mod test {
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_handshake_rejects_tampered_signature_3() {
-        let (_initiator, _i_prk_out, message_3, cred_i, responder) = pq_sig_kemsig_to_message_3();
+        let PqAtMessage3 {
+            message_3,
+            cred_i,
+            responder,
+            ..
+        } = pq_sig_kemsig_to_message_3();
 
         let (mut responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
         let ProcessingM3MethodSpecifics::Pq { signature_3, .. } =
@@ -1576,7 +1726,11 @@ mod test {
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_message_3_tampered_kem_ct_r_fails_at_the_aead() {
-        let (.., mut message_3, _cred_i, responder) = pq_sig_kemsig_to_message_3();
+        let PqAtMessage3 {
+            mut message_3,
+            responder,
+            ..
+        } = pq_sig_kemsig_to_message_3();
 
         #[allow(deprecated)]
         {
@@ -1598,7 +1752,7 @@ mod test {
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_message_3_rejects_a_wrong_sized_prefix() {
-        let (.., responder) = pq_sig_kemsig_to_message_3();
+        let PqAtMessage3 { responder, .. } = pq_sig_kemsig_to_message_3();
 
         let mut message_3 = BufferMessage3::new();
         message_3.extend_from_slice(&[0x58, 0x20]).unwrap();
