@@ -480,9 +480,17 @@ impl<Crypto: Cal> LakeResponderProcessedM3<Crypto> {
     pub fn prepare_message_4(
         mut self,
         ead_4: &EadItems,
-    ) -> Result<(LakeResponderDone<Crypto>, BufferMessage4), LAKEError> {
+    ) -> Result<(LakeResponderDone<Crypto>, BufferMessage4), LAKEError>
+    where
+        Crypto: PqRng,
+    {
         trace!("Enter prepare_message_4");
-        match r_prepare_message_4(&self.state, &mut self.crypto, ead_4) {
+        #[cfg(feature = "pq")]
+        let prepared = r_prepare_message_4_pq(&self.state, &mut self.crypto, ead_4);
+        #[cfg(not(feature = "pq"))]
+        let prepared = r_prepare_message_4(&self.state, &mut self.crypto, ead_4);
+
+        match prepared {
             Ok((state, message_4)) => Ok((
                 LakeResponderDone {
                     state,
@@ -708,6 +716,7 @@ impl<'a, Crypto: Cal> LakeInitiatorProcessedM2<Crypto> {
                 cred_i,
                 cred_transfer,
                 dsa_sk,
+                identity.kem_dk(),
                 ead_3,
             )?;
             return Ok((
@@ -1483,11 +1492,11 @@ mod test {
         );
     }
 
-    /// §3.2 up to the point where message_3 has been built but not yet parsed.
+    /// A §3 variant up to the point where message_3 has been built but not yet parsed.
     #[cfg(feature = "pq")]
     struct PqAtMessage3 {
         initiator: LakeInitiatorWaitM4<lakers_crypto::Crypto>,
-        i_prk_out: BytesHashLen,
+        i_prk_out: Option<BytesHashLen>,
         message_1_len: usize,
         message_2_len: usize,
         message_3: BufferMessage3,
@@ -1495,21 +1504,18 @@ mod test {
         responder: LakeResponderWaitM3<lakers_crypto::Crypto>,
     }
 
-    /// Drive §3.2 to the point where message_3 has been built but not yet parsed.
+    /// Drive any §3 variant to the point where message_3 has been built but not yet parsed.
     ///
     /// A function of its own so that its intermediate states are off the stack again before
     /// the caller goes on: with `pq_buffers`, a whole handshake in one test frame overflows the
     /// test thread's stack.
     #[cfg(feature = "pq")]
-    fn pq_sig_kemsig_to_message_3() -> PqAtMessage3 {
-        let (cred_r, r_identity) = pq_material(PqAuthMode::KemSign, 0x32);
-        let (cred_i, i_identity) = pq_material(PqAuthMode::Sign, 0x2b);
+    fn pq_to_message_3(method: LAKEMethod) -> PqAtMessage3 {
+        let (i_mode, r_mode) = method.pq_modes().expect("a post-quantum method");
+        let (cred_r, r_identity) = pq_material(r_mode, 0x32);
+        let (cred_i, i_identity) = pq_material(i_mode, 0x2b);
 
-        let initiator = LakeInitiator::new(
-            default_crypto(),
-            LAKEMethod::PqSigKemsig,
-            LAKESuite::PqCipherSuite,
-        );
+        let initiator = LakeInitiator::new(default_crypto(), method, LAKESuite::PqCipherSuite);
         let responder = LakeResponder::new(
             default_crypto(),
             ResponderIdentity::Pq(r_identity),
@@ -1530,8 +1536,7 @@ mod test {
 
         let (initiator, message_3, i_prk_out) = initiator
             .prepare_message_3(CredentialTransfer::ByReference, &EadItems::new())
-            .expect("the initiator signs MAC_3 with ML-DSA and prepends kem.ct_R");
-        let i_prk_out = i_prk_out.expect("§3.2's initiator only signs, so PRK_out lands here");
+            .expect("the initiator signs MAC_3 with ML-DSA");
 
         PqAtMessage3 {
             initiator,
@@ -1557,7 +1562,7 @@ mod test {
             cred_i,
             responder,
             ..
-        } = pq_sig_kemsig_to_message_3();
+        } = pq_to_message_3(LAKEMethod::PqSigKemsig);
 
         // bstr(kem.ct_R) with the two-byte length header, then bstr(CIPHERTEXT_3).
         assert_eq!(&message_3.as_slice()[..3], &[0x59, 0x03, 0x00]);
@@ -1578,10 +1583,12 @@ mod test {
         let (responder, r_prk_out) = responder
             .verify_message_3(cred_i)
             .expect("the responder verifies SIGNATURE_3 with ML-DSA");
-        let r_prk_out = r_prk_out.expect("§3.2's initiator only signs, so PRK_out lands here");
-
         assert_eq!(i_prk_out, r_prk_out);
-        assert_eq!(initiator.state.prk_out, r_prk_out);
+        assert!(
+            r_prk_out.is_some(),
+            "§3.2's initiator only signs, so PRK_out lands at message_3"
+        );
+        assert_eq!(Some(initiator.state.prk_out), r_prk_out);
 
         // §3.2's message_4 is optional and carries no key material, so it is RFC 9528's
         // message_4 unchanged.
@@ -1617,21 +1624,41 @@ mod test {
         assert_ne!(i_updated, i_oscore_secret, "key update must change the key");
     }
 
-    /// Run §3.2 end to end and return the four message sizes.
+    /// Run any §3 variant end to end and return the four message sizes.
+    ///
+    /// Asserts along the way that both roles agree on `PRK_out` and on what they export from
+    /// it, and that `PRK_out` becomes available exactly when the method says it should: at
+    /// message_3 when the Initiator only signs, at message_4 when it authenticates by KEM.
     #[cfg(feature = "pq")]
-    fn pq_sig_kemsig_wire_sizes() -> [usize; 4] {
+    fn pq_handshake(method: LAKEMethod) -> [usize; 4] {
         let PqAtMessage3 {
+            initiator,
+            i_prk_out,
             message_1_len,
             message_2_len,
             message_3,
             cred_i,
             responder,
-            ..
-        } = pq_sig_kemsig_to_message_3();
+        } = pq_to_message_3(method);
 
         let (responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
-        let (responder, _prk_out) = responder.verify_message_3(cred_i).unwrap();
-        let (_responder, message_4) = responder.prepare_message_4(&EadItems::new()).unwrap();
+        let (responder, r_prk_out) = responder.verify_message_3(cred_i).unwrap();
+
+        assert_eq!(i_prk_out, r_prk_out);
+        assert_eq!(
+            i_prk_out.is_none(),
+            method.requires_message_4(),
+            "PRK_out must be withheld at message_3 exactly when ss_I is still to come"
+        );
+
+        let (mut responder, message_4) = responder.prepare_message_4(&EadItems::new()).unwrap();
+        let (mut initiator, _ead_4) = initiator.process_message_4(&message_4).unwrap();
+
+        let mut i_secret = [0; 16];
+        initiator.lake_exporter(0u8, &[], &mut i_secret);
+        let mut r_secret = [0; 16];
+        responder.lake_exporter(0u8, &[], &mut r_secret);
+        assert_eq!(i_secret, r_secret);
 
         [
             message_1_len,
@@ -1682,7 +1709,7 @@ mod test {
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_wire_sizes() {
-        let [message_1, message_2, message_3, message_4] = pq_sig_kemsig_wire_sizes();
+        let [message_1, message_2, message_3, message_4] = pq_handshake(LAKEMethod::PqSigKemsig);
 
         // METHOD(2) + SUITES_I(2) + bstr header(3) + kem.pk_eph(800) + C_I(1)
         assert_eq!(message_1, 808);
@@ -1715,7 +1742,7 @@ mod test {
             cred_i,
             responder,
             ..
-        } = pq_sig_kemsig_to_message_3();
+        } = pq_to_message_3(LAKEMethod::PqSigKemsig);
 
         let (mut responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
         let ProcessingM3MethodSpecifics::Pq { signature_3, .. } =
@@ -1734,6 +1761,93 @@ mod test {
         );
     }
 
+    /// §3.3 end to end: the Initiator authenticates with a KEM *and* a signature, the
+    /// Responder with a signature alone.
+    ///
+    /// This is the first variant where `PRK_out` cannot exist at message_3 -- `PRK_4e3m` needs
+    /// `ss_I`, which the Responder only produces when it encapsulates into message_4 -- so
+    /// message_4 is mandatory rather than optional. It is also the mirror image of §3.2 on the
+    /// wire: no `kem.ct_R` on message_3, a `kem.ct_I` on message_4.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_handshake_kemsig_sig() {
+        let [m1, m2, m3, m4] = pq_handshake(LAKEMethod::PqKemsigSig);
+
+        assert_eq!(m1, 808);
+        // The Responder only signs, so message_2 is 768 + CIPHERTEXT_2 with no static KEM
+        // material -- the same size as §3.2's, which also has a 2420-byte SIGNATURE_2.
+        assert_eq!(m2, 3196);
+        // No kem.ct_R prefix here: message_3 is one bstr, 771 bytes shorter than §3.2's.
+        assert_eq!(m3, 2435);
+        // message_4 is where this variant pays: bstr header(3) + kem.ct_I(768) + bstr
+        // header(1) + an empty PLAINTEXT_4 + the 8-byte tag.
+        assert_eq!(m4, 780);
+    }
+
+    /// The methods that defer `PRK_out` to message_4 must refuse to finish without it: there
+    /// would be no output key at all. §3.2 is unaffected and still allows it.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_message_4_is_mandatory_when_prk_out_is_deferred() {
+        let PqAtMessage3 {
+            initiator,
+            message_3,
+            cred_i,
+            responder,
+            ..
+        } = pq_to_message_3(LAKEMethod::PqKemsigSig);
+        let (responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
+        let (responder, _) = responder.verify_message_3(cred_i).unwrap();
+
+        assert_eq!(
+            initiator
+                .completed_without_message_4()
+                .map(|_| ())
+                .unwrap_err(),
+            LAKEError::UnsupportedMethod
+        );
+        assert_eq!(
+            responder
+                .completed_without_message_4()
+                .map(|_| ())
+                .unwrap_err(),
+            LAKEError::UnsupportedMethod
+        );
+    }
+
+    /// ML-KEM's implicit rejection applies to `kem.ct_I` exactly as it does to `kem.ct_R`: a
+    /// tampered ciphertext yields an unpredictable `ss_I`, so it is caught by CIPHERTEXT_4's
+    /// AEAD tag rather than by decapsulation.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_pq_message_4_tampered_kem_ct_i_fails_at_the_aead() {
+        let PqAtMessage3 {
+            initiator,
+            message_3,
+            cred_i,
+            responder,
+            ..
+        } = pq_to_message_3(LAKEMethod::PqKemsigSig);
+        let (responder, _id_cred_i, _ead_3) = responder.parse_message_3(&message_3).unwrap();
+        let (responder, _) = responder.verify_message_3(cred_i).unwrap();
+        let (_responder, mut message_4) = responder.prepare_message_4(&EadItems::new()).unwrap();
+
+        // bstr(kem.ct_I) starts at index 3, past its two-byte length header.
+        assert_eq!(&message_4.as_slice()[..3], &[0x59, 0x03, 0x00]);
+        #[allow(deprecated)]
+        {
+            message_4.content[3] ^= 0x01;
+        }
+
+        assert_eq!(
+            initiator
+                .process_message_4(&message_4)
+                .map(|_| ())
+                .unwrap_err(),
+            LAKEError::MacVerificationFailed
+        );
+    }
+
     /// ML-KEM decapsulation never reports failure -- implicit rejection returns an
     /// unpredictable shared secret instead. So a tampered `kem.ct_R` cannot be caught where it
     /// is read; it surfaces one step later, as an AEAD tag failure on CIPHERTEXT_3.
@@ -1744,7 +1858,7 @@ mod test {
             mut message_3,
             responder,
             ..
-        } = pq_sig_kemsig_to_message_3();
+        } = pq_to_message_3(LAKEMethod::PqSigKemsig);
 
         #[allow(deprecated)]
         {
@@ -1766,7 +1880,7 @@ mod test {
     #[cfg(feature = "pq")]
     #[test]
     fn test_pq_message_3_rejects_a_wrong_sized_prefix() {
-        let PqAtMessage3 { responder, .. } = pq_sig_kemsig_to_message_3();
+        let PqAtMessage3 { responder, .. } = pq_to_message_3(LAKEMethod::PqSigKemsig);
 
         let mut message_3 = BufferMessage3::new();
         message_3.extend_from_slice(&[0x58, 0x20]).unwrap();

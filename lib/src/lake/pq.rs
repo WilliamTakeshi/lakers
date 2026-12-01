@@ -26,8 +26,9 @@
 //! generator, so the functions that perform them also take a [`TryCryptoRng`].
 
 use super::{
-    compute_mac_2, compute_mac_3, compute_salt_3e2m, compute_th_3, compute_th_4, decrypt_message_3,
-    encode_plaintext_2, encode_plaintext_3, encode_sig_structure, encrypt_message_3_pq,
+    compute_mac_2, compute_mac_3, compute_salt_3e2m, compute_salt_4e3m, compute_th_3, compute_th_4,
+    decrypt_message_3, decrypt_message_4, encode_plaintext_2, encode_plaintext_3,
+    encode_plaintext_4, encode_sig_structure, encrypt_message_3_pq, encrypt_message_4_pq,
     strip_kem_ct, DecodedMessage2, ParsedMessage3, PreparedMessage2, PreparedMessage3, Th4Input,
     VerifiedMessage2, VerifiedMessage3,
 };
@@ -35,12 +36,13 @@ use lakers_shared::crypto::{
     hkdf_extract, kem_decapsulate, kem_encapsulate, mldsa_sign, verify_signature, Cal, TryCryptoRng,
 };
 use lakers_shared::{
-    decode_plaintext_2_sig, decode_plaintext_3_sig, BufferMessage3, BufferPlaintext2,
-    BufferSignature, BytesHashLen, BytesKemDecapsKey, BytesKemEncapsKey, BytesMacSig,
-    BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential, CredentialKey, CredentialTransfer,
-    EadItems, LAKEError, LAKESuite, ParsedMessage2Details, PqAuthMode, ProcessedM2,
-    ProcessedM2MethodSpecifics, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
-    ProcessingM3MethodSpecifics, WaitM3, WaitM3MethodSpecifics,
+    decode_plaintext_2_sig, decode_plaintext_3_sig, decode_plaintext_4, BufferMessage3,
+    BufferMessage4, BufferPlaintext2, BufferSignature, BytesHashLen, BytesKemDecapsKey,
+    BytesKemEncapsKey, BytesMacSig, BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential,
+    CredentialKey, CredentialTransfer, EadItems, LAKEError, LAKESuite, ParsedMessage2Details,
+    PqAuthMode, PqMessage4I, PqMessage4R, ProcessedM2, ProcessedM2MethodSpecifics, ProcessedM3,
+    ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
+    WaitM3MethodSpecifics, WaitM4,
 };
 
 const SUITE: LAKESuite = LAKESuite::PqCipherSuite;
@@ -292,12 +294,6 @@ pub(crate) fn i_verify_message_2_pq(
         None => (state.prk_2e, None),
     };
 
-    // An Initiator that authenticates by KEM only gets ss_I in message_4, so PRK_4e3m cannot
-    // be derived here.
-    if i_mode.uses_kem() {
-        return Err(LAKEError::UnsupportedMethod);
-    }
-
     let th_3 = compute_th_3(
         crypto,
         &state.th_2,
@@ -308,8 +304,10 @@ pub(crate) fn i_verify_message_2_pq(
     Ok(VerifiedMessage2 {
         method_specifics: ProcessedM2MethodSpecifics::Pq { i_mode, kem_ct_r },
         prk_3e2m,
-        // §3.2's Initiator signs, so PRK_4e3m == PRK_3e2m, exactly as in RFC 9528's signature
-        // methods.
+        // PRK_3e2m either way, but for two different reasons. §3.2's Initiator signs, so
+        // PRK_4e3m *equals* PRK_3e2m exactly as in RFC 9528's signature methods. An Initiator
+        // that uses a KEM has no PRK_4e3m at all until message_4 delivers ss_I, and PRK_3e2m is
+        // simply the most-derived PRK it has for keying MAC_3.
         prk_4e3m: prk_3e2m,
         th_3,
     })
@@ -318,26 +316,35 @@ pub(crate) fn i_verify_message_2_pq(
 /// Sign `MAC_3` with ML-DSA and send it, with `kem.ct_R` in front when the Responder
 /// authenticates by KEM.
 ///
-/// The MAC is keyed by `state.prk_4e3m`: `PRK_3e2m` when the Initiator only signs (§3.2, where
-/// the ladder passes through exactly as in RFC 9528's signature methods).
+/// The MAC is keyed by `state.prk_4e3m`, which holds the most-derived PRK the Initiator has.
+/// That is the real `PRK_4e3m` when the Initiator only signs (§3.2), and `PRK_3e2m` when it
+/// also uses a KEM, because `ss_I` is still a message away. In that case everything message_4
+/// will need to finish the ladder is returned as well.
 pub(crate) fn i_prepare_message_3_pq(
     state: &ProcessedM2,
     crypto: &mut (impl Cal + TryCryptoRng),
     cred_i: Credential,
     cred_transfer: CredentialTransfer,
     dsa_sk: &BytesPqSignKey,
+    kem_dk: Option<&BytesKemDecapsKey>,
     ead_3: &EadItems,
-) -> Result<PreparedMessage3, LAKEError> {
+) -> Result<(PreparedMessage3, Option<PqMessage4I>), LAKEError> {
     let ProcessedM2MethodSpecifics::Pq { i_mode, kem_ct_r } = &state.method_specifics else {
         // FIXME: not an error so much as a lack of agreement between peers.
         return Err(LAKEError::UnsupportedMethod);
     };
 
-    // An Initiator that also authenticates by KEM cannot finish its ladder here; `PRK_4e3m`
-    // waits on message_4's kem.ct_I.
-    if i_mode.uses_kem() {
-        return Err(LAKEError::UnsupportedMethod);
-    }
+    // An Initiator that authenticates by KEM cannot finish its ladder here: PRK_4e3m needs
+    // ss_I, which arrives in message_4's kem.ct_I. SALT_4e3m, computable now, and the
+    // decapsulation key are packed up and carried.
+    let pq_message_4 = if i_mode.uses_kem() {
+        Some(PqMessage4I {
+            salt_4e3m: compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3),
+            kem_dk: *kem_dk.ok_or(LAKEError::MissingIdentity)?,
+        })
+    } else {
+        None
+    };
 
     let id_cred_i = match cred_transfer {
         CredentialTransfer::ByValue => cred_i.by_value()?,
@@ -383,7 +390,7 @@ pub(crate) fn i_prepare_message_3_pq(
         },
     );
 
-    Ok(PreparedMessage3 { message_3, th_4 })
+    Ok((PreparedMessage3 { message_3, th_4 }, pq_message_4))
 }
 
 /// Verify `SIGNATURE_3` and close the transcript.
@@ -394,7 +401,7 @@ pub(crate) fn r_verify_message_3_pq(
     state: &ProcessingM3,
     crypto: &mut impl Cal,
     valid_cred_i: Credential,
-) -> Result<VerifiedMessage3, LAKEError> {
+) -> Result<(VerifiedMessage3, Option<PqMessage4R>), LAKEError> {
     let ProcessingM3MethodSpecifics::Pq {
         i_mode,
         signature_3,
@@ -405,15 +412,24 @@ pub(crate) fn r_verify_message_3_pq(
         return Err(LAKEError::UnsupportedMethod);
     };
 
-    // Mirrors the Initiator's refusal above: with a KEM in play `PRK_4e3m` is not derivable
-    // until message_4 has delivered kem.ct_I.
-    if i_mode.uses_kem() {
-        return Err(LAKEError::UnsupportedMethod);
-    }
+    // The mirror of the Initiator's position: with a KEM in play PRK_4e3m is not derivable
+    // until message_4 has carried kem.ct_I, so MAC_3 is keyed by PRK_3e2m -- which is also
+    // what the field holds for §3.2, where the two are equal anyway.
     let prk_4e3m = state.prk_3e2m;
 
-    let (_kem_pk, dsa_pk) = credential_keys(&valid_cred_i, *i_mode)?;
+    let (kem_pk, dsa_pk) = credential_keys(&valid_cred_i, *i_mode)?;
     let dsa_pk = dsa_pk.ok_or(LAKEError::UnsupportedMethod)?;
+
+    // CRED_I is only known now, so this is the first point the Responder can know which key
+    // to encapsulate to in message_4.
+    let pq_message_4 = if i_mode.uses_kem() {
+        Some(PqMessage4R {
+            salt_4e3m: compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3),
+            kem_ek: kem_pk.ok_or(LAKEError::UnsupportedMethod)?,
+        })
+    } else {
+        None
+    };
 
     let mac_3: BytesMacSig = compute_mac_3(
         crypto,
@@ -448,5 +464,51 @@ pub(crate) fn r_verify_message_3_pq(
         },
     );
 
-    Ok(VerifiedMessage3 { prk_4e3m, th_4 })
+    Ok((VerifiedMessage3 { prk_4e3m, th_4 }, pq_message_4))
+}
+
+/// Encapsulate to the Initiator's static KEM key, finish the ladder, and send `kem.ct_I`.
+///
+/// This is the Responder's last act and the mirror of what the Initiator did for `kem.ct_R` at
+/// message_2: `PRK_4e3m = Extract(SALT_4e3m, ss_I)`, and only then is `PRK_out` derivable by
+/// either side.
+pub(crate) fn r_prepare_message_4_pq(
+    state: &ProcessedM3,
+    crypto: &mut (impl Cal + TryCryptoRng),
+    pq: &PqMessage4R,
+    ead_4: &EadItems,
+) -> Result<(BytesHashLen, BufferMessage4), LAKEError> {
+    let (ss_i, kem_ct_i) = kem_encapsulate(crypto, &pq.kem_ek);
+    let prk_4e3m = hkdf_extract(crypto, &pq.salt_4e3m, &ss_i);
+
+    let plaintext_4 = encode_plaintext_4(ead_4)?;
+    let message_4 = encrypt_message_4_pq(
+        crypto,
+        &prk_4e3m,
+        &state.th_4,
+        &plaintext_4,
+        Some(&kem_ct_i),
+    )?;
+
+    Ok((prk_4e3m, message_4))
+}
+
+/// Decapsulate `kem.ct_I`, finish the ladder, and only then decrypt CIPHERTEXT_4.
+///
+/// As at message_3, ML-KEM's implicit rejection means a tampered `kem.ct_I` is caught by the
+/// AEAD tag rather than by decapsulation.
+pub(crate) fn i_process_message_4_pq(
+    state: &WaitM4,
+    crypto: &mut impl Cal,
+    pq: &PqMessage4I,
+    message_4: &BufferMessage4,
+) -> Result<(BytesHashLen, EadItems), LAKEError> {
+    let (kem_ct_i, ciphertext_part) = strip_kem_ct(message_4)?;
+    let ss_i = kem_decapsulate(&pq.kem_dk, &kem_ct_i);
+    let prk_4e3m = hkdf_extract(crypto, &pq.salt_4e3m, &ss_i);
+
+    let plaintext_4 = decrypt_message_4(crypto, &prk_4e3m, &state.th_4, &ciphertext_part)?;
+    let ead_4 = decode_plaintext_4(&plaintext_4)?;
+
+    Ok((prk_4e3m, ead_4))
 }

@@ -6,8 +6,8 @@ use lakers_shared::crypto::{
 #[cfg(feature = "pq")]
 use lakers_shared::{
     crypto::{kem_decapsulate, kem_encapsulate, kem_generate_key_pair, TryCryptoRng},
-    parse_message_1_sized, parse_message_2_sized, BytesKemCiphertext, BytesPqSignKey, CBORDecoder,
-    ML_KEM_CIPHERTEXT_LEN, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
+    parse_message_1_sized, parse_message_2_sized, BytesKemCiphertext, BytesKemDecapsKey,
+    BytesPqSignKey, CBORDecoder, ML_KEM_CIPHERTEXT_LEN, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
 };
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
@@ -446,6 +446,8 @@ pub fn r_verify_message_3(
 ) -> Result<(ProcessedM3, Option<BytesHashLen>), LAKEError> {
     let salt_4e3m = compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3);
 
+    #[cfg(feature = "pq")]
+    let mut pq_message_4 = None;
     let verified = match &state.method_specifics {
         ProcessingM3MethodSpecifics::StatStat { mac_3, id_cred_i } => {
             r_verify_message_3_stat(state, crypto, valid_cred_i, *mac_3, id_cred_i, &salt_4e3m)?
@@ -460,7 +462,9 @@ pub fn r_verify_message_3(
         } => r_verify_message_3_psk(state, crypto, valid_cred_i, id_cred_psk, cred_r, &salt_4e3m)?,
         #[cfg(feature = "pq")]
         ProcessingM3MethodSpecifics::Pq { .. } => {
-            pq::r_verify_message_3_pq(state, crypto, valid_cred_i)?
+            let (verified, message_4) = pq::r_verify_message_3_pq(state, crypto, valid_cred_i)?;
+            pq_message_4 = message_4;
+            verified
         }
     };
 
@@ -483,6 +487,8 @@ pub fn r_verify_message_3(
             prk_exporter,
             #[cfg(feature = "pq")]
             prk_out_timing: timing,
+            #[cfg(feature = "pq")]
+            pq_message_4,
         },
         match timing {
             PrkOutTiming::AtMessage3 => Some(prk_out),
@@ -534,6 +540,13 @@ pub fn r_prepare_message_4(
     crypto: &mut impl Cal,
     ead_4: &EadItems,
 ) -> Result<(Completed, BufferMessage4), LAKEError> {
+    // A deferred ladder finishes with an encapsulation, which needs randomness; see
+    // `r_prepare_message_4_pq`.
+    #[cfg(feature = "pq")]
+    if state.pq_message_4.is_some() {
+        return Err(LAKEError::UnsupportedMethod);
+    }
+
     // compute ciphertext_4
     let plaintext_4 = encode_plaintext_4(&ead_4)?;
     let message_4 = encrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?;
@@ -542,6 +555,40 @@ pub fn r_prepare_message_4(
         Completed {
             prk_out: state.prk_out,
             prk_exporter: state.prk_exporter,
+        },
+        message_4,
+    ))
+}
+
+/// The post-quantum counterpart of [`r_prepare_message_4`].
+///
+/// A deferred ladder finishes here: message_4 carries `kem.ct_I`, and `PRK_4e3m` -- and so
+/// `PRK_out` -- only exist once it has been sent. For §3.2, whose `PRK_out` already exists,
+/// this is the classical message_4.
+#[cfg(feature = "pq")]
+pub fn r_prepare_message_4_pq(
+    state: &ProcessedM3,
+    crypto: &mut (impl Cal + TryCryptoRng),
+    ead_4: &EadItems,
+) -> Result<(Completed, BufferMessage4), LAKEError> {
+    let Some(pq) = &state.pq_message_4 else {
+        let plaintext_4 = encode_plaintext_4(&ead_4)?;
+        let message_4 = encrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?;
+        return Ok((
+            Completed {
+                prk_out: state.prk_out,
+                prk_exporter: state.prk_exporter,
+            },
+            message_4,
+        ));
+    };
+
+    let (prk_4e3m, message_4) = pq::r_prepare_message_4_pq(state, crypto, pq, ead_4)?;
+    let (prk_out, prk_exporter) = derive_prk_out(crypto, &prk_4e3m, &state.th_4);
+    Ok((
+        Completed {
+            prk_out,
+            prk_exporter,
         },
         message_4,
     ))
@@ -780,10 +827,14 @@ pub fn i_prepare_message_3_pq(
     cred_i: Credential,
     cred_transfer: CredentialTransfer,
     dsa_sk: &BytesPqSignKey,
+    kem_dk: Option<&BytesKemDecapsKey>,
     ead_3: &EadItems,
 ) -> Result<(WaitM4, BufferMessage3, Option<BytesHashLen>), LAKEError> {
-    let prepared = pq::i_prepare_message_3_pq(state, crypto, cred_i, cred_transfer, dsa_sk, ead_3)?;
-    finish_message_3(state, crypto, prepared)
+    let (prepared, pq_message_4) =
+        pq::i_prepare_message_3_pq(state, crypto, cred_i, cred_transfer, dsa_sk, kem_dk, ead_3)?;
+    let (mut wait_m4, message_3, prk_out) = finish_message_3(state, crypto, prepared)?;
+    wait_m4.pq_message_4 = pq_message_4;
+    Ok((wait_m4, message_3, prk_out))
 }
 
 /// The method-independent end of message_3: derive `PRK_out` and `PRK_exporter`, unless the
@@ -812,6 +863,8 @@ fn finish_message_3(
             prk_exporter,
             #[cfg(feature = "pq")]
             prk_out_timing: timing,
+            #[cfg(feature = "pq")]
+            pq_message_4: None,
         },
         prepared.message_3,
         match timing {
@@ -826,6 +879,20 @@ pub fn i_process_message_4(
     crypto: &mut impl Cal,
     message_4: &BufferMessage4,
 ) -> Result<(Completed, EadItems), LAKEError> {
+    // A deferred ladder finishes here, once kem.ct_I has been decapsulated.
+    #[cfg(feature = "pq")]
+    if let Some(pq) = &state.pq_message_4 {
+        let (prk_4e3m, ead_4) = pq::i_process_message_4_pq(state, crypto, pq, message_4)?;
+        let (prk_out, prk_exporter) = derive_prk_out(crypto, &prk_4e3m, &state.th_4);
+        return Ok((
+            Completed {
+                prk_out,
+                prk_exporter,
+            },
+            ead_4,
+        ));
+    }
+
     let plaintext_4 = decrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &message_4)?;
     let decoded_p4_res = decode_plaintext_4(&plaintext_4);
 
@@ -1299,19 +1366,46 @@ pub(crate) fn encrypt_message_3_pq(
 ) -> Result<BufferMessage3, LAKEError> {
     let ciphertext_part = encrypt_message_3(crypto, prk_3e2m, th_3, plaintext_3, None)?;
 
-    let Some(kem_ct_r) = kem_ct_r else {
-        return Ok(ciphertext_part);
-    };
+    match kem_ct_r {
+        Some(kem_ct_r) => prepend_kem_ct(kem_ct_r, &ciphertext_part),
+        None => Ok(ciphertext_part),
+    }
+}
 
-    let mut output = BufferMessage3::new();
-    encode_bstr_header(&mut output, kem_ct_r.len())?;
+/// message_4 for a post-quantum method, optionally prefixed with `kem.ct_I`.
+///
+/// Same shape as message_3: the two-element CBOR sequence `bstr(kem.ct_I), bstr(CIPHERTEXT_4)`
+/// when the Initiator authenticates by KEM, and RFC 9528's single `bstr` otherwise.
+#[cfg(feature = "pq")]
+pub(crate) fn encrypt_message_4_pq(
+    crypto: &mut impl Cal,
+    prk_4e3m: &BytesHashLen,
+    th_4: &BytesHashLen,
+    plaintext_4: &BufferPlaintext4,
+    kem_ct_i: Option<&BytesKemCiphertext>,
+) -> Result<BufferMessage4, LAKEError> {
+    let ciphertext_part = encrypt_message_4(crypto, prk_4e3m, th_4, plaintext_4)?;
+
+    match kem_ct_i {
+        Some(kem_ct_i) => prepend_kem_ct(kem_ct_i, &ciphertext_part),
+        None => Ok(ciphertext_part),
+    }
+}
+
+/// Prepend `bstr(kem.ct)` to an already-encoded message.
+#[cfg(feature = "pq")]
+fn prepend_kem_ct(
+    kem_ct: &BytesKemCiphertext,
+    rest: &LakeMessageBuffer,
+) -> Result<LakeMessageBuffer, LAKEError> {
+    let mut output = LakeMessageBuffer::new();
+    encode_bstr_header(&mut output, kem_ct.len())?;
     output
-        .extend_from_slice(kem_ct_r)
+        .extend_from_slice(kem_ct)
         .map_err(|_| LAKEError::EncodingError)?;
     output
-        .extend_from_slice(ciphertext_part.as_slice())
+        .extend_from_slice(rest.as_slice())
         .map_err(|_| LAKEError::EncodingError)?;
-
     Ok(output)
 }
 
