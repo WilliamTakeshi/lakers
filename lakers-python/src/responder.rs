@@ -188,6 +188,7 @@ impl PyLakeResponder {
             valid_cred_i,
         )?;
         self.processed_m3 = Some(state);
+        let prk_out = prk_out.ok_or(LAKEError::UnsupportedMethod)?;
         Ok(PyBytes::new(py, prk_out.as_slice()))
     }
 

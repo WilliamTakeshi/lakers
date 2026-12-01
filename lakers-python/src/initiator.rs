@@ -214,6 +214,9 @@ impl PyLakeInitiator {
             &ead_3,
         )?;
         self.wait_m4 = Some(state);
+        // The methods that only derive PRK_out at message_4 are not exposed here, and this
+        // signature has no way to report "no key yet".
+        let prk_out = prk_out.ok_or(LAKEError::UnsupportedMethod)?;
         Ok((
             PyBytes::new(py, message_3.as_slice()),
             PyBytes::new(py, prk_out.as_slice()),

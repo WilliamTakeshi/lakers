@@ -16,13 +16,13 @@ use lakers_shared::{
     BufferPlaintext4, BufferPsk, BufferSignature, BytesCcmIvLen, BytesCcmKeyLen, BytesHashLen,
     BytesMac, BytesP256ElemLen, Completed, ConnId, Credential, CredentialTransfer, EadItems,
     IdCred, InitiatorStart, LAKEError, LAKEMethod, LakeBuffer, LakeMessageBuffer,
-    ParsedMessage2Details, PrepareMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics,
-    ProcessedM3, ProcessingM1, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
-    ProcessingM3MethodSpecifics, ResponderStart, WaitM2, WaitM3, WaitM3MethodSpecifics, WaitM4,
-    AES_CCM_TAG_LEN, CBOR_BYTE_STRING, CBOR_MAJOR_ARRAY, CBOR_MAJOR_BYTE_STRING,
-    CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE, MAC_LENGTH_2, MAC_LENGTH_3, MAC_LENGTH_SIG,
-    MAX_BUFFER_LEN, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN, MAX_SUITES_LEN,
-    SHA256_DIGEST_LEN,
+    ParsedMessage2Details, PrepareMessage2Details, PrkOutTiming, ProcessedM2,
+    ProcessedM2MethodSpecifics, ProcessedM3, ProcessingM1, ProcessingM2,
+    ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, ResponderStart, WaitM2,
+    WaitM3, WaitM3MethodSpecifics, WaitM4, AES_CCM_TAG_LEN, CBOR_BYTE_STRING, CBOR_MAJOR_ARRAY,
+    CBOR_MAJOR_BYTE_STRING, CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE, MAC_LENGTH_2, MAC_LENGTH_3,
+    MAC_LENGTH_SIG, MAX_BUFFER_LEN, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN,
+    MAX_SUITES_LEN, SHA256_DIGEST_LEN,
 };
 #[cfg(feature = "pq")]
 mod pq;
@@ -443,7 +443,7 @@ pub fn r_verify_message_3(
     state: &ProcessingM3,
     crypto: &mut impl Cal,
     valid_cred_i: Credential,
-) -> Result<(ProcessedM3, BytesHashLen), LAKEError> {
+) -> Result<(ProcessedM3, Option<BytesHashLen>), LAKEError> {
     let salt_4e3m = compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3);
 
     let verified = match &state.method_specifics {
@@ -464,17 +464,16 @@ pub fn r_verify_message_3(
         }
     };
 
-    let mut prk_out: BytesHashLen = Default::default();
-    lake_kdf(
-        crypto,
-        &verified.prk_4e3m,
-        7u8,
-        &verified.th_4,
-        &mut prk_out,
-    );
+    #[cfg(feature = "pq")]
+    let timing = prk_out_timing_r(&state.method_specifics);
+    #[cfg(not(feature = "pq"))]
+    let timing = PrkOutTiming::AtMessage3;
 
-    let mut prk_exporter = BytesHashLen::default();
-    lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
+    let (prk_out, prk_exporter) = match timing {
+        PrkOutTiming::AtMessage3 => derive_prk_out(crypto, &verified.prk_4e3m, &verified.th_4),
+        // Nothing to derive from yet: ss_I arrives in message_4.
+        PrkOutTiming::AtMessage4 => (BytesHashLen::default(), BytesHashLen::default()),
+    };
 
     Ok((
         ProcessedM3 {
@@ -482,9 +481,52 @@ pub fn r_verify_message_3(
             th_4: verified.th_4,
             prk_out,
             prk_exporter,
+            #[cfg(feature = "pq")]
+            prk_out_timing: timing,
         },
-        prk_out,
+        match timing {
+            PrkOutTiming::AtMessage3 => Some(prk_out),
+            PrkOutTiming::AtMessage4 => None,
+        },
     ))
+}
+
+/// `PRK_out = LAKE-KDF(PRK_4e3m, 7, TH_4)` and `PRK_exporter = LAKE-KDF(PRK_out, 10, "")`.
+///
+/// Extracted because the derivation happens at one of two points depending on the method, and
+/// the call sites must not drift apart.
+fn derive_prk_out(
+    crypto: &mut impl Cal,
+    prk_4e3m: &BytesHashLen,
+    th_4: &BytesHashLen,
+) -> (BytesHashLen, BytesHashLen) {
+    let mut prk_out: BytesHashLen = Default::default();
+    lake_kdf(crypto, prk_4e3m, 7u8, th_4, &mut prk_out);
+
+    let mut prk_exporter: BytesHashLen = Default::default();
+    lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
+
+    (prk_out, prk_exporter)
+}
+
+#[cfg(feature = "pq")]
+fn prk_out_timing_i(specifics: &ProcessedM2MethodSpecifics) -> PrkOutTiming {
+    match specifics {
+        ProcessedM2MethodSpecifics::Pq { i_mode, .. } if i_mode.uses_kem() => {
+            PrkOutTiming::AtMessage4
+        }
+        _ => PrkOutTiming::AtMessage3,
+    }
+}
+
+#[cfg(feature = "pq")]
+fn prk_out_timing_r(specifics: &ProcessingM3MethodSpecifics) -> PrkOutTiming {
+    match specifics {
+        ProcessingM3MethodSpecifics::Pq { i_mode, .. } if i_mode.uses_kem() => {
+            PrkOutTiming::AtMessage4
+        }
+        _ => PrkOutTiming::AtMessage3,
+    }
 }
 
 pub fn r_prepare_message_4(
@@ -505,7 +547,17 @@ pub fn r_prepare_message_4(
     ))
 }
 
+/// Finish without message_4.
+///
+/// Not available to a method whose `PRK_out` waits on message_4: skipping it would leave both
+/// roles without an output key at all, so message_4 is mandatory there rather than optional.
 pub fn r_complete_without_message_4(state: &ProcessedM3) -> Result<Completed, LAKEError> {
+    #[cfg(feature = "pq")]
+    if state.prk_out_timing == PrkOutTiming::AtMessage4 {
+        // FIXME: the error is not accurate. message_4 is mandatory, not the method unsupported.
+        return Err(LAKEError::UnsupportedMethod);
+    }
+
     Ok(Completed {
         prk_out: state.prk_out,
         prk_exporter: state.prk_exporter,
@@ -699,7 +751,7 @@ pub fn i_prepare_message_3<C: Cal>(
     cred_transfer: CredentialTransfer,
     signing_key: Option<&SignSecretKeyOf<C>>,
     ead_3: &EadItems,
-) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
+) -> Result<(WaitM4, BufferMessage3, Option<BytesHashLen>), LAKEError> {
     let prepared = match state.method_specifics {
         ProcessedM2MethodSpecifics::StatStat { .. } => {
             i_prepare_message_3_stat(state, crypto, cred_i, cred_transfer, ead_3)?
@@ -729,22 +781,28 @@ pub fn i_prepare_message_3_pq(
     cred_transfer: CredentialTransfer,
     dsa_sk: &BytesPqSignKey,
     ead_3: &EadItems,
-) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
+) -> Result<(WaitM4, BufferMessage3, Option<BytesHashLen>), LAKEError> {
     let prepared = pq::i_prepare_message_3_pq(state, crypto, cred_i, cred_transfer, dsa_sk, ead_3)?;
     finish_message_3(state, crypto, prepared)
 }
 
-/// The method-independent end of message_3: derive `PRK_out` and `PRK_exporter`.
+/// The method-independent end of message_3: derive `PRK_out` and `PRK_exporter`, unless the
+/// method only makes them derivable at message_4.
 fn finish_message_3(
     state: &ProcessedM2,
     crypto: &mut impl Cal,
     prepared: PreparedMessage3,
-) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
-    let mut prk_out: BytesHashLen = Default::default();
-    lake_kdf(crypto, &state.prk_4e3m, 7u8, &prepared.th_4, &mut prk_out);
+) -> Result<(WaitM4, BufferMessage3, Option<BytesHashLen>), LAKEError> {
+    #[cfg(feature = "pq")]
+    let timing = prk_out_timing_i(&state.method_specifics);
+    #[cfg(not(feature = "pq"))]
+    let timing = PrkOutTiming::AtMessage3;
 
-    let mut prk_exporter: BytesHashLen = Default::default();
-    lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
+    let (prk_out, prk_exporter) = match timing {
+        PrkOutTiming::AtMessage3 => derive_prk_out(crypto, &state.prk_4e3m, &prepared.th_4),
+        // Nothing to derive from yet: ss_I arrives in message_4.
+        PrkOutTiming::AtMessage4 => (BytesHashLen::default(), BytesHashLen::default()),
+    };
 
     Ok((
         WaitM4 {
@@ -752,9 +810,14 @@ fn finish_message_3(
             th_4: prepared.th_4,
             prk_out,
             prk_exporter,
+            #[cfg(feature = "pq")]
+            prk_out_timing: timing,
         },
         prepared.message_3,
-        prk_out,
+        match timing {
+            PrkOutTiming::AtMessage3 => Some(prk_out),
+            PrkOutTiming::AtMessage4 => None,
+        },
     ))
 }
 
@@ -779,7 +842,14 @@ pub fn i_process_message_4(
     }
 }
 
+/// The Initiator's twin of [`r_complete_without_message_4`], with the same restriction.
 pub fn i_complete_without_message_4(state: &WaitM4) -> Result<Completed, LAKEError> {
+    #[cfg(feature = "pq")]
+    if state.prk_out_timing == PrkOutTiming::AtMessage4 {
+        // FIXME: the error is not accurate. message_4 is mandatory, not the method unsupported.
+        return Err(LAKEError::UnsupportedMethod);
+    }
+
     Ok(Completed {
         prk_out: state.prk_out,
         prk_exporter: state.prk_exporter,
