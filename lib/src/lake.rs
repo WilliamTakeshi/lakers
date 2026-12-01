@@ -140,7 +140,9 @@ pub fn r_process_message_1(
         match method {
             LAKEMethod::SigSig | LAKEMethod::StatStat | LAKEMethod::PSK => {
                 // Step 2: verify that the selected cipher suite is supported
-                if supported_suites().contains(&suites_i[suites_i.len() - 1]) {
+                let selected_suite = suites_i[suites_i.len() - 1];
+                if supported_suites().contains(&selected_suite) && method.fits_suite(selected_suite)
+                {
                     // hash message_1 and save the hash to the state to avoid saving the whole message
                     let h_message_1 = sha256_digest(crypto, message_1.as_slice());
                     Ok((
@@ -357,6 +359,13 @@ pub fn i_prepare_message_1(
     ead_1: &EadItems,
 ) -> Result<(WaitM2, BufferMessage1), LAKEError> {
     // Encode message_1 as a sequence of CBOR encoded data items as specified in Section 5.2.1
+    if !state
+        .method
+        .fits_suite(state.suites_i[state.suites_i.len() - 1])
+    {
+        return Err(LAKEError::UnsupportedCipherSuite);
+    }
+
     let message_1 = encode_message_1(state.method, &state.suites_i, &state.g_x, c_i, &ead_1)?;
 
     // hash message_1 here to avoid saving the whole message in the state

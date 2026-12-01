@@ -1040,6 +1040,49 @@ mod test {
         assert_eq!(err, LAKEError::ParsingError);
     }
 
+    /// A classical method cannot run under the PQ suite: neither the Initiator nor the
+    /// Responder accepts that combination.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_classical_method_rejects_pq_suite() {
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::StatStat,
+            LAKESuite::PqCipherSuite,
+        );
+        assert_eq!(
+            initiator
+                .prepare_message_1(None, &EadItems::new())
+                .unwrap_err(),
+            LAKEError::UnsupportedCipherSuite
+        );
+
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::StatStat,
+            LAKESuite::CipherSuite2,
+        );
+        let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        assert_eq!(&message_1.as_slice()[..2], &[0x03, 0x02]);
+        let mut on_pq_suite = BufferMessage1::new_from_slice(&[0x03, 0x18, 0x3c]).unwrap();
+        on_pq_suite
+            .extend_from_slice(&message_1.as_slice()[2..])
+            .unwrap();
+
+        let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::StatStat {
+                r: R.try_into().expect("Wrong length of responder private key"),
+            },
+            cred_r,
+        );
+        assert_eq!(
+            responder.process_message_1(&on_pq_suite).unwrap_err(),
+            LAKEError::UnsupportedCipherSuite
+        );
+    }
+
     #[test]
     fn test_responder_sigsig_identity_with_statstat_is_missing_identity() {
         let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
