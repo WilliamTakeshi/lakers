@@ -92,6 +92,14 @@ pub const ML_KEM_SHARED_SECRET_LEN: usize = 32;
 
 #[cfg(feature = "pq")]
 const _: () = assert!(ML_KEM_SHARED_SECRET_LEN == P256_ELEM_LEN);
+
+/// ML-DSA-44 sizes, per FIPS 204. Same rationale as the ML-KEM constants above.
+#[cfg(feature = "pq")]
+pub const ML_DSA_VERIFY_KEY_LEN: usize = 1312;
+#[cfg(feature = "pq")]
+pub const ML_DSA_SIGN_KEY_LEN: usize = 2560;
+#[cfg(feature = "pq")]
+pub const ML_DSA_SIGNATURE_LEN: usize = 2420;
 /// Length of the longest signature of a supported suite, see [`LAKESuite::signature_length`]
 pub const MAX_SIGNATURE_LEN: usize = 64;
 pub const VOUCHER_LEN: usize = MAC_LENGTH;
@@ -252,6 +260,10 @@ pub type BytesKemDecapsKey = [u8; ML_KEM_DECAPS_KEY_LEN];
 pub type BytesKemCiphertext = [u8; ML_KEM_CIPHERTEXT_LEN];
 #[cfg(feature = "pq")]
 pub type BytesKemSharedSecret = [u8; ML_KEM_SHARED_SECRET_LEN];
+#[cfg(feature = "pq")]
+pub type BytesPqVerifyKey = [u8; ML_DSA_VERIFY_KEY_LEN];
+#[cfg(feature = "pq")]
+pub type BytesPqSignKey = [u8; ML_DSA_SIGN_KEY_LEN];
 pub type BufferMessage2 = LakeMessageBuffer;
 /// Generic buffer type (soft-deprecated).
 ///

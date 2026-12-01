@@ -373,6 +373,73 @@ pub fn kem_decapsulate(
     libcrux_ml_kem::mlkem512::portable::decapsulate(&decaps_key, &ciphertext)
 }
 
+/// Generates an ML-DSA-44 key pair, and returns `(signing_key, verification_key)`.
+#[cfg(feature = "pq")]
+pub fn mldsa_generate_key_pair(
+    rng: &mut impl TryCryptoRng,
+) -> (crate::BytesPqSignKey, crate::BytesPqVerifyKey) {
+    let mut seed = [0u8; libcrux_ml_dsa::KEY_GENERATION_RANDOMNESS_SIZE];
+    rng.try_fill_bytes(&mut seed)
+        .expect("cal random number generation must not fail");
+
+    let key_pair = libcrux_ml_dsa::ml_dsa_44::portable::generate_key_pair(seed);
+
+    (
+        *key_pair.signing_key.as_ref(),
+        *key_pair.verification_key.as_ref(),
+    )
+}
+
+/// Signs `message` with ML-DSA-44, hedged with fresh randomness from `rng`.
+///
+/// The context string is empty: EDHOC does its own domain separation through the COSE
+/// Sig_structure.
+#[cfg(feature = "pq")]
+pub fn mldsa_sign<const N: usize>(
+    rng: &mut impl TryCryptoRng,
+    signing_key: &crate::BytesPqSignKey,
+    message: &[u8],
+) -> Result<LakeBuffer<N>, LAKEError> {
+    let mut randomness = [0u8; libcrux_ml_dsa::SIGNING_RANDOMNESS_SIZE];
+    rng.try_fill_bytes(&mut randomness)
+        .expect("cal random number generation must not fail");
+
+    let signing_key = libcrux_ml_dsa::ml_dsa_44::MLDSA44SigningKey::new(*signing_key);
+    let signature =
+        libcrux_ml_dsa::ml_dsa_44::portable::sign(&signing_key, message, &[], randomness)
+            .map_err(|_| LAKEError::SigningFailed)?;
+
+    LakeBuffer::<N>::new_from_slice(signature.as_ref()).map_err(|_| LAKEError::SigningFailed)
+}
+
+/// Verifies an ML-DSA-44 signature, the counterpart of [`mldsa_sign`].
+///
+/// A verification key or signature of the wrong length is reported like any other failure.
+#[cfg(feature = "pq")]
+pub fn mldsa_verify(verify_key: &[u8], message: &[u8], signature: &[u8]) -> Result<(), LAKEError> {
+    let verify_key: crate::BytesPqVerifyKey = verify_key
+        .try_into()
+        .map_err(|_| LAKEError::SignatureVerificationFailed)?;
+    let signature: [u8; crate::ML_DSA_SIGNATURE_LEN] = signature
+        .try_into()
+        .map_err(|_| LAKEError::SignatureVerificationFailed)?;
+
+    let verify_key = libcrux_ml_dsa::ml_dsa_44::MLDSA44VerificationKey::new(verify_key);
+    let signature = libcrux_ml_dsa::ml_dsa_44::MLDSA44Signature::new(signature);
+
+    libcrux_ml_dsa::ml_dsa_44::portable::verify(&verify_key, message, &[], &signature)
+        .map_err(|_| LAKEError::SignatureVerificationFailed)
+}
+
+#[cfg(feature = "pq")]
+const _: () = {
+    assert!(crate::ML_DSA_SIGN_KEY_LEN == libcrux_ml_dsa::ml_dsa_44::MLDSA44SigningKey::len());
+    assert!(
+        crate::ML_DSA_VERIFY_KEY_LEN == libcrux_ml_dsa::ml_dsa_44::MLDSA44VerificationKey::len()
+    );
+    assert!(crate::ML_DSA_SIGNATURE_LEN == libcrux_ml_dsa::ml_dsa_44::MLDSA44Signature::len());
+};
+
 #[cfg(feature = "pq")]
 const _: () = {
     assert!(crate::ML_KEM_SHARED_SECRET_LEN == libcrux_ml_kem::SHARED_SECRET_SIZE);
@@ -451,6 +518,76 @@ mod tests {
 
         let (other_dk, _) = kem_generate_key_pair(&mut crypto);
         assert_ne!(dk, other_dk, "key generation must be randomised");
+    }
+
+    #[cfg(feature = "pq")]
+    const PQ_SIG_MESSAGE: &[u8] = b"the sig_structure to be signed";
+
+    #[cfg(feature = "pq")]
+    type PqSignature = LakeBuffer<{ crate::ML_DSA_SIGNATURE_LEN }>;
+
+    /// A signature verifies under its own key, and ML-DSA signing is hedged: two signatures of
+    /// the same message differ, and both verify.
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_mldsa_roundtrip_and_randomised() {
+        let mut crypto = Standalone::standalone();
+        let (sk, pk) = mldsa_generate_key_pair(&mut crypto);
+
+        let first: PqSignature = mldsa_sign(&mut crypto, &sk, PQ_SIG_MESSAGE).unwrap();
+        let second: PqSignature = mldsa_sign(&mut crypto, &sk, PQ_SIG_MESSAGE).unwrap();
+
+        assert_eq!(first.len(), crate::ML_DSA_SIGNATURE_LEN);
+        assert_ne!(first, second, "ML-DSA signing must be randomised");
+        assert_eq!(mldsa_verify(&pk, PQ_SIG_MESSAGE, first.as_slice()), Ok(()));
+        assert_eq!(mldsa_verify(&pk, PQ_SIG_MESSAGE, second.as_slice()), Ok(()));
+    }
+
+    #[cfg(feature = "pq")]
+    #[test]
+    fn test_mldsa_rejects_bad_signature() {
+        let mut crypto = Standalone::standalone();
+        let (sk, pk) = mldsa_generate_key_pair(&mut crypto);
+        let (_, other_pk) = mldsa_generate_key_pair(&mut crypto);
+        let signature: PqSignature = mldsa_sign(&mut crypto, &sk, PQ_SIG_MESSAGE).unwrap();
+        let failed = Err(LAKEError::SignatureVerificationFailed);
+
+        assert_eq!(
+            mldsa_verify(&other_pk, PQ_SIG_MESSAGE, signature.as_slice()),
+            failed
+        );
+        assert_eq!(
+            mldsa_verify(&pk, b"a different message", signature.as_slice()),
+            failed
+        );
+
+        for byte in [
+            0usize,
+            crate::ML_DSA_SIGNATURE_LEN / 2,
+            crate::ML_DSA_SIGNATURE_LEN - 1,
+        ] {
+            let mut tampered: [u8; crate::ML_DSA_SIGNATURE_LEN] =
+                signature.as_slice().try_into().unwrap();
+            tampered[byte] ^= 0x01;
+            assert_eq!(mldsa_verify(&pk, PQ_SIG_MESSAGE, &tampered), failed);
+        }
+
+        assert_eq!(
+            mldsa_verify(&pk, PQ_SIG_MESSAGE, &[0u8; crate::ML_DSA_SIGNATURE_LEN]),
+            failed
+        );
+        assert_eq!(
+            mldsa_verify(
+                &pk,
+                PQ_SIG_MESSAGE,
+                &signature.as_slice()[..crate::ML_DSA_SIGNATURE_LEN - 1]
+            ),
+            failed
+        );
+        assert_eq!(
+            mldsa_verify(&pk[..10], PQ_SIG_MESSAGE, signature.as_slice()),
+            failed
+        );
     }
 
     /// ML-KEM decapsulation uses *implicit rejection*: a corrupted ciphertext yields a
