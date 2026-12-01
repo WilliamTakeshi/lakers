@@ -26,17 +26,19 @@
 //! generator, so the functions that perform them also take a [`TryCryptoRng`].
 
 use super::{
-    compute_mac_2, compute_salt_3e2m, compute_th_3, encode_plaintext_2, encode_sig_structure,
-    DecodedMessage2, PreparedMessage2, VerifiedMessage2,
+    compute_mac_2, compute_salt_3e2m, compute_th_3, decrypt_message_3, encode_plaintext_2,
+    encode_sig_structure, strip_kem_ct, DecodedMessage2, ParsedMessage3, PreparedMessage2,
+    VerifiedMessage2,
 };
 use lakers_shared::crypto::{
-    hkdf_extract, kem_encapsulate, mldsa_sign, verify_signature, Cal, TryCryptoRng,
+    hkdf_extract, kem_decapsulate, kem_encapsulate, mldsa_sign, verify_signature, Cal, TryCryptoRng,
 };
 use lakers_shared::{
-    decode_plaintext_2_sig, BufferPlaintext2, BufferSignature, BytesHashLen, BytesKemDecapsKey,
-    BytesKemEncapsKey, BytesMacSig, BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential,
-    CredentialKey, CredentialTransfer, EadItems, LAKEError, LAKESuite, ParsedMessage2Details,
-    PqAuthMode, ProcessedM2MethodSpecifics, ProcessingM2, ProcessingM2MethodSpecifics,
+    decode_plaintext_2_sig, decode_plaintext_3_sig, BufferMessage3, BufferPlaintext2,
+    BufferSignature, BytesHashLen, BytesKemDecapsKey, BytesKemEncapsKey, BytesMacSig,
+    BytesPqSignKey, BytesPqVerifyKey, ConnId, Credential, CredentialKey, CredentialTransfer,
+    EadItems, LAKEError, LAKESuite, ParsedMessage2Details, PqAuthMode, ProcessedM2MethodSpecifics,
+    ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3MethodSpecifics, WaitM3,
     WaitM3MethodSpecifics,
 };
 
@@ -132,9 +134,70 @@ pub(crate) fn r_prepare_message_2_pq(
             i_mode,
             r_mode,
             prk_2e: *prk_2e,
+            th_2: *th_2,
             kem_dk: kem_dk.copied(),
         },
     })
+}
+
+/// Decrypt and decode message_3, deriving `PRK_3e2m` from its `kem.ct_R` prefix first, and
+/// return that `PRK_3e2m` alongside: `WaitM3` held `PRK_2e` in its place.
+///
+/// This is the Responder's half of the step the Initiator took in
+/// [`i_verify_message_2_pq`]: it is only now, one message later, that `ss_R` reaches the role
+/// whose static key defines it.
+///
+/// Note what ML-KEM's implicit rejection means here: decapsulation never reports failure, it
+/// returns an unpredictable shared secret for a bad ciphertext. A tampered `kem.ct_R` is
+/// therefore caught by the AEAD tag on CIPHERTEXT_3, not by decapsulation, and surfaces as
+/// [`LAKEError::MacVerificationFailed`].
+pub(crate) fn r_parse_message_3_pq(
+    state: &WaitM3,
+    crypto: &mut impl Cal,
+    message_3: &BufferMessage3,
+) -> Result<(ParsedMessage3, BytesHashLen), LAKEError> {
+    let WaitM3MethodSpecifics::Pq {
+        i_mode,
+        r_mode,
+        prk_2e,
+        th_2,
+        kem_dk,
+    } = &state.method_specifics
+    else {
+        // FIXME: not an error so much as a lack of agreement between peers.
+        return Err(LAKEError::UnsupportedMethod);
+    };
+
+    let (prk_3e2m, ciphertext_part) = if r_mode.uses_kem() {
+        let kem_dk = kem_dk.as_ref().ok_or(LAKEError::MissingIdentity)?;
+        let (kem_ct_r, rest) = strip_kem_ct(message_3)?;
+        let ss_r = kem_decapsulate(kem_dk, &kem_ct_r);
+        let salt_3e2m = compute_salt_3e2m(crypto, prk_2e, th_2);
+        (hkdf_extract(crypto, &salt_3e2m, &ss_r), rest)
+    } else {
+        // §3.3: the Responder only signs, so the ladder passed through at message_2 and
+        // message_3 has RFC 9528's shape.
+        (*prk_2e, message_3.clone())
+    };
+
+    let plaintext_3 = decrypt_message_3(crypto, &prk_3e2m, &state.th_3, &ciphertext_part, None)?;
+
+    // Every §3 variant has the Initiator sign message_3, whether or not it also uses a KEM.
+    let (id_cred_i, signature_3, ead_3) = decode_plaintext_3_sig(&plaintext_3, SUITE)?;
+
+    Ok((
+        ParsedMessage3 {
+            method_specifics: ProcessingM3MethodSpecifics::Pq {
+                i_mode: *i_mode,
+                signature_3,
+                id_cred_i: id_cred_i.clone(),
+            },
+            id_cred: id_cred_i,
+            plaintext_3,
+            ead_3,
+        },
+        prk_3e2m,
+    ))
 }
 
 pub(crate) fn i_parse_message_2_pq(

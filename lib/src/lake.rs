@@ -6,8 +6,8 @@ use lakers_shared::crypto::{
 #[cfg(feature = "pq")]
 use lakers_shared::{
     crypto::{kem_decapsulate, kem_encapsulate, kem_generate_key_pair, TryCryptoRng},
-    parse_message_1_sized, parse_message_2_sized, CBORDecoder, ML_KEM_CIPHERTEXT_LEN,
-    ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
+    parse_message_1_sized, parse_message_2_sized, BytesKemCiphertext, CBORDecoder,
+    ML_KEM_CIPHERTEXT_LEN, ML_KEM_ENCAPS_KEY_LEN, P256_ELEM_LEN,
 };
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
@@ -358,10 +358,8 @@ pub fn r_parse_message_3(
         WaitM3MethodSpecifics::StatStat { .. } => r_parse_message_3_stat(state, crypto, message_3)?,
         WaitM3MethodSpecifics::SigSig { .. } => r_parse_message_3_sig(state, crypto, message_3)?,
         WaitM3MethodSpecifics::Psk { .. } => return Err(LAKEError::UnsupportedMethod),
-        // message_3 carries kem.ct_R, from which PRK_3e2m has to be derived before the
-        // ciphertext can be decrypted at all. Wired up next.
         #[cfg(feature = "pq")]
-        WaitM3MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
+        WaitM3MethodSpecifics::Pq { .. } => return r_parse_message_3_pq(state, crypto, message_3),
     };
 
     Ok((
@@ -369,6 +367,30 @@ pub fn r_parse_message_3(
             method_specifics: parsed.method_specifics,
             y: state.y,
             prk_3e2m: state.prk_3e2m,
+            th_3: state.th_3,
+            plaintext_3: parsed.plaintext_3,
+            ead_3: parsed.ead_3.clone(),
+        },
+        parsed.id_cred,
+        parsed.ead_3,
+    ))
+}
+
+/// The post-quantum branch of [`r_parse_message_3`]: `PRK_3e2m` is only known once message_3's
+/// `kem.ct_R` has been decapsulated, so it comes back from the parse rather than from `WaitM3`.
+#[cfg(feature = "pq")]
+fn r_parse_message_3_pq(
+    state: &WaitM3,
+    crypto: &mut impl Cal,
+    message_3: &BufferMessage3,
+) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError> {
+    let (parsed, prk_3e2m) = pq::r_parse_message_3_pq(state, crypto, message_3)?;
+
+    Ok((
+        ProcessingM3 {
+            method_specifics: parsed.method_specifics,
+            y: state.y,
+            prk_3e2m,
             th_3: state.th_3,
             plaintext_3: parsed.plaintext_3,
             ead_3: parsed.ead_3.clone(),
@@ -397,8 +419,10 @@ where
             cred_r,
             resolve_cred_i,
         )?,
+        // The credential resolver exists so PSK can look CRED_R up mid-parse; the post-quantum
+        // methods need nothing of the sort, so both entry points take the same path.
         #[cfg(feature = "pq")]
-        WaitM3MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
+        WaitM3MethodSpecifics::Pq { .. } => return r_parse_message_3_pq(state, crypto, message_3),
     };
 
     Ok((
@@ -434,6 +458,10 @@ pub fn r_verify_message_3(
             id_cred_psk,
             cred_r,
         } => r_verify_message_3_psk(state, crypto, valid_cred_i, id_cred_psk, cred_r, &salt_4e3m)?,
+        // Verifying SIGNATURE_3 and computing TH_4 is the initiator-authentication half of
+        // §3.2; wired up next.
+        #[cfg(feature = "pq")]
+        ProcessingM3MethodSpecifics::Pq { .. } => return Err(LAKEError::UnsupportedMethod),
     };
 
     let mut prk_out: BytesHashLen = Default::default();
@@ -1160,6 +1188,60 @@ fn encrypt_message_3(
         .map_err(|_| LAKEError::EncodingError)?;
 
     Ok(output)
+}
+
+/// message_3 for a post-quantum method, optionally prefixed with `kem.ct_R`.
+///
+/// The wire shape is the two-element CBOR sequence `bstr(kem.ct_R), bstr(CIPHERTEXT_3)`,
+/// matching the comma in the draft's figures; a Responder that does not authenticate by KEM
+/// (§3.3) gets no prefix and the message is RFC 9528's single `bstr`.
+// The Initiator does not reach this yet: it needs SIGNATURE_3, which is the next commit.
+// Exercised meanwhile by the message_3 tests.
+#[cfg(feature = "pq")]
+#[allow(dead_code)]
+pub(crate) fn encrypt_message_3_pq(
+    crypto: &mut impl Cal,
+    prk_3e2m: &BytesHashLen,
+    th_3: &BytesHashLen,
+    plaintext_3: &BufferPlaintext3,
+    kem_ct_r: Option<&BytesKemCiphertext>,
+) -> Result<BufferMessage3, LAKEError> {
+    let ciphertext_part = encrypt_message_3(crypto, prk_3e2m, th_3, plaintext_3, None)?;
+
+    let Some(kem_ct_r) = kem_ct_r else {
+        return Ok(ciphertext_part);
+    };
+
+    let mut output = BufferMessage3::new();
+    encode_bstr_header(&mut output, kem_ct_r.len())?;
+    output
+        .extend_from_slice(kem_ct_r)
+        .map_err(|_| LAKEError::EncodingError)?;
+    output
+        .extend_from_slice(ciphertext_part.as_slice())
+        .map_err(|_| LAKEError::EncodingError)?;
+
+    Ok(output)
+}
+
+/// Split a `bstr(kem.ct)` off the front of a post-quantum message_3 or message_4, returning
+/// the ciphertext and the remaining `bstr(CIPHERTEXT_x)`.
+///
+/// This is a separate step rather than part of decryption because of the ordering the KEM
+/// forces: the PRK that decrypts the rest is derived *from* this ciphertext.
+#[cfg(feature = "pq")]
+fn strip_kem_ct(
+    message: &LakeMessageBuffer,
+) -> Result<(BytesKemCiphertext, LakeMessageBuffer), LAKEError> {
+    let mut decoder = CBORDecoder::new(message.as_slice());
+    let kem_ct = decoder
+        .bytes_sized(ML_KEM_CIPHERTEXT_LEN)?
+        .try_into()
+        .map_err(|_| LAKEError::ParsingError)?;
+    let rest = LakeMessageBuffer::new_from_slice(decoder.remaining_buffer()?)
+        .map_err(|_| LAKEError::ParsingError)?;
+
+    Ok((kem_ct, rest))
 }
 
 fn decrypt_message_3(

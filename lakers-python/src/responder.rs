@@ -176,6 +176,9 @@ impl PyLakeResponder {
             ProcessingM3MethodSpecifics::StatStat { .. } => LAKEMethod::StatStat,
             ProcessingM3MethodSpecifics::Psk { .. } => LAKEMethod::PSK,
             ProcessingM3MethodSpecifics::SigSig { .. } => LAKEMethod::SigSig,
+            // Catch-all rather than a cfg'd arm; see initiator.rs.
+            #[allow(unreachable_patterns)]
+            _ => return Err(LAKEError::UnsupportedMethod.into()),
         };
         let valid_cred_i = super::parse_credential(method, valid_cred_i)
             .with_cause(py, "Failed to ingest CRED_I")?;
