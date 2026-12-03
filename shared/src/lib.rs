@@ -515,10 +515,17 @@ mod lake_parser {
                 let write_range = suites_i
                     .extend_reserve(received_suites_i_len)
                     .or(Err(LAKEError::ParsingError))?;
+                let mut result = Ok(());
                 #[allow(deprecated, reason = "hax complains about mutable references in loops")]
                 for i in write_range {
-                    suites_i.content[i] = decoder.u8()?;
+                    if result.is_ok() {
+                        match decoder.u8() {
+                            Ok(b) => suites_i.content[i] = b,
+                            Err(e) => result = Err(e),
+                        }
+                    }
                 }
+                result?;
                 Ok((suites_i, decoder))
             } else {
                 Err(LAKEError::ParsingError)
