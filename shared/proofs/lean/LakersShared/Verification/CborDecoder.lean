@@ -206,7 +206,7 @@ theorem iter_u8_next_spec (it : core.slice.iter.Iter Std.U8) :
 theorem cbor_decoder.CBORDecoder.read.triple (self : cbor_decoder.CBORDecoder)
   (h : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.read self
-  ⦃ ⇓ res => ⌜ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
   := by
   unfold cbor_decoder.CBORDecoder.read
   hax_mvcgen [core.slice.Slice.get, core.Usize.Insts.CoreSliceIndexSliceIndexSliceT.get]
@@ -216,7 +216,7 @@ theorem cbor_decoder.CBORDecoder.read.triple (self : cbor_decoder.CBORDecoder)
 theorem cbor_decoder.CBORDecoder.read_slice.triple (self : cbor_decoder.CBORDecoder) (n : Std.Usize)
   (h : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.read_slice self n
-  ⦃ ⇓ res => ⌜ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ∧
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ∧
     ∀ b, res.1 = core.result.Result.Ok b → b.val.length = n.val ⌝ ⦄
   := by
   have hov := UScalar.overflowing_add_eq self.pos n
@@ -230,7 +230,7 @@ theorem cbor_decoder.CBORDecoder.read_slice.triple (self : cbor_decoder.CBORDeco
 theorem cbor_decoder.CBORDecoder.as_usize.triple (self : cbor_decoder.CBORDecoder) (b : Std.U8)
   (h : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.as_usize self b
-  ⦃ ⇓ res => ⌜ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
   := by
   unfold cbor_decoder.CBORDecoder.as_usize
   hax_mvcgen [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch.eq_def,
@@ -248,7 +248,7 @@ theorem cbor_decoder.CBORDecoder.as_usize.triple (self : cbor_decoder.CBORDecode
 theorem cbor_decoder.CBORDecoder.int_raw.triple (self : cbor_decoder.CBORDecoder)
   (h : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.int_raw self
-  ⦃ ⇓ res => ⌜ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
   := by
   unfold cbor_decoder.CBORDecoder.int_raw
   hax_mvcgen [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch.eq_def,
@@ -264,7 +264,7 @@ theorem cbor_decoder.CBORDecoder.int_raw.triple (self : cbor_decoder.CBORDecoder
 theorem cbor_decoder.CBORDecoder.bytes.triple (self : cbor_decoder.CBORDecoder)
   (h : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.bytes self
-  ⦃ ⇓ res => ⌜ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
   := by
   unfold cbor_decoder.CBORDecoder.bytes
   hax_mvcgen [core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch.eq_def,
@@ -277,7 +277,7 @@ theorem cbor_decoder.CBORDecoder.bytes.triple (self : cbor_decoder.CBORDecoder)
 theorem cbor_decoder.CBORDecoder.read_major_argument16.triple (self : cbor_decoder.CBORDecoder)
   (h : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.read_major_argument16 self
-  ⦃ ⇓ res => ⌜ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ∧
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ self.pos.val ≤ res.2.pos.val ∧ res.2.pos.val ≤ res.2.buf.val.length ∧
     ∀ m a, res.1 = core.result.Result.Ok (m, a) → ∃ x : Std.U8, m = x &&& 224#u8 ⌝ ⦄
   := by
   unfold cbor_decoder.CBORDecoder.read_major_argument16
@@ -293,15 +293,15 @@ theorem cbor_decoder.CBORDecoder.any_as_encoded_loop.triple (iter : core.slice.i
   (rem : Std.U16) (start : Std.Usize)
   (h1 : start.val ≤ self.pos.val) (h2 : self.pos.val ≤ self.buf.val.length) :
   ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.any_as_encoded_loop iter self rem start
-  ⦃ ⇓ res => ⌜ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
+  ⦃ ⇓ res => ⌜ res.2.buf = self.buf ∧ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄
   := by
   unfold cbor_decoder.CBORDecoder.any_as_encoded_loop
   apply loop_spec
     (inv := fun (p : core.slice.iter.Iter Std.U8 × cbor_decoder.CBORDecoder × Std.U16) =>
-      start.val ≤ p.2.1.pos.val ∧ p.2.1.pos.val ≤ p.2.1.buf.val.length)
+      p.2.1.buf = self.buf ∧ start.val ≤ p.2.1.pos.val ∧ p.2.1.pos.val ≤ p.2.1.buf.val.length)
     (rel := (· < ·)) (termination := fun p => (p.1 : Slice Std.U8).val.length)
     (hwf := wellFounded_lt)
-  · exact ⟨h1, h2⟩
+  · exact ⟨rfl, h1, h2⟩
   · intro x hx
     obtain ⟨it, d, r⟩ := x
     unfold cbor_decoder.CBORDecoder.any_as_encoded_loop.body
@@ -567,7 +567,13 @@ theorem cbor_decoder.CBORDecoder.any_as_encoded.spec.proof
   simp only [cbor_decoder.CBORDecoder.any_as_encoded.post_eq,
     cbor_decoder.CBORDecoder.any_as_encoded.eq_loop, cbor_decoder.CBORDecoder.invariant.holds_iff]
   intro h
-  exact cbor_decoder.CBORDecoder.any_as_encoded_loop.triple _ _ _ _ (Nat.le_refl _) h
+  have ht := cbor_decoder.CBORDecoder.any_as_encoded_loop.triple self.buf self 1#u16 self.pos
+    (Nat.le_refl _) h
+  obtain ⟨r, hr⟩ := Hax.triple_noThrow_exists_ok ht
+  have hp := Hax.triple_noThrow_elim ht hr
+  rw [hr]
+  simp [Triple, WP.wp, PredTrans.apply]
+  exact hp.2
 
 theorem error.LAKEError.Insts.CoreConvertFromCBORError.from.spec.proof
   (error1 : cbor_decoder.CBORError) :
