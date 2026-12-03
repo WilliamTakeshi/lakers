@@ -282,9 +282,56 @@ def ead.EadItems.encode.closure (N : Std.Usize) := Unit
 @[reducible]
 def error.ErrCode := Std.I16
 
+/-- [lakers_shared::LAKESuite]
+    Source: 'shared/src/lib.rs', lines 132:0-136:1
+    Visibility: public -/
+@[discriminant isize [2]]
+inductive LAKESuite where
+| CipherSuite2 : LAKESuite
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{closure#2}]
+    Source: 'shared/src/lib.rs', lines 491:25-491:52 -/
+@[reducible]
+def lake_parser.parse_single_ead.closure_2 := Unit
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{closure#1}]
+    Source: 'shared/src/lib.rs', lines 476:29-476:56 -/
+@[reducible]
+def lake_parser.parse_single_ead.closure_1 := Unit
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{closure}]
+    Source: 'shared/src/lib.rs', lines 465:50-465:77 -/
+@[reducible]
+def lake_parser.parse_single_ead.closure := Unit
+
+/-- [lakers_shared::lake_parser::parse_message_3::{closure}]
+    Source: 'shared/src/lib.rs', lines 623:65-623:92 -/
+@[reducible]
+def lake_parser.parse_message_3.closure := Unit
+
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}]
     Source: 'shared/src/lib.rs', lines 1144:42-1144:86 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.closure := Std.U16
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2::{closure}]
+    Source: 'shared/src/lib.rs', lines 630:45-630:72 -/
+@[reducible]
+def lake_parser.decode_plaintext_2.closure := Unit
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2_sig::{closure}]
+    Source: 'shared/src/lib.rs', lines 641:65-641:92 -/
+@[reducible]
+def lake_parser.decode_plaintext_2_sig.closure := Unit
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3::{closure}]
+    Source: 'shared/src/lib.rs', lines 697:45-697:72 -/
+@[reducible]
+def lake_parser.decode_plaintext_3.closure := Unit
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3_sig::{closure}]
+    Source: 'shared/src/lib.rs', lines 708:65-708:92 -/
+@[reducible]
+def lake_parser.decode_plaintext_3_sig.closure := Unit
 
 end lakers_shared
