@@ -116,7 +116,10 @@ impl EADItem {
     }
 
     #[hax_lib::requires(self.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(b) => b.invariant(),
+        Err(_) => true,
+    })]
     pub fn encode(&self) -> Result<EADBuffer, LAKEError> {
         let mut output = LakeBuffer::new();
 
@@ -246,13 +249,29 @@ impl<'a> IntoIterator for &'a EadItems {
     }
 }
 
+#[hax_lib::attributes]
 impl EadItems {
+    #[hax_lib::ensures(|_| true)]
+    pub fn invariant(&self) -> bool {
+        for i in 0..MAX_EAD_ITEMS {
+            if let Some(item) = &self.items[i] {
+                if !item.invariant() {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
+    #[hax_lib::ensures(|r| r.invariant())]
     pub fn new() -> Self {
         Self {
             items: core::array::from_fn(|_| None),
         }
     }
 
+    #[hax_lib::requires(self.invariant() && item.invariant())]
+    #[hax_lib::ensures(|_| future(self).invariant())]
     pub fn try_push(&mut self, item: EADItem) -> Result<(), EADItem> {
         // Not using iter_mut because hax wouldn't like that.
         for i in 0..MAX_EAD_ITEMS {
@@ -273,6 +292,7 @@ impl EadItems {
     /// error.
     ///
     /// Call this whenever processing EAD items after all processable items have been removed.
+    #[hax_lib::ensures(|_| true)]
     pub fn processed_critical_items(&self) -> Result<(), LAKEError> {
         for i in 0..MAX_EAD_ITEMS {
             if self.items[i].as_ref().is_some_and(|i| i.is_critical) {
@@ -282,6 +302,11 @@ impl EadItems {
         Ok(())
     }
 
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|r| future(self).invariant() && match r {
+        Some(item) => item.invariant(),
+        None => true,
+    })]
     pub fn pop_by_label(&mut self, label: u16) -> Option<EADItem> {
         // Not using iter_mut because hax wouldn't like that.
         for i in 0..MAX_EAD_ITEMS {
@@ -294,12 +319,20 @@ impl EadItems {
 
     // This is frequently tested for, but maybe shouldn't wind up in the final API, because outside
     // of tests that's not a meanginful question.
+    #[hax_lib::ensures(|_| true)]
     pub fn len(&self) -> usize {
-        self.items.iter().filter(|x| x.is_some()).count()
+        let mut count = 0;
+        for i in 0..MAX_EAD_ITEMS {
+            if self.items[i].is_some() {
+                count += 1;
+            }
+        }
+        count
     }
 
     // This is frequently tested for, but maybe shouldn't wind up in the final API, because outside
     // of tests that's not a meanginful question.
+    #[hax_lib::ensures(|_| true)]
     pub fn is_empty(&self) -> bool {
         self.len() == 0
     }
@@ -307,6 +340,8 @@ impl EadItems {
     /// Encodes all items of self into a buffer.
     ///
     /// If this errs, some EADs may already have been encoded.
+    #[hax_lib::requires(self.invariant() && output.invariant())]
+    #[hax_lib::ensures(|_| future(output).invariant())]
     pub fn encode<const N: usize>(&self, output: &mut LakeBuffer<N>) -> Result<(), LAKEError> {
         for i in 0..MAX_EAD_ITEMS {
             if let Some(ead_item) = &self.items[i] {

@@ -383,4 +383,42 @@ theorem ead.EADItem.impl.is_critical.spec.proof (self : ead.EADItem) :
   ead.EADItem.impl.is_critical.spec self
   := by sorry
 
+@[spec]
+theorem ead.EadItems.invariant.spec.proof (self : ead.EadItems) :
+  ead.EadItems.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.new.spec.proof : ead.EadItems.new.spec := by sorry
+
+@[spec]
+theorem ead.EadItems.try_push.spec.proof (self : ead.EadItems)
+  (item : ead.EADItem) : ead.EadItems.try_push.spec self item
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.processed_critical_items.spec.proof (self : ead.EadItems)
+  : ead.EadItems.processed_critical_items.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.pop_by_label.spec.proof (self : ead.EadItems)
+  (label : Std.U16) : ead.EadItems.pop_by_label.spec self label
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.len.spec.proof (self : ead.EadItems) :
+  ead.EadItems.len.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.is_empty.spec.proof (self : ead.EadItems) :
+  ead.EadItems.is_empty.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.encode.spec.proof {N : Std.Usize} (self : ead.EadItems)
+  (output : buffer.LakeBuffer N) : ead.EadItems.encode.spec self output
+  := by sorry
+
 end lakers_shared
