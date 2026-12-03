@@ -68,6 +68,36 @@ structure cbor_decoder.CBORDecoder where
 inductive cbor_decoder.CBORError where
 | DecodingError : cbor_decoder.CBORError
 
+/-- [lakers_shared::psk::BufferPsk]
+    Source: 'shared/src/psk.rs', lines 25:0-27:1
+    Visibility: public -/
+structure psk.BufferPsk where
+  inner : buffer.LakeBuffer 32#usize
+
+/-- [lakers_shared::cred::CredentialKey]
+    Source: 'shared/src/cred.rs', lines 10:0-14:1
+    Visibility: public -/
+@[discriminant isize]
+inductive cred.CredentialKey where
+| Symmetric : psk.BufferPsk → cred.CredentialKey
+| EC2Compact : Array Std.U8 32#usize → cred.CredentialKey
+
+/-- [lakers_shared::cred::CredentialType]
+    Source: 'shared/src/cred.rs', lines 18:0-23:1
+    Visibility: public -/
+@[discriminant isize]
+inductive cred.CredentialType where
+| CCS : cred.CredentialType
+| CCS_PSK : cred.CredentialType
+
+/-- [lakers_shared::cred::IdCredType]
+    Source: 'shared/src/cred.rs', lines 26:0-29:1
+    Visibility: public -/
+@[discriminant isize [4,14]]
+inductive cred.IdCredType where
+| KID : cred.IdCredType
+| KCCS : cred.IdCredType
+
 /-- [lakers_shared::error::LAKEError]
     Source: 'shared/src/error.rs', lines 3:0-38:1
     Visibility: public -/
@@ -89,6 +119,86 @@ inductive error.LAKEError where
 | AccessDenied : error.LAKEError
 | SigningFailed : error.LAKEError
 | SignatureVerificationFailed : error.LAKEError
+
+/-- [lakers_shared::cred::IdCred]
+    Source: 'shared/src/cred.rs', lines 56:0-61:1
+    Visibility: public -/
+structure cred.IdCred where
+  bytes : buffer.LakeBuffer 192#usize
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::{closure}]
+    Source: 'shared/src/cred.rs', lines 73:25-73:62 -/
+@[reducible]
+def cred.IdCred.from_full_value.closure := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#3}]
+    Source: 'shared/src/cred.rs', lines 107:56-107:93 -/
+@[reducible]
+def cred.IdCred.from_encoded_value.closure_3 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#2}]
+    Source: 'shared/src/cred.rs', lines 103:25-103:62 -/
+@[reducible]
+def cred.IdCred.from_encoded_value.closure_2 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#1}]
+    Source: 'shared/src/cred.rs', lines 100:25-100:62 -/
+@[reducible]
+def cred.IdCred.from_encoded_value.closure_1 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure}]
+    Source: 'shared/src/cred.rs', lines 85:25-85:62 -/
+@[reducible]
+def cred.IdCred.from_encoded_value.closure := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#2}]
+    Source: 'shared/src/cred.rs', lines 399:29-399:56 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.closure_2 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#1}]
+    Source: 'shared/src/cred.rs', lines 387:37-387:64 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.closure_1 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure}]
+    Source: 'shared/src/cred.rs', lines 373:29-373:56 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.closure := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{closure}]
+    Source: 'shared/src/cred.rs', lines 274:61-274:88 -/
+@[reducible]
+def cred.Credential.parse_ccs.closure := Unit
+
+/-- [lakers_shared::cred::Credential]
+    Source: 'shared/src/cred.rs', lines 195:0-204:1
+    Visibility: public -/
+structure cred.Credential where
+  bytes : buffer.LakeBuffer 192#usize
+  key : cred.CredentialKey
+  kid : core.option.Option (buffer.LakeBuffer 16#usize)
+  cred_type : cred.CredentialType
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::{closure}]
+    Source: 'shared/src/cred.rs', lines 443:21-443:58 -/
+@[reducible]
+def cred.Credential.parse_and_dress_naked_cosekey.closure := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure#1}]
+    Source: 'shared/src/cred.rs', lines 467:29-467:66 -/
+@[reducible]
+def cred.Credential.by_value.closure_1 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure}]
+    Source: 'shared/src/cred.rs', lines 463:29-463:66 -/
+@[reducible]
+def cred.Credential.by_value.closure := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::{closure}]
+    Source: 'shared/src/cred.rs', lines 494:21-494:58 -/
+@[reducible]
+def cred.Credential.by_kid.closure := Unit
 
 /-- [lakers_shared::crypto::prepare_suites_i::{closure}]
     Source: 'shared/src/crypto.rs', lines 47:21-47:58 -/
@@ -176,11 +286,5 @@ def error.ErrCode := Std.I16
     Source: 'shared/src/lib.rs', lines 1140:42-1140:86 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.closure := Std.U16
-
-/-- [lakers_shared::psk::BufferPsk]
-    Source: 'shared/src/psk.rs', lines 25:0-27:1
-    Visibility: public -/
-structure psk.BufferPsk where
-  inner : buffer.LakeBuffer 32#usize
 
 end lakers_shared

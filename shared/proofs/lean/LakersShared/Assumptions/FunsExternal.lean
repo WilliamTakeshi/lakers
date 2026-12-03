@@ -79,3 +79,33 @@ def ead.EadItems.Insts.CoreFmtDebug.fmt
   (_ : ead.EadItems) (fmt : core.fmt.Formatter) :
   RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::CredentialKey}::fmt] -/
+def cred.CredentialKey.Insts.CoreFmtDebug.fmt
+  (_ : cred.CredentialKey) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::CredentialType}::fmt] -/
+def cred.CredentialType.Insts.CoreFmtDebug.fmt
+  (_ : cred.CredentialType) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::IdCredType}::fmt] -/
+def cred.IdCredType.Insts.CoreFmtDebug.fmt
+  (_ : cred.IdCredType) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::IdCred}::fmt] -/
+def cred.IdCred.Insts.CoreFmtDebug.fmt
+  (_ : cred.IdCred) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::Credential}::fmt] -/
+def cred.Credential.Insts.CoreFmtDebug.fmt
+  (_ : cred.Credential) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
