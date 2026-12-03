@@ -47,6 +47,16 @@ theorem helpers.encode_info.spec.proof (label : Std.U8)
   := by sorry
 
 @[spec]
+theorem crypto.prepare_suites_i.spec.proof
+  (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8) :
+  crypto.prepare_suites_i.spec supported_suites selected_suite
+  := by sorry
+
+@[spec]
+theorem crypto.supported_suites.spec.proof : crypto.supported_suites.spec
+  := by sorry
+
+@[spec]
 theorem
   buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
   : buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec N

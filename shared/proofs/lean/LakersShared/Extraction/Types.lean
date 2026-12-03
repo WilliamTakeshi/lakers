@@ -91,7 +91,7 @@ inductive error.LAKEError where
 | SignatureVerificationFailed : error.LAKEError
 
 /-- [lakers_shared::crypto::prepare_suites_i::{closure}]
-    Source: 'shared/src/crypto.rs', lines 42:21-42:58 -/
+    Source: 'shared/src/crypto.rs', lines 47:21-47:58 -/
 @[reducible]
 def crypto.prepare_suites_i.closure := Unit
 

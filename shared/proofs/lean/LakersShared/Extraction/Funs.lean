@@ -1112,7 +1112,7 @@ def consts.ENC_STRUCTURE_PSK_LEN : RustM Std.Usize := do
 @[global_simps, irreducible] def crypto.COSE_ALG_ES256 : Std.I128 := (-7)#i128
 
 /-- [lakers_shared::crypto::prepare_suites_i::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::crypto::prepare_suites_i::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/crypto.rs', lines 42:21-42:58 -/
+    Source: 'shared/src/crypto.rs', lines 47:21-47:58 -/
 def
   crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : crypto.prepare_suites_i.closure) (tupled_args : buffer.LakeBufferError)
@@ -1122,7 +1122,7 @@ def
   ok error.LAKEError.UnsupportedCipherSuite
 
 /-- Trait implementation: [lakers_shared::crypto::prepare_suites_i::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::crypto::prepare_suites_i::{closure}<'_0>}]
-    Source: 'shared/src/crypto.rs', lines 42:21-42:58 -/
+    Source: 'shared/src/crypto.rs', lines 47:21-47:58 -/
 @[reducible]
 def
   crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1133,7 +1133,7 @@ def
 }
 
 /-- [lakers_shared::crypto::prepare_suites_i]:
-    Source: 'shared/src/crypto.rs', lines 33:0-46:1
+    Source: 'shared/src/crypto.rs', lines 38:0-51:1
     Visibility: public -/
 def crypto.prepare_suites_i
   (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8) :
@@ -1153,7 +1153,7 @@ def crypto.prepare_suites_i
   else ok (core.result.Result.Err error.LAKEError.UnsupportedCipherSuite)
 
 /-- [lakers_shared::crypto::supported_suites]:
-    Source: 'shared/src/crypto.rs', lines 49:0-52:1
+    Source: 'shared/src/crypto.rs', lines 55:0-58:1
     Visibility: public -/
 def crypto.supported_suites : RustM (buffer.LakeBuffer 9#usize) := do
   let _ ← 2#isize + 0#isize

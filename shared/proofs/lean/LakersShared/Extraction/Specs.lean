@@ -108,6 +108,52 @@ def helpers.encode_info.spec (label : Std.U8) (context : Slice Std.U8)
   ⌜ (helpers.encode_info.post label context length res).holds ⌝ ⦄
 
 
+/-- [lakers_shared::crypto::prepare_suites_i::pre]:
+    Source: 'shared/src/crypto.rs', lines 33:0-33:50 -/
+@[reducible]
+def crypto.prepare_suites_i.pre
+  (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8) :
+  RustM Bool
+  := do
+  buffer.LakeBuffer.invariant supported_suites
+
+/-- [lakers_shared::crypto::prepare_suites_i::post]:
+    Source: 'shared/src/crypto.rs', lines 34:0-37:3 -/
+@[reducible]
+def crypto.prepare_suites_i.post
+  (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8)
+  (r : core.result.Result (buffer.LakeBuffer 9#usize) error.LAKEError) :
+  RustM Bool
+  := do
+  match r with
+  | core.result.Result.Ok b => buffer.LakeBuffer.invariant b
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def crypto.prepare_suites_i.spec (supported_suites : buffer.LakeBuffer 9#usize)
+  (selected_suite : Std.U8) : Prop :=
+  (crypto.prepare_suites_i.pre supported_suites selected_suite).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  crypto.prepare_suites_i supported_suites selected_suite
+  ⦃ ⇓ res =>
+  ⌜ (crypto.prepare_suites_i.post supported_suites selected_suite res).holds
+  ⌝ ⦄
+
+
+/-- [lakers_shared::crypto::supported_suites::post]:
+    Source: 'shared/src/crypto.rs', lines 54:0-54:38 -/
+@[reducible]
+def crypto.supported_suites.post
+  (r : buffer.LakeBuffer 9#usize) : RustM Bool := do
+  buffer.LakeBuffer.invariant r
+
+@[reducible]
+def crypto.supported_suites.spec : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  crypto.supported_suites
+  ⦃ ⇓ res => ⌜ (crypto.supported_suites.post res).holds ⌝ ⦄
+
+
 /-- [lakers_shared::buffer::{impl core::default::Default for lakers_shared::buffer::LakeBuffer<N>}::default::post]:
     Source: 'shared/src/buffer.rs', lines 48:4-48:46 -/
 @[reducible]

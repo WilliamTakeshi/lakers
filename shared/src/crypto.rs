@@ -30,6 +30,11 @@ const COSE_ALG_ES256: i128 = -7;
 /// The SUITES_I list will contain:
 /// - the selected suite at the last position
 /// - an ordered list of preferred suites in the first positions
+#[hax_lib::requires(supported_suites.invariant())]
+#[hax_lib::ensures(|r| match r {
+    Ok(b) => b.invariant(),
+    Err(_) => true,
+})]
 pub fn prepare_suites_i(
     supported_suites: &LakeBuffer<MAX_SUITES_LEN>,
     selected_suite: u8,
@@ -46,6 +51,7 @@ pub fn prepare_suites_i(
 }
 
 /// Returns the list of cryptographic suites supported by this crate.
+#[hax_lib::ensures(|r| r.invariant())]
 pub fn supported_suites() -> LakeBuffer<MAX_SUITES_LEN> {
     LakeBuffer::<MAX_SUITES_LEN>::new_from_slice(&[LAKESuite::CipherSuite2 as u8])
         .expect("the slice is of a length that always fits")
