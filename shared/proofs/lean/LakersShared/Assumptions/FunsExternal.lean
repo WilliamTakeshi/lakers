@@ -26,3 +26,44 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open lakers_shared
 
+/-- [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBufferError}::fmt] -/
+def buffer.LakeBufferError.Insts.CoreFmtDebug.fmt
+  (_ : buffer.LakeBufferError) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBuffer<N>}::fmt] -/
+def buffer.LakeBuffer.Insts.CoreFmtDebug.fmt {N : Std.Usize}
+  (_ : (buffer.LakeBuffer N)) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::conn_id::{impl core::fmt::Debug for lakers_shared::conn_id::ConnId}::fmt] -/
+def conn_id.ConnId.Insts.CoreFmtDebug.fmt
+  (_ : conn_id.ConnId) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::error::{impl core::fmt::Debug for lakers_shared::error::LAKEError}::fmt] -/
+def error.LAKEError.Insts.CoreFmtDebug.fmt
+  (_ : error.LAKEError) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}::fmt] -/
+def cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
+  (_ : cbor_decoder.CBORError) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}::fmt] -/
+def cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
+  (_ : cbor_decoder.CBORDecoder) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::psk::{impl core::fmt::Debug for lakers_shared::psk::BufferPsk}::fmt] -/
+def psk.BufferPsk.Insts.CoreFmtDebug.fmt
+  (_ : psk.BufferPsk) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)

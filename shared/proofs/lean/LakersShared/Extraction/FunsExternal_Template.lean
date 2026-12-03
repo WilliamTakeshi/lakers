@@ -28,3 +28,66 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open lakers_shared
 
+/-- [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBufferError}::fmt]:
+    Source: 'shared/src/buffer.rs', lines 23:20-23:25
+    Visibility: public -/
+axiom buffer.LakeBufferError.Insts.CoreFmtDebug.fmt
+  :
+  buffer.LakeBufferError → core.fmt.Formatter → RustM ((core.result.Result
+    Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBuffer<N>}::fmt]:
+    Source: 'shared/src/buffer.rs', lines 36:20-36:25
+    Visibility: public -/
+axiom buffer.LakeBuffer.Insts.CoreFmtDebug.fmt
+  {N : Std.Usize} :
+  buffer.LakeBuffer N → core.fmt.Formatter → RustM ((core.result.Result
+    Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::conn_id::{impl core::fmt::Debug for lakers_shared::conn_id::ConnId}::fmt]:
+    Source: 'shared/src/conn_id.rs', lines 9:9-9:14
+    Visibility: public -/
+axiom conn_id.ConnId.Insts.CoreFmtDebug.fmt
+  :
+  conn_id.ConnId → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::error::{impl core::fmt::Debug for lakers_shared::error::LAKEError}::fmt]:
+    Source: 'shared/src/error.rs', lines 1:20-1:25
+    Visibility: public -/
+axiom error.LAKEError.Insts.CoreFmtDebug.fmt
+  :
+  error.LAKEError → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}::fmt]:
+    Source: 'shared/src/lib.rs', lines 773:13-773:18
+    Visibility: public -/
+axiom cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
+  :
+  cbor_decoder.CBORError → core.fmt.Formatter → RustM ((core.result.Result
+    Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}::fmt]:
+    Source: 'shared/src/lib.rs', lines 792:13-792:18
+    Visibility: public -/
+axiom cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
+  :
+  cbor_decoder.CBORDecoder → core.fmt.Formatter → RustM
+    ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter ×
+    (core.fmt.Formatter → core.fmt.Formatter))
+
+/-- [lakers_shared::psk::{impl core::fmt::Debug for lakers_shared::psk::BufferPsk}::fmt]:
+    Source: 'shared/src/psk.rs', lines 56:4-58:5
+    Visibility: public -/
+axiom psk.BufferPsk.Insts.CoreFmtDebug.fmt
+  :
+  psk.BufferPsk → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+

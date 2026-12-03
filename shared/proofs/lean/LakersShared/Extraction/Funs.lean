@@ -96,6 +96,14 @@ def buffer.LakeBufferError.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq buffer.LakeBufferError := {
 }
 
+/-- Trait implementation: [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBufferError}]
+    Source: 'shared/src/buffer.rs', lines 23:20-23:25 -/
+@[reducible]
+def buffer.LakeBufferError.Insts.CoreFmtDebug : core.fmt.Debug
+  buffer.LakeBufferError := {
+  fmt := buffer.LakeBufferError.Insts.CoreFmtDebug.fmt
+}
+
 /-- [lakers_shared::buffer::{impl core::cmp::PartialEq<lakers_shared::buffer::LakeBuffer<N>> for lakers_shared::buffer::LakeBuffer<N>}::eq]:
     Source: 'shared/src/buffer.rs', lines 36:9-36:18
     Visibility: public -/
@@ -125,6 +133,14 @@ impl_def buffer.LakeBuffer.Insts.CoreCmpPartialEqLakeBuffer (N : Std.Usize) :
 @[reducible]
 def buffer.LakeBuffer.Insts.CoreMarkerStructuralPartialEq (N : Std.Usize) :
   core.marker.StructuralPartialEq (buffer.LakeBuffer N) := {
+}
+
+/-- Trait implementation: [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBuffer<N>}]
+    Source: 'shared/src/buffer.rs', lines 36:20-36:25 -/
+@[reducible]
+def buffer.LakeBuffer.Insts.CoreFmtDebug (N : Std.Usize) : core.fmt.Debug
+  (buffer.LakeBuffer N) := {
+  fmt := buffer.LakeBuffer.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::buffer::{impl core::clone::Clone for lakers_shared::buffer::LakeBuffer<N>}::clone]:
@@ -414,6 +430,13 @@ def buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple (N :
   := {
   try_from :=
     buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from N
+}
+
+/-- Trait implementation: [lakers_shared::conn_id::{impl core::fmt::Debug for lakers_shared::conn_id::ConnId}]
+    Source: 'shared/src/conn_id.rs', lines 9:9-9:14 -/
+@[reducible]
+def conn_id.ConnId.Insts.CoreFmtDebug : core.fmt.Debug conn_id.ConnId := {
+  fmt := conn_id.ConnId.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::conn_id::{impl core::cmp::PartialEq<lakers_shared::conn_id::ConnId> for lakers_shared::conn_id::ConnId}::eq]:
@@ -1101,6 +1124,13 @@ def error.LAKEError.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq error.LAKEError := {
 }
 
+/-- Trait implementation: [lakers_shared::error::{impl core::fmt::Debug for lakers_shared::error::LAKEError}]
+    Source: 'shared/src/error.rs', lines 1:20-1:25 -/
+@[reducible]
+def error.LAKEError.Insts.CoreFmtDebug : core.fmt.Debug error.LAKEError := {
+  fmt := error.LAKEError.Insts.CoreFmtDebug.fmt
+}
+
 /-- [lakers_shared::error::{lakers_shared::error::ErrCode}::ACCESS_DENIED]
     Source: 'shared/src/error.rs', lines 88:4-88:50
     Visibility: public -/
@@ -1149,6 +1179,14 @@ def error.LAKEError.err_code
 @[global_simps, irreducible]
 def error.ErrCode.UNKNOWN_CREDENTIAL : error.ErrCode := 3#i16
 
+/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}]
+    Source: 'shared/src/lib.rs', lines 773:13-773:18 -/
+@[reducible]
+def cbor_decoder.CBORError.Insts.CoreFmtDebug : core.fmt.Debug
+  cbor_decoder.CBORError := {
+  fmt := cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
+}
+
 /-- [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}::from]:
     Source: 'shared/src/lib.rs', lines 781:8-785:9
     Visibility: public -/
@@ -1162,6 +1200,14 @@ def error.LAKEError.Insts.CoreConvertFromCBORError.from
 def error.LAKEError.Insts.CoreConvertFromCBORError : core.convert.From
   error.LAKEError cbor_decoder.CBORError := {
   «from» := error.LAKEError.Insts.CoreConvertFromCBORError.from
+}
+
+/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
+    Source: 'shared/src/lib.rs', lines 792:13-792:18 -/
+@[reducible]
+def cbor_decoder.CBORDecoder.Insts.CoreFmtDebug : core.fmt.Debug
+  cbor_decoder.CBORDecoder := {
+  fmt := cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}::clone]:
@@ -2109,5 +2155,12 @@ def psk.BufferPsk.new_from_slice
     Visibility: public -/
 def psk.BufferPsk.as_slice (self : psk.BufferPsk) : RustM (Slice Std.U8) := do
   buffer.LakeBuffer.as_slice self.inner
+
+/-- Trait implementation: [lakers_shared::psk::{impl core::fmt::Debug for lakers_shared::psk::BufferPsk}]
+    Source: 'shared/src/psk.rs', lines 55:0-59:1 -/
+@[reducible]
+def psk.BufferPsk.Insts.CoreFmtDebug : core.fmt.Debug psk.BufferPsk := {
+  fmt := psk.BufferPsk.Insts.CoreFmtDebug.fmt
+}
 
 end lakers_shared
