@@ -199,6 +199,7 @@ pub struct EadItems {
     pub(crate) items: [Option<EADItem>; MAX_EAD_ITEMS],
 }
 
+#[hax_lib::exclude]
 impl<'a> IntoIterator for &'a EadItems {
     type Item = &'a EADItem;
 
@@ -230,6 +231,7 @@ impl EadItems {
         Err(item)
     }
 
+    #[hax_lib::exclude]
     pub fn iter(&self) -> <&Self as IntoIterator>::IntoIter {
         self.into_iter()
     }

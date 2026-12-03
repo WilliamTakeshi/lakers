@@ -55,12 +55,12 @@ axiom conn_id.ConnId.Insts.CoreFmtDebug.fmt
     core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
     core.fmt.Formatter))
 
-/-- [lakers_shared::error::{impl core::fmt::Debug for lakers_shared::error::LAKEError}::fmt]:
-    Source: 'shared/src/error.rs', lines 1:20-1:25
+/-- [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EADItem}::fmt]:
+    Source: 'shared/src/ead.rs', lines 5:16-5:21
     Visibility: public -/
-axiom error.LAKEError.Insts.CoreFmtDebug.fmt
+axiom ead.EADItem.Insts.CoreFmtDebug.fmt
   :
-  error.LAKEError → core.fmt.Formatter → RustM ((core.result.Result Unit
+  ead.EADItem → core.fmt.Formatter → RustM ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
     core.fmt.Formatter))
 
@@ -71,6 +71,24 @@ axiom cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
   :
   cbor_decoder.CBORError → core.fmt.Formatter → RustM ((core.result.Result
     Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EadItems}::fmt]:
+    Source: 'shared/src/ead.rs', lines 197:16-197:21
+    Visibility: public -/
+axiom ead.EadItems.Insts.CoreFmtDebug.fmt
+  :
+  ead.EadItems → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::error::{impl core::fmt::Debug for lakers_shared::error::LAKEError}::fmt]:
+    Source: 'shared/src/error.rs', lines 1:20-1:25
+    Visibility: public -/
+axiom error.LAKEError.Insts.CoreFmtDebug.fmt
+  :
+  error.LAKEError → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
     core.fmt.Formatter))
 
 /-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}::fmt]:

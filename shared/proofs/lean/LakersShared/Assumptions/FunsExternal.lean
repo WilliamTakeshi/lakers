@@ -67,3 +67,15 @@ def psk.BufferPsk.Insts.CoreFmtDebug.fmt
   (_ : psk.BufferPsk) (fmt : core.fmt.Formatter) :
   RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EADItem}::fmt] -/
+def ead.EADItem.Insts.CoreFmtDebug.fmt
+  (_ : ead.EADItem) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EadItems}::fmt] -/
+def ead.EadItems.Insts.CoreFmtDebug.fmt
+  (_ : ead.EadItems) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
