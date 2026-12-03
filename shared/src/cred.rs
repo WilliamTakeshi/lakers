@@ -334,66 +334,81 @@ impl Credential {
         let mut kid = None;
         let mut kty = None;
         let mut k = None;
+        let mut result = Ok(());
         for _ in 0..items {
-            match decoder.i8()? {
-                // kty: EC2
-                1 => {
-                    let temp = decoder.u8()?;
-                    if temp != 2 && temp != 4 {
-                        return Err(LAKEError::ParsingError);
-                    } else {
-                        kty = Some(temp)
-                    }
-                }
-                // kid: bytes. Note that this is always a byte string, even if in other places it's used
-                // with integer compression.
-                2 => {
-                    kid = Some(
-                        BufferKid::new_from_slice(decoder.bytes()?)
-                            // Could be too long
-                            .map_err(|_| LAKEError::ParsingError)?,
-                    );
-                }
-                // Label -1 depends on kty: `crv` for EC2 keys, `k` (the key material
-                // itself) for symmetric keys. This is why kty has to be known by now.
-                -1 => match kty {
-                    Some(2) => {
-                        if decoder.u8()? != 1 {
-                            return Err(LAKEError::ParsingError);
-                        }
-                    }
-                    Some(4) => {
-                        k = Some(
-                            BufferPsk::new_from_slice(decoder.bytes()?)
-                                .map_err(|_| LAKEError::ParsingError)?,
-                        );
-                    }
-                    _ => return Err(LAKEError::ParsingError),
-                },
-                // x
-                -2 => {
-                    x = Some(CredentialKey::EC2Compact(
-                        decoder
-                            .bytes()?
-                            // Wrong length
-                            .try_into()
-                            .map_err(|_| LAKEError::ParsingError)?,
-                    ));
-                }
-                // y
-                -3 => {
-                    let _ = decoder.bytes()?;
-                }
-                _ => {
-                    return Err(LAKEError::ParsingError);
-                }
+            if result.is_ok() {
+                result = Self::parse_cosekey_entry(decoder, &mut x, &mut kid, &mut kty, &mut k);
             }
         }
+        result?;
         match (kty, x, k) {
             (Some(2), Some(x), None) => Ok((x, kid)),
             (Some(4), None, Some(k)) => Ok((CredentialKey::Symmetric(k), kid)),
             _ => Err(LAKEError::ParsingError),
         }
+    }
+
+    fn parse_cosekey_entry(
+        decoder: &mut CBORDecoder<'_>,
+        x: &mut Option<CredentialKey>,
+        kid: &mut Option<BufferKid>,
+        kty: &mut Option<u8>,
+        k: &mut Option<BufferPsk>,
+    ) -> Result<(), LAKEError> {
+        match decoder.i8()? {
+            // kty: EC2
+            1 => {
+                let temp = decoder.u8()?;
+                if temp != 2 && temp != 4 {
+                    return Err(LAKEError::ParsingError);
+                } else {
+                    *kty = Some(temp)
+                }
+            }
+            // kid: bytes. Note that this is always a byte string, even if in other places it's used
+            // with integer compression.
+            2 => {
+                *kid = Some(
+                    BufferKid::new_from_slice(decoder.bytes()?)
+                        // Could be too long
+                        .map_err(|_| LAKEError::ParsingError)?,
+                );
+            }
+            // Label -1 depends on kty: `crv` for EC2 keys, `k` (the key material
+            // itself) for symmetric keys. This is why kty has to be known by now.
+            -1 => match *kty {
+                Some(2) => {
+                    if decoder.u8()? != 1 {
+                        return Err(LAKEError::ParsingError);
+                    }
+                }
+                Some(4) => {
+                    *k = Some(
+                        BufferPsk::new_from_slice(decoder.bytes()?)
+                            .map_err(|_| LAKEError::ParsingError)?,
+                    );
+                }
+                _ => return Err(LAKEError::ParsingError),
+            },
+            // x
+            -2 => {
+                *x = Some(CredentialKey::EC2Compact(
+                    decoder
+                        .bytes()?
+                        // Wrong length
+                        .try_into()
+                        .map_err(|_| LAKEError::ParsingError)?,
+                ));
+            }
+            // y
+            -3 => {
+                let _ = decoder.bytes()?;
+            }
+            _ => {
+                return Err(LAKEError::ParsingError);
+            }
+        }
+        Ok(())
     }
 
     /// Dress a naked COSE_Key as a CCS by prepending 0xA108A101 as specified in Section 3.5.2 of
