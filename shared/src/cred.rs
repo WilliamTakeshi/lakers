@@ -355,28 +355,27 @@ impl Credential {
         kty: &mut Option<u8>,
         k: &mut Option<BufferPsk>,
     ) -> Result<(), LAKEError> {
-        match decoder.i8()? {
+        let label = decoder.i8()?;
+        if label == 1 {
             // kty: EC2
-            1 => {
-                let temp = decoder.u8()?;
-                if temp != 2 && temp != 4 {
-                    return Err(LAKEError::ParsingError);
-                } else {
-                    *kty = Some(temp)
-                }
+            let temp = decoder.u8()?;
+            if temp != 2 && temp != 4 {
+                return Err(LAKEError::ParsingError);
+            } else {
+                *kty = Some(temp)
             }
+        } else if label == 2 {
             // kid: bytes. Note that this is always a byte string, even if in other places it's used
             // with integer compression.
-            2 => {
-                *kid = Some(
-                    BufferKid::new_from_slice(decoder.bytes()?)
-                        // Could be too long
-                        .map_err(|_| LAKEError::ParsingError)?,
-                );
-            }
+            *kid = Some(
+                BufferKid::new_from_slice(decoder.bytes()?)
+                    // Could be too long
+                    .map_err(|_| LAKEError::ParsingError)?,
+            );
+        } else if label == -1 {
             // Label -1 depends on kty: `crv` for EC2 keys, `k` (the key material
             // itself) for symmetric keys. This is why kty has to be known by now.
-            -1 => match *kty {
+            match *kty {
                 Some(2) => {
                     if decoder.u8()? != 1 {
                         return Err(LAKEError::ParsingError);
@@ -389,24 +388,21 @@ impl Credential {
                     );
                 }
                 _ => return Err(LAKEError::ParsingError),
-            },
+            }
+        } else if label == -2 {
             // x
-            -2 => {
-                *x = Some(CredentialKey::EC2Compact(
-                    decoder
-                        .bytes()?
-                        // Wrong length
-                        .try_into()
-                        .map_err(|_| LAKEError::ParsingError)?,
-                ));
-            }
+            *x = Some(CredentialKey::EC2Compact(
+                decoder
+                    .bytes()?
+                    // Wrong length
+                    .try_into()
+                    .map_err(|_| LAKEError::ParsingError)?,
+            ));
+        } else if label == -3 {
             // y
-            -3 => {
-                let _ = decoder.bytes()?;
-            }
-            _ => {
-                return Err(LAKEError::ParsingError);
-            }
+            let _ = decoder.bytes()?;
+        } else {
+            return Err(LAKEError::ParsingError);
         }
         Ok(())
     }
