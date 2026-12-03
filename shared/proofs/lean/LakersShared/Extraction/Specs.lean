@@ -59,6 +59,20 @@ def buffer.copy_into_longer.spec (long : Slice Std.U8) (short : Slice Std.U8)
   ⦄
 
 
+/-- [lakers_shared::ead::is_valid_ead_value::post]:
+    Source: 'shared/src/ead.rs', lines 3:0-3:29 -/
+@[reducible]
+def ead.is_valid_ead_value.post
+  (value : Slice Std.U8) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def ead.is_valid_ead_value.spec (value : Slice Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.is_valid_ead_value value
+  ⦃ ⇓ res => ⌜ (ead.is_valid_ead_value.post value res).holds ⌝ ⦄
+
+
 /-- [lakers_shared::buffer::{impl core::default::Default for lakers_shared::buffer::LakeBuffer<N>}::default::post]:
     Source: 'shared/src/buffer.rs', lines 48:4-48:46 -/
 @[reducible]
@@ -1297,5 +1311,83 @@ def conn_id.ConnId.from_slice.spec (input : Slice Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   conn_id.ConnId.from_slice input
   ⦃ ⇓ res => ⌜ (conn_id.ConnId.from_slice.post input res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::invariant::post]:
+    Source: 'shared/src/ead.rs', lines 29:4-29:33 -/
+@[reducible]
+def ead.EADItem.invariant.post
+  (self_ : ead.EADItem) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def ead.EADItem.invariant.spec (self : ead.EADItem) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.invariant self
+  ⦃ ⇓ res => ⌜ (ead.EADItem.invariant.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::new::post]:
+    Source: 'shared/src/ead.rs', lines 34:4-34:42 -/
+@[reducible]
+def ead.EADItem.new.post (r : ead.EADItem) : RustM Bool := do
+  ead.EADItem.invariant r
+
+@[reducible]
+def ead.EADItem.new.spec : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.new
+  ⦃ ⇓ res => ⌜ (ead.EADItem.new.post res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::new_full::post]:
+    Source: 'shared/src/ead.rs', lines 43:4-46:7 -/
+@[reducible]
+def ead.EADItem.new_full.post
+  (label : Std.U16) (is_critical : Bool)
+  (value_bytes : core.option.Option (Slice Std.U8))
+  (r : core.result.Result ead.EADItem buffer.LakeBufferError) :
+  RustM Bool
+  := do
+  match r with
+  | core.result.Result.Ok item => ead.EADItem.invariant item
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def ead.EADItem.new_full.spec (label : Std.U16) (is_critical : Bool)
+  (value_bytes : core.option.Option (Slice Std.U8)) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.new_full label is_critical value_bytes
+  ⦃ ⇓ res =>
+  ⌜ (ead.EADItem.new_full.post label is_critical value_bytes res).holds ⌝
+  ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::label::post]:
+    Source: 'shared/src/ead.rs', lines 161:4-161:33 -/
+@[reducible]
+def ead.EADItem.label.post
+  (self_ : ead.EADItem) (i : Std.U16) : RustM Bool := do
+  ok true
+
+@[reducible]
+def ead.EADItem.impl.label.spec (self : ead.EADItem) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.impl.label self
+  ⦃ ⇓ res => ⌜ (ead.EADItem.label.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::is_critical::post]:
+    Source: 'shared/src/ead.rs', lines 166:4-166:33 -/
+@[reducible]
+def ead.EADItem.is_critical.post
+  (self_ : ead.EADItem) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def ead.EADItem.impl.is_critical.spec (self : ead.EADItem) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.impl.is_critical self
+  ⦃ ⇓ res => ⌜ (ead.EADItem.is_critical.post self res).holds ⌝ ⦄
 
 end lakers_shared

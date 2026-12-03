@@ -1,5 +1,15 @@
 use super::*;
 
+#[hax_lib::ensures(|_| true)]
+fn is_valid_ead_value(value: &[u8]) -> bool {
+    if value.is_empty() {
+        true
+    } else {
+        let mut decoder = CBORDecoder::new(value);
+        decoder.bytes().is_ok() && decoder.finished()
+    }
+}
+
 /// An owned EAD item.
 #[cfg_attr(feature = "python-bindings", pyclass(from_py_object))]
 #[derive(Clone, Debug)]
@@ -14,7 +24,14 @@ pub struct EADItem {
     pub(crate) value: EADBuffer,
 }
 
+#[hax_lib::attributes]
 impl EADItem {
+    #[hax_lib::ensures(|_| true)]
+    pub fn invariant(&self) -> bool {
+        self.value.invariant() && is_valid_ead_value(self.value.as_slice())
+    }
+
+    #[hax_lib::ensures(|r| r.invariant())]
     pub fn new() -> Self {
         EADItem {
             label: 0,
@@ -23,6 +40,10 @@ impl EADItem {
         }
     }
 
+    #[hax_lib::ensures(|r| match r {
+        Ok(item) => item.invariant(),
+        Err(_) => true,
+    })]
     pub fn new_full(
         label: u16,
         is_critical: bool,
@@ -50,12 +71,15 @@ impl EADItem {
             }
             value.extend_from_slice(value_bytes)?;
         };
-
-        Ok(EADItem {
+        let item = EADItem {
             label,
             is_critical,
             value,
-        })
+        };
+        if !item.invariant() {
+            return Err(LakeBufferError::SliceTooLong);
+        }
+        Ok(item)
     }
 
     /// The content of the CBOR byte string that is the EAD item's value, if any.
@@ -132,11 +156,14 @@ impl EADItem {
 }
 
 #[cfg_attr(feature = "python-bindings", pymethods)]
+#[hax_lib::attributes]
 impl EADItem {
+    #[hax_lib::ensures(|_| true)]
     pub fn label(&self) -> u16 {
         self.label
     }
 
+    #[hax_lib::ensures(|_| true)]
     pub fn is_critical(&self) -> bool {
         self.is_critical
     }

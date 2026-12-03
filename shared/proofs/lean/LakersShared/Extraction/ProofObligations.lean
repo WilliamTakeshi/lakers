@@ -36,6 +36,11 @@ theorem buffer.copy_into_longer.spec.proof (long : Slice Std.U8)
   := by sorry
 
 @[spec]
+theorem ead.is_valid_ead_value.spec.proof (value : Slice Std.U8) :
+  ead.is_valid_ead_value.spec value
+  := by sorry
+
+@[spec]
 theorem
   buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
   : buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec N
@@ -337,6 +342,30 @@ theorem conn_id.ConnId.as_cbor.spec.proof (self : conn_id.ConnId) :
 @[spec]
 theorem conn_id.ConnId.from_slice.spec.proof (input : Slice Std.U8) :
   conn_id.ConnId.from_slice.spec input
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.invariant.spec.proof (self : ead.EADItem) :
+  ead.EADItem.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.new.spec.proof : ead.EADItem.new.spec := by sorry
+
+@[spec]
+theorem ead.EADItem.new_full.spec.proof (label : Std.U16) (is_critical : Bool)
+  (value_bytes : core.option.Option (Slice Std.U8)) :
+  ead.EADItem.new_full.spec label is_critical value_bytes
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.impl.label.spec.proof (self : ead.EADItem) :
+  ead.EADItem.impl.label.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.impl.is_critical.spec.proof (self : ead.EADItem) :
+  ead.EADItem.impl.is_critical.spec self
   := by sorry
 
 end lakers_shared
