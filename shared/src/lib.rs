@@ -439,16 +439,25 @@ mod lake_parser {
         let mut cursor = 0;
         let mut eads = EadItems::new();
 
+        let mut error = None;
+
         for _ in 0..MAX_EAD_ITEMS {
-            if !buffer[cursor..].is_empty() {
-                let (item, consumed) = parse_single_ead(&buffer[cursor..])?;
-                eads.items[count] = Some(item);
-                count += 1;
-                cursor += consumed;
+            if error.is_none() && !buffer[cursor..].is_empty() {
+                match parse_single_ead(&buffer[cursor..]) {
+                    Ok((item, consumed)) => {
+                        eads.items[count] = Some(item);
+                        count += 1;
+                        cursor += consumed;
+                    }
+                    Err(e) => error = Some(e),
+                }
             }
         }
 
-        Ok(eads)
+        match error {
+            Some(e) => Err(e),
+            None => Ok(eads),
+        }
     }
 
     fn parse_single_ead(input: &[u8]) -> Result<(EADItem, usize), LAKEError> {
@@ -544,11 +553,9 @@ mod lake_parser {
 
             // if there is still more to parse, the rest will be the EADs
             if rcvd_message_1.len() > decoder.position() {
-                let ead_res = parse_eads(decoder.remaining_buffer()?);
-                if let Ok(ead_buffer) = ead_res {
-                    Ok((method, suites_i, g_x, c_i, ead_buffer))
-                } else {
-                    Err(ead_res.unwrap_err())
+                match parse_eads(decoder.remaining_buffer()?) {
+                    Ok(ead_buffer) => Ok((method, suites_i, g_x, c_i, ead_buffer)),
+                    Err(e) => Err(e),
                 }
             } else if decoder.finished() {
                 Ok((method, suites_i, g_x, c_i, EadItems::new()))
@@ -644,11 +651,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_2.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead2_buffer) = ead_res {
-                Ok((c_r, id_cred_r, sig_or_mac_2, ead2_buffer))
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead2_buffer) => Ok((c_r, id_cred_r, sig_or_mac_2, ead2_buffer)),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok((c_r, id_cred_r, sig_or_mac_2, EadItems::new()))
@@ -667,11 +672,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_2.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead2_buffer) = ead_res {
-                Ok((c_r, ead2_buffer))
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead2_buffer) => Ok((c_r, ead2_buffer)),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok((c_r, EadItems::new()))
@@ -713,11 +716,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_3.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead3_buffer) = ead_res {
-                Ok((id_cred_i, sig_or_mac_3, ead3_buffer))
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead3_buffer) => Ok((id_cred_i, sig_or_mac_3, ead3_buffer)),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok((id_cred_i, sig_or_mac_3, EadItems::new()))
@@ -732,11 +733,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_3.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead3_buffer) = ead_res {
-                Ok(ead3_buffer)
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead3_buffer) => Ok(ead3_buffer),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok(EadItems::new())
@@ -757,11 +756,9 @@ mod lake_parser {
         let decoder = CBORDecoder::new(plaintext_4.as_slice());
 
         if plaintext_4.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead_4_buffer) = ead_res {
-                Ok(ead_4_buffer)
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead_4_buffer) => Ok(ead_4_buffer),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok(EadItems::new())

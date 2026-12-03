@@ -55,14 +55,14 @@ inductive conn_id.ConnIdType where
 | ByteString : Std.U8 → conn_id.ConnIdType
 
 /-- [lakers_shared::cbor_decoder::CBORDecoder]
-    Source: 'shared/src/lib.rs', lines 798:4-801:5
+    Source: 'shared/src/lib.rs', lines 795:4-798:5
     Visibility: public -/
 structure cbor_decoder.CBORDecoder where
   buf : Slice Std.U8
   pos : Std.Usize
 
 /-- [lakers_shared::cbor_decoder::CBORError]
-    Source: 'shared/src/lib.rs', lines 779:4-781:5
+    Source: 'shared/src/lib.rs', lines 776:4-778:5
     Visibility: public -/
 @[discriminant isize]
 inductive cbor_decoder.CBORError where
@@ -283,7 +283,7 @@ def ead.EadItems.encode.closure (N : Std.Usize) := Unit
 def error.ErrCode := Std.I16
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}]
-    Source: 'shared/src/lib.rs', lines 1140:42-1140:86 -/
+    Source: 'shared/src/lib.rs', lines 1137:42-1137:86 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.closure := Std.U16
 
