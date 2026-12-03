@@ -4438,11 +4438,366 @@ def error.LAKEError.err_code
 @[global_simps, irreducible]
 def error.ErrCode.UNKNOWN_CREDENTIAL : error.ErrCode := 3#i16
 
+/-- [lakers_shared::LAKE_SUITES]
+    Source: 'shared/src/lib.rs', lines 57:0-57:67
+    Visibility: public -/
+@[global_simps, irreducible]
+def LAKE_SUITES : Array Std.U8 9#usize :=
+  Array.make 9#usize [ 0#u8, 1#u8, 2#u8, 3#u8, 4#u8, 5#u8, 6#u8, 24#u8, 25#u8 ]
+
+/-- [lakers_shared::LAKE_SUPPORTED_SUITES]
+    Source: 'shared/src/lib.rs', lines 58:0-58:64
+    Visibility: public -/
+@[global_simps, irreducible]
+def LAKE_SUPPORTED_SUITES : Array Std.U8 1#usize := Array.make 1#usize [ 2#u8 ]
+
+/-- [lakers_shared::{impl core::cmp::PartialEq<lakers_shared::LAKEMethod> for lakers_shared::LAKEMethod}::eq]:
+    Source: 'shared/src/lib.rs', lines 103:9-103:18
+    Visibility: public -/
+def LAKEMethod.Insts.CoreCmpPartialEqLAKEMethod.eq
+  (self : LAKEMethod) (other : LAKEMethod) : RustM Bool := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lakers_shared::{impl core::cmp::PartialEq<lakers_shared::LAKEMethod> for lakers_shared::LAKEMethod}]
+    Source: 'shared/src/lib.rs', lines 103:9-103:18 -/
+@[reducible]
+impl_def LAKEMethod.Insts.CoreCmpPartialEqLAKEMethod : core.cmp.PartialEq
+  LAKEMethod LAKEMethod := {
+  eq := LAKEMethod.Insts.CoreCmpPartialEqLAKEMethod.eq
+  ne := core.cmp.PartialEq.ne.default
+    LAKEMethod.Insts.CoreCmpPartialEqLAKEMethod
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::marker::StructuralPartialEq for lakers_shared::LAKEMethod}]
+    Source: 'shared/src/lib.rs', lines 103:9-103:18 -/
+@[reducible]
+def LAKEMethod.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq LAKEMethod := {
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::LAKEMethod}]
+    Source: 'shared/src/lib.rs', lines 103:20-103:25 -/
+@[reducible]
+def LAKEMethod.Insts.CoreFmtDebug : core.fmt.Debug LAKEMethod := {
+  fmt := LAKEMethod.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::{impl core::clone::Clone for lakers_shared::LAKEMethod}::clone]:
+    Source: 'shared/src/lib.rs', lines 103:33-103:38
+    Visibility: public -/
+def LAKEMethod.Insts.CoreCloneClone.clone
+  (self : LAKEMethod) : RustM LAKEMethod := do
+  ok self
+
+/-- Trait implementation: [lakers_shared::{impl core::clone::Clone for lakers_shared::LAKEMethod}]
+    Source: 'shared/src/lib.rs', lines 103:33-103:38 -/
+@[reducible]
+impl_def LAKEMethod.Insts.CoreCloneClone : core.clone.Clone LAKEMethod := {
+  clone := LAKEMethod.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    LAKEMethod.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::marker::Copy for lakers_shared::LAKEMethod}]
+    Source: 'shared/src/lib.rs', lines 103:27-103:31 -/
+@[reducible]
+def LAKEMethod.Insts.CoreMarkerCopy : core.marker.Copy LAKEMethod := {
+  cloneCloneInst := LAKEMethod.Insts.CoreCloneClone
+}
+
+/-- [lakers_shared::{impl core::convert::TryFrom<u8, lakers_shared::error::LAKEError> for lakers_shared::LAKEMethod}::try_from]:
+    Source: 'shared/src/lib.rs', lines 115:4-122:5
+    Visibility: public -/
+def LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from
+  (value : Std.U8) :
+  RustM (core.result.Result LAKEMethod error.LAKEError)
+  := do
+  match value with
+  | 0#uscalar => ok (core.result.Result.Ok LAKEMethod.SigSig)
+  | 3#uscalar => ok (core.result.Result.Ok LAKEMethod.StatStat)
+  | 4#uscalar => ok (core.result.Result.Ok LAKEMethod.PSK)
+  | _ => ok (core.result.Result.Err error.LAKEError.UnsupportedMethod)
+
+/-- Trait implementation: [lakers_shared::{impl core::convert::TryFrom<u8, lakers_shared::error::LAKEError> for lakers_shared::LAKEMethod}]
+    Source: 'shared/src/lib.rs', lines 112:0-123:1 -/
+@[reducible]
+def LAKEMethod.Insts.CoreConvertTryFromU8LAKEError : core.convert.TryFrom
+  LAKEMethod Std.U8 error.LAKEError := {
+  try_from := LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from
+}
+
+/-- [lakers_shared::{impl core::convert::From<lakers_shared::LAKEMethod> for u8}::from]:
+    Source: 'shared/src/lib.rs', lines 126:4-128:5
+    Visibility: public -/
+def U8.Insts.CoreConvertFromLAKEMethod.from
+  (method : LAKEMethod) : RustM Std.U8 := do
+  let method1 := read_discriminant method
+  ok (IScalar.hcast .U8 method1)
+
+/-- Trait implementation: [lakers_shared::{impl core::convert::From<lakers_shared::LAKEMethod> for u8}]
+    Source: 'shared/src/lib.rs', lines 125:0-129:1 -/
+@[reducible]
+def U8.Insts.CoreConvertFromLAKEMethod : core.convert.From Std.U8 LAKEMethod
+  := {
+  «from» := U8.Insts.CoreConvertFromLAKEMethod.from
+}
+
+/-- [lakers_shared::{impl core::cmp::PartialEq<lakers_shared::LAKESuite> for lakers_shared::LAKESuite}::eq]:
+    Source: 'shared/src/lib.rs', lines 131:9-131:18
+    Visibility: public -/
+def LAKESuite.Insts.CoreCmpPartialEqLAKESuite.eq
+  (self : LAKESuite) (other : LAKESuite) : RustM Bool := do
+  ok true
+
+/-- Trait implementation: [lakers_shared::{impl core::cmp::PartialEq<lakers_shared::LAKESuite> for lakers_shared::LAKESuite}]
+    Source: 'shared/src/lib.rs', lines 131:9-131:18 -/
+@[reducible]
+impl_def LAKESuite.Insts.CoreCmpPartialEqLAKESuite : core.cmp.PartialEq
+  LAKESuite LAKESuite := {
+  eq := LAKESuite.Insts.CoreCmpPartialEqLAKESuite.eq
+  ne := core.cmp.PartialEq.ne.default LAKESuite.Insts.CoreCmpPartialEqLAKESuite
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::marker::StructuralPartialEq for lakers_shared::LAKESuite}]
+    Source: 'shared/src/lib.rs', lines 131:9-131:18 -/
+@[reducible]
+def LAKESuite.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq LAKESuite := {
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::LAKESuite}]
+    Source: 'shared/src/lib.rs', lines 131:20-131:25 -/
+@[reducible]
+def LAKESuite.Insts.CoreFmtDebug : core.fmt.Debug LAKESuite := {
+  fmt := LAKESuite.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::{impl core::clone::Clone for lakers_shared::LAKESuite}::clone]:
+    Source: 'shared/src/lib.rs', lines 131:27-131:32
+    Visibility: public -/
+def LAKESuite.Insts.CoreCloneClone.clone
+  (self : LAKESuite) : RustM LAKESuite := do
+  ok self
+
+/-- Trait implementation: [lakers_shared::{impl core::clone::Clone for lakers_shared::LAKESuite}]
+    Source: 'shared/src/lib.rs', lines 131:27-131:32 -/
+@[reducible]
+impl_def LAKESuite.Insts.CoreCloneClone : core.clone.Clone LAKESuite := {
+  clone := LAKESuite.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    LAKESuite.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::marker::Copy for lakers_shared::LAKESuite}]
+    Source: 'shared/src/lib.rs', lines 131:34-131:38 -/
+@[reducible]
+def LAKESuite.Insts.CoreMarkerCopy : core.marker.Copy LAKESuite := {
+  cloneCloneInst := LAKESuite.Insts.CoreCloneClone
+}
+
 /-- [lakers_shared::{lakers_shared::LAKESuite}::signature_length]:
     Source: 'shared/src/lib.rs', lines 140:4-144:5
     Visibility: public -/
 def LAKESuite.signature_length (self : LAKESuite) : RustM Std.Usize := do
   ok 64#usize
+
+/-- [lakers_shared::{impl core::convert::From<lakers_shared::LAKESuite> for u8}::from]:
+    Source: 'shared/src/lib.rs', lines 148:4-150:5
+    Visibility: public -/
+def U8.Insts.CoreConvertFromLAKESuite.from
+  (suite : LAKESuite) : RustM Std.U8 := do
+  let suite1 := read_discriminant suite
+  ok (IScalar.hcast .U8 suite1)
+
+/-- Trait implementation: [lakers_shared::{impl core::convert::From<lakers_shared::LAKESuite> for u8}]
+    Source: 'shared/src/lib.rs', lines 147:0-151:1 -/
+@[reducible]
+def U8.Insts.CoreConvertFromLAKESuite : core.convert.From Std.U8 LAKESuite := {
+  «from» := U8.Insts.CoreConvertFromLAKESuite.from
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::InitiatorStart}]
+    Source: 'shared/src/lib.rs', lines 153:9-153:14 -/
+@[reducible]
+def InitiatorStart.Insts.CoreFmtDebug : core.fmt.Debug InitiatorStart := {
+  fmt := InitiatorStart.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ResponderStart}]
+    Source: 'shared/src/lib.rs', lines 162:9-162:14 -/
+@[reducible]
+def ResponderStart.Insts.CoreFmtDebug : core.fmt.Debug ResponderStart := {
+  fmt := ResponderStart.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM1}]
+    Source: 'shared/src/lib.rs', lines 168:9-168:14 -/
+@[reducible]
+def ProcessingM1.Insts.CoreFmtDebug : core.fmt.Debug ProcessingM1 := {
+  fmt := ProcessingM1.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::{impl core::clone::Clone for lakers_shared::WaitM2}::clone]:
+    Source: 'shared/src/lib.rs', lines 178:9-178:14
+    Visibility: public -/
+def WaitM2.Insts.CoreCloneClone.clone (self : WaitM2) : RustM WaitM2 := do
+  let l ← LAKEMethod.Insts.CoreCloneClone.clone self.method
+  let a ←
+    core.Array.Insts.CoreCloneClone.clone core.U8.Insts.CoreCloneClone self.x
+  let a1 ←
+    core.Array.Insts.CoreCloneClone.clone core.U8.Insts.CoreCloneClone
+      self.h_message_1
+  ok { method := l, x := a, h_message_1 := a1 }
+
+/-- Trait implementation: [lakers_shared::{impl core::clone::Clone for lakers_shared::WaitM2}]
+    Source: 'shared/src/lib.rs', lines 178:9-178:14 -/
+@[reducible]
+impl_def WaitM2.Insts.CoreCloneClone : core.clone.Clone WaitM2 := {
+  clone := WaitM2.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default WaitM2.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM2}]
+    Source: 'shared/src/lib.rs', lines 178:16-178:21 -/
+@[reducible]
+def WaitM2.Insts.CoreFmtDebug : core.fmt.Debug WaitM2 := {
+  fmt := WaitM2.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM3MethodSpecifics}]
+    Source: 'shared/src/lib.rs', lines 185:9-185:14 -/
+@[reducible]
+def WaitM3MethodSpecifics.Insts.CoreFmtDebug : core.fmt.Debug
+  WaitM3MethodSpecifics := {
+  fmt := WaitM3MethodSpecifics.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM3}]
+    Source: 'shared/src/lib.rs', lines 191:9-191:14 -/
+@[reducible]
+def WaitM3.Insts.CoreFmtDebug : core.fmt.Debug WaitM3 := {
+  fmt := WaitM3.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM2MethodSpecifics}]
+    Source: 'shared/src/lib.rs', lines 244:9-244:14 -/
+@[reducible]
+def ProcessingM2MethodSpecifics.Insts.CoreFmtDebug : core.fmt.Debug
+  ProcessingM2MethodSpecifics := {
+  fmt := ProcessingM2MethodSpecifics.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM2}]
+    Source: 'shared/src/lib.rs', lines 257:9-257:14 -/
+@[reducible]
+def ProcessingM2.Insts.CoreFmtDebug : core.fmt.Debug ProcessingM2 := {
+  fmt := ProcessingM2.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ParsedMessage2Details}]
+    Source: 'shared/src/lib.rs', lines 270:9-270:14 -/
+@[reducible]
+def ParsedMessage2Details.Insts.CoreFmtDebug : core.fmt.Debug
+  ParsedMessage2Details := {
+  fmt := ParsedMessage2Details.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM3MethodSpecifics}]
+    Source: 'shared/src/lib.rs', lines 319:9-319:14 -/
+@[reducible]
+def ProcessingM3MethodSpecifics.Insts.CoreFmtDebug : core.fmt.Debug
+  ProcessingM3MethodSpecifics := {
+  fmt := ProcessingM3MethodSpecifics.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM3}]
+    Source: 'shared/src/lib.rs', lines 334:9-334:14 -/
+@[reducible]
+def ProcessingM3.Insts.CoreFmtDebug : core.fmt.Debug ProcessingM3 := {
+  fmt := ProcessingM3.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessedM3}]
+    Source: 'shared/src/lib.rs', lines 344:9-344:14 -/
+@[reducible]
+def ProcessedM3.Insts.CoreFmtDebug : core.fmt.Debug ProcessedM3 := {
+  fmt := ProcessedM3.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM4}]
+    Source: 'shared/src/lib.rs', lines 352:9-352:14 -/
+@[reducible]
+def WaitM4.Insts.CoreFmtDebug : core.fmt.Debug WaitM4 := {
+  fmt := WaitM4.Insts.CoreFmtDebug.fmt
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::Completed}]
+    Source: 'shared/src/lib.rs', lines 361:9-361:14 -/
+@[reducible]
+def Completed.Insts.CoreFmtDebug : core.fmt.Debug Completed := {
+  fmt := Completed.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::{impl core::clone::Clone for lakers_shared::CredentialTransfer}::clone]:
+    Source: 'shared/src/lib.rs', lines 370:15-370:20
+    Visibility: public -/
+def CredentialTransfer.Insts.CoreCloneClone.clone
+  (self : CredentialTransfer) : RustM CredentialTransfer := do
+  ok self
+
+/-- Trait implementation: [lakers_shared::{impl core::clone::Clone for lakers_shared::CredentialTransfer}]
+    Source: 'shared/src/lib.rs', lines 370:15-370:20 -/
+@[reducible]
+impl_def CredentialTransfer.Insts.CoreCloneClone : core.clone.Clone
+  CredentialTransfer := {
+  clone := CredentialTransfer.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    CredentialTransfer.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::marker::Copy for lakers_shared::CredentialTransfer}]
+    Source: 'shared/src/lib.rs', lines 370:9-370:13 -/
+@[reducible]
+def CredentialTransfer.Insts.CoreMarkerCopy : core.marker.Copy
+  CredentialTransfer := {
+  cloneCloneInst := CredentialTransfer.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::fmt::Debug for lakers_shared::CredentialTransfer}]
+    Source: 'shared/src/lib.rs', lines 370:22-370:27 -/
+@[reducible]
+def CredentialTransfer.Insts.CoreFmtDebug : core.fmt.Debug CredentialTransfer
+  := {
+  fmt := CredentialTransfer.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::{impl core::cmp::PartialEq<lakers_shared::CredentialTransfer> for lakers_shared::CredentialTransfer}::eq]:
+    Source: 'shared/src/lib.rs', lines 370:29-370:38
+    Visibility: public -/
+def CredentialTransfer.Insts.CoreCmpPartialEqCredentialTransfer.eq
+  (self : CredentialTransfer) (other : CredentialTransfer) : RustM Bool := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [lakers_shared::{impl core::cmp::PartialEq<lakers_shared::CredentialTransfer> for lakers_shared::CredentialTransfer}]
+    Source: 'shared/src/lib.rs', lines 370:29-370:38 -/
+@[reducible]
+impl_def CredentialTransfer.Insts.CoreCmpPartialEqCredentialTransfer :
+  core.cmp.PartialEq CredentialTransfer CredentialTransfer := {
+  eq := CredentialTransfer.Insts.CoreCmpPartialEqCredentialTransfer.eq
+  ne := core.cmp.PartialEq.ne.default
+    CredentialTransfer.Insts.CoreCmpPartialEqCredentialTransfer
+}
+
+/-- Trait implementation: [lakers_shared::{impl core::marker::StructuralPartialEq for lakers_shared::CredentialTransfer}]
+    Source: 'shared/src/lib.rs', lines 370:29-370:38 -/
+@[reducible]
+def CredentialTransfer.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq CredentialTransfer := {
+}
 
 /-- [lakers_shared::helpers::encode_info]:
     Source: 'shared/src/lib.rs', lines 398:4-435:5
