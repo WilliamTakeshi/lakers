@@ -239,8 +239,10 @@ impl EadItems {
     ///
     /// Call this whenever processing EAD items after all processable items have been removed.
     pub fn processed_critical_items(&self) -> Result<(), LAKEError> {
-        if self.iter().any(|i| i.is_critical) {
-            return Err(LAKEError::EADUnprocessable);
+        for i in 0..MAX_EAD_ITEMS {
+            if self.items[i].as_ref().is_some_and(|i| i.is_critical) {
+                return Err(LAKEError::EADUnprocessable);
+            }
         }
         Ok(())
     }
@@ -271,11 +273,13 @@ impl EadItems {
     ///
     /// If this errs, some EADs may already have been encoded.
     pub fn encode<const N: usize>(&self, output: &mut LakeBuffer<N>) -> Result<(), LAKEError> {
-        for ead_item in self {
-            let encoded = ead_item.encode()?;
-            output
-                .extend_from_slice(encoded.as_slice())
-                .map_err(|_| LAKEError::EadTooLongError)?;
+        for i in 0..MAX_EAD_ITEMS {
+            if let Some(ead_item) = &self.items[i] {
+                let encoded = ead_item.encode()?;
+                output
+                    .extend_from_slice(encoded.as_slice())
+                    .map_err(|_| LAKEError::EadTooLongError)?;
+            }
         }
         Ok(())
     }
