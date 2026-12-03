@@ -1103,6 +1103,67 @@ def consts.ENC_STRUCTURE_PSK_LEN : RustM Std.Usize := do
     Visibility: public -/
 @[global_simps, irreducible] def consts.MAX_EAD_LEN : Std.Usize := 64#usize
 
+/-- [lakers_shared::crypto::COSE_CRV_P256]
+    Source: 'shared/src/crypto.rs', lines 22:0-22:30 -/
+@[global_simps, irreducible] def crypto.COSE_CRV_P256 : Std.I128 := 1#i128
+
+/-- [lakers_shared::crypto::COSE_ALG_ES256]
+    Source: 'shared/src/crypto.rs', lines 26:0-26:32 -/
+@[global_simps, irreducible] def crypto.COSE_ALG_ES256 : Std.I128 := (-7)#i128
+
+/-- [lakers_shared::crypto::prepare_suites_i::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::crypto::prepare_suites_i::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/crypto.rs', lines 42:21-42:58 -/
+def
+  crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : crypto.prepare_suites_i.closure) (tupled_args : buffer.LakeBufferError)
+  :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.UnsupportedCipherSuite
+
+/-- Trait implementation: [lakers_shared::crypto::prepare_suites_i::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::crypto::prepare_suites_i::{closure}<'_0>}]
+    Source: 'shared/src/crypto.rs', lines 42:21-42:58 -/
+@[reducible]
+def
+  crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce crypto.prepare_suites_i.closure
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::crypto::prepare_suites_i]:
+    Source: 'shared/src/crypto.rs', lines 33:0-46:1
+    Visibility: public -/
+def crypto.prepare_suites_i
+  (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8) :
+  RustM (core.result.Result (buffer.LakeBuffer 9#usize) error.LAKEError)
+  := do
+  let b ← buffer.LakeBuffer.contains supported_suites selected_suite
+  if b
+  then
+    let i ←
+      core.convert.Into.Blanket.into (core.convert.From.Blanket Std.U8)
+        selected_suite
+    let s ← core.array.Array.as_slice (Array.make 1#usize [ i ])
+    let r ← buffer.LakeBuffer.new_from_slice 9#usize s
+    core.result.Result.map_err
+      crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+      r ()
+  else ok (core.result.Result.Err error.LAKEError.UnsupportedCipherSuite)
+
+/-- [lakers_shared::crypto::supported_suites]:
+    Source: 'shared/src/crypto.rs', lines 49:0-52:1
+    Visibility: public -/
+def crypto.supported_suites : RustM (buffer.LakeBuffer 9#usize) := do
+  let _ ← 2#isize + 0#isize
+  let i ← lift (Std.Isize.wrapping_add 2#isize 0#isize)
+  let i1 ← lift (IScalar.hcast .U8 i)
+  let s ← core.array.Array.as_slice (Array.make 1#usize [ i1 ])
+  let r ← buffer.LakeBuffer.new_from_slice 9#usize s
+  core.result.Result.expect buffer.LakeBufferError.Insts.CoreFmtDebug r (toStr
+    "the slice is of a length that always fits")
+
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::info_of]:
     Source: 'shared/src/lib.rs', lines 1077:8-1079:9
     Visibility: public -/

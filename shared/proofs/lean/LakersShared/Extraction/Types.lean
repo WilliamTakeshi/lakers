@@ -68,14 +68,6 @@ structure cbor_decoder.CBORDecoder where
 inductive cbor_decoder.CBORError where
 | DecodingError : cbor_decoder.CBORError
 
-/-- [lakers_shared::ead::EADItem]
-    Source: 'shared/src/ead.rs', lines 16:0-25:1
-    Visibility: public -/
-structure ead.EADItem where
-  label : Std.U16
-  is_critical : Bool
-  value : buffer.LakeBuffer 64#usize
-
 /-- [lakers_shared::error::LAKEError]
     Source: 'shared/src/error.rs', lines 3:0-38:1
     Visibility: public -/
@@ -97,6 +89,19 @@ inductive error.LAKEError where
 | AccessDenied : error.LAKEError
 | SigningFailed : error.LAKEError
 | SignatureVerificationFailed : error.LAKEError
+
+/-- [lakers_shared::crypto::prepare_suites_i::{closure}]
+    Source: 'shared/src/crypto.rs', lines 42:21-42:58 -/
+@[reducible]
+def crypto.prepare_suites_i.closure := Unit
+
+/-- [lakers_shared::ead::EADItem]
+    Source: 'shared/src/ead.rs', lines 16:0-25:1
+    Visibility: public -/
+structure ead.EADItem where
+  label : Std.U16
+  is_critical : Bool
+  value : buffer.LakeBuffer 64#usize
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}]
     Source: 'shared/src/ead.rs', lines 161:21-161:51 -/
