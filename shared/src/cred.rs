@@ -28,8 +28,10 @@ pub enum IdCredType {
     KCCS = 14,
 }
 
+#[hax_lib::attributes]
 impl TryFrom<u8> for IdCredType {
     type Error = LAKEError;
+    #[hax_lib::ensures(|_| true)]
     fn try_from(value: u8) -> Result<Self, LAKEError> {
         match value {
             4 => Ok(IdCredType::KID),
@@ -60,13 +62,24 @@ pub struct IdCred {
     pub bytes: BufferIdCred, // variable size, can contain either the contents of a BufferCred or a BufferKid
 }
 
+#[hax_lib::attributes]
 impl IdCred {
+    #[hax_lib::ensures(|_| true)]
+    pub fn invariant(&self) -> bool {
+        self.bytes.invariant()
+    }
+
+    #[hax_lib::ensures(|r| r.invariant())]
     pub fn new() -> Self {
         Self {
             bytes: BufferIdCred::new(),
         }
     }
 
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn from_full_value(value: &[u8]) -> Result<Self, LAKEError> {
         Ok(Self {
             bytes: BufferIdCred::new_from_slice(value)
@@ -75,6 +88,10 @@ impl IdCred {
     }
 
     /// Instantiate an IdCred from an encoded value.
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn from_encoded_value(value: &[u8]) -> Result<Self, LAKEError> {
         // This would be idiomatic as a match statement.
         // Workaround-For: https://github.com/hacspec/hax/issues/804
@@ -115,6 +132,8 @@ impl IdCred {
     /// View the full value of the ID_CRED_x: the CBOR encoding of a 1-element CBOR map
     ///
     /// This is the value that is used when ID_CRED_x has no impact on message size, see RFC 9528 Section 3.5.3.2.
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn as_full_value(&self) -> &[u8] {
         self.bytes.as_slice()
     }
@@ -124,6 +143,8 @@ impl IdCred {
     /// Note that this is NOT doing CBOR encoding, it is rather performing (when applicable)
     /// the compact encoding of ID_CRED fields.
     /// This style of encoding is used when ID_CRED_x has an impact on message size.
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn as_encoded_value(&self) -> &[u8] {
         // This would be idiomatic as a match statement.
         // Workaround-For: https://github.com/hacspec/hax/issues/804
@@ -140,10 +161,14 @@ impl IdCred {
         }
     }
 
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn reference_only(&self) -> Result<bool, LAKEError> {
         Ok(self.item_type()? == IdCredType::KID)
     }
 
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     fn item_type(&self) -> Result<IdCredType, LAKEError> {
         if self.bytes.len() < 2 {
             return Err(LAKEError::ParsingError);
@@ -167,6 +192,8 @@ impl IdCred {
     /// any resolver runs. Neither check subsumes the other: that one protects handshakes that use
     /// an application-supplied resolver, this one protects direct callers of
     /// `credential_lookup_or_fetch` and `credential_check_or_fetch`.
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn get_ccs(&self) -> Result<Credential, LAKEError> {
         if self.item_type() == Ok(IdCredType::KCCS) {
             let cred = Credential::parse_ccs(&self.bytes.as_slice()[2..])?;
@@ -179,6 +206,7 @@ impl IdCred {
         }
     }
 
+    #[hax_lib::ensures(|_| true)]
     fn bstr_representable_as_int(value: u8) -> bool {
         (0x0..=0x17).contains(&value) || (0x20..=0x37).contains(&value)
     }
@@ -203,8 +231,20 @@ pub struct Credential {
     pub cred_type: CredentialType,
 }
 
+#[hax_lib::attributes]
 impl Credential {
+    #[hax_lib::ensures(|_| true)]
+    pub fn invariant(&self) -> bool {
+        self.bytes.invariant()
+            && match &self.kid {
+                Some(kid) => kid.invariant(),
+                None => true,
+            }
+    }
+
     /// Creates a new CCS credential with the given bytes and public key
+    #[hax_lib::requires(bytes.invariant())]
+    #[hax_lib::ensures(|r| r.invariant())]
     pub fn new_ccs(bytes: BufferCred, public_key: BytesKeyEC2) -> Self {
         Self {
             bytes,
@@ -217,6 +257,8 @@ impl Credential {
     /// Creates a new CCS credential with the given bytes and a pre-shared key
     ///
     /// NOTE: For now this is only useful for the experimental PSK method.
+    #[hax_lib::requires(bytes.invariant())]
+    #[hax_lib::ensures(|r| r.invariant())]
     pub fn new_ccs_symmetric(bytes: BufferCred, symmetric_key: BufferPsk) -> Self {
         Self {
             bytes,
@@ -226,6 +268,8 @@ impl Credential {
         }
     }
 
+    #[hax_lib::requires(self.invariant() && kid.invariant())]
+    #[hax_lib::ensures(|r| r.invariant())]
     pub fn with_kid(self, kid: BufferKid) -> Self {
         Self {
             kid: Some(kid),
@@ -233,6 +277,7 @@ impl Credential {
         }
     }
 
+    #[hax_lib::ensures(|_| true)]
     pub fn public_key(&self) -> Option<BytesKeyEC2> {
         match self.key {
             CredentialKey::EC2Compact(key) => Some(key),
@@ -244,6 +289,7 @@ impl Credential {
     ///
     /// If the given value matches the shape lakers expects of a CCS, i.e. credentials from RFC9529,
     /// its public key and key ID are extracted into a full credential.
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_ccs(value: &[u8]) -> Result<Self, LAKEError> {
         let mut decoder = CBORDecoder::new(value);
         let mut x_kid = None;
@@ -278,6 +324,8 @@ impl Credential {
         })
     }
 
+    #[hax_lib::requires(decoder.invariant())]
+    #[hax_lib::ensures(|_| future(decoder).invariant())]
     fn parse_ccs_entry(
         decoder: &mut CBORDecoder<'_>,
         x_kid: &mut Option<(CredentialKey, Option<BufferKid>)>,
@@ -309,6 +357,7 @@ impl Credential {
     }
 
     /// Parse a CCS style credential, but the key is a symmetric key.
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_ccs_symmetric(value: &[u8]) -> Result<Self, LAKEError> {
         // This function  checks whether the parsed credential actually contains a symmetric key
         let cred = Self::parse_ccs(value)?;
@@ -326,6 +375,8 @@ impl Credential {
     ///
     /// This function requires deterministic encoding, since kty has to appear before
     /// -1 in order to decode adequately
+    #[hax_lib::requires(decoder.invariant())]
+    #[hax_lib::ensures(|_| future(decoder).invariant())]
     fn parse_cosekey<'data>(
         decoder: &mut CBORDecoder<'data>,
     ) -> Result<(CredentialKey, Option<BufferKid>), LAKEError> {
@@ -348,6 +399,8 @@ impl Credential {
         }
     }
 
+    #[hax_lib::requires(decoder.invariant())]
+    #[hax_lib::ensures(|_| future(decoder).invariant())]
     fn parse_cosekey_entry(
         decoder: &mut CBORDecoder<'_>,
         x: &mut Option<CredentialKey>,
@@ -424,6 +477,7 @@ impl Credential {
     /// // This is true for all dressed naked COSE keys
     /// assert!(ccs.bytes.as_slice().starts_with(&hex!("a108a101")));
     /// ```
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_and_dress_naked_cosekey(cosekey: &[u8]) -> Result<Self, LAKEError> {
         let mut decoder = CBORDecoder::new(cosekey);
         let (key, kid) = Self::parse_cosekey(&mut decoder)?;
@@ -453,6 +507,11 @@ impl Credential {
     ///
     /// For example, if the credential is a CCS:
     ///   { /kccs/ 14: bytes }
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn by_value(&self) -> Result<IdCred, LAKEError> {
         match self.cred_type {
             CredentialType::CCS => {
@@ -479,6 +538,11 @@ impl Credential {
     ///   { /kid/ 4: kid }
     ///
     /// TODO: accept a parameter to specify the type of reference, e.g. kid, x5t, etc.
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn by_kid(&self) -> Result<IdCred, LAKEError> {
         let Some(kid) = self.kid.as_ref() else {
             return Err(LAKEError::MissingIdentity);

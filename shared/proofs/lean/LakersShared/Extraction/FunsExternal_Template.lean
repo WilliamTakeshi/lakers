@@ -83,7 +83,7 @@ axiom cred.IdCredType.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::IdCred}::fmt]:
-    Source: 'shared/src/cred.rs', lines 54:16-54:21
+    Source: 'shared/src/cred.rs', lines 56:16-56:21
     Visibility: public -/
 axiom cred.IdCred.Insts.CoreFmtDebug.fmt
   :
@@ -92,7 +92,7 @@ axiom cred.IdCred.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::Credential}::fmt]:
-    Source: 'shared/src/cred.rs', lines 193:16-193:21
+    Source: 'shared/src/cred.rs', lines 221:16-221:21
     Visibility: public -/
 axiom cred.Credential.Insts.CoreFmtDebug.fmt
   :

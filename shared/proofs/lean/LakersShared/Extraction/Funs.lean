@@ -1262,7 +1262,7 @@ def cred.IdCredType.Insts.CoreMarkerStructuralPartialEq :
 }
 
 /-- [lakers_shared::cred::{impl core::convert::TryFrom<u8, lakers_shared::error::LAKEError> for lakers_shared::cred::IdCredType}::try_from]:
-    Source: 'shared/src/cred.rs', lines 33:4-39:5
+    Source: 'shared/src/cred.rs', lines 35:4-41:5
     Visibility: public -/
 def cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from
   (value : Std.U8) :
@@ -1274,7 +1274,7 @@ def cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from
   | _ => ok (core.result.Result.Err error.LAKEError.ParsingError)
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::convert::TryFrom<u8, lakers_shared::error::LAKEError> for lakers_shared::cred::IdCredType}]
-    Source: 'shared/src/cred.rs', lines 31:0-40:1 -/
+    Source: 'shared/src/cred.rs', lines 32:0-42:1 -/
 @[reducible]
 def cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError : core.convert.TryFrom
   cred.IdCredType Std.U8 error.LAKEError := {
@@ -1282,7 +1282,7 @@ def cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError : core.convert.TryFrom
 }
 
 /-- [lakers_shared::cred::{impl core::clone::Clone for lakers_shared::cred::IdCred}::clone]:
-    Source: 'shared/src/cred.rs', lines 54:9-54:14
+    Source: 'shared/src/cred.rs', lines 56:9-56:14
     Visibility: public -/
 def cred.IdCred.Insts.CoreCloneClone.clone
   (self : cred.IdCred) : RustM cred.IdCred := do
@@ -1290,7 +1290,7 @@ def cred.IdCred.Insts.CoreCloneClone.clone
   ok { bytes := lb }
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::clone::Clone for lakers_shared::cred::IdCred}]
-    Source: 'shared/src/cred.rs', lines 54:9-54:14 -/
+    Source: 'shared/src/cred.rs', lines 56:9-56:14 -/
 @[reducible]
 impl_def cred.IdCred.Insts.CoreCloneClone : core.clone.Clone cred.IdCred := {
   clone := cred.IdCred.Insts.CoreCloneClone.clone
@@ -1299,21 +1299,21 @@ impl_def cred.IdCred.Insts.CoreCloneClone : core.clone.Clone cred.IdCred := {
 }
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::IdCred}]
-    Source: 'shared/src/cred.rs', lines 54:16-54:21 -/
+    Source: 'shared/src/cred.rs', lines 56:16-56:21 -/
 @[reducible]
 def cred.IdCred.Insts.CoreFmtDebug : core.fmt.Debug cred.IdCred := {
   fmt := cred.IdCred.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::cred::{impl core::default::Default for lakers_shared::cred::IdCred}::default]:
-    Source: 'shared/src/cred.rs', lines 54:23-54:30
+    Source: 'shared/src/cred.rs', lines 56:23-56:30
     Visibility: public -/
 def cred.IdCred.Insts.CoreDefaultDefault.default : RustM cred.IdCred := do
   let lb ← buffer.LakeBuffer.Insts.CoreDefaultDefault.default 192#usize
   ok { bytes := lb }
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::default::Default for lakers_shared::cred::IdCred}]
-    Source: 'shared/src/cred.rs', lines 54:23-54:30 -/
+    Source: 'shared/src/cred.rs', lines 56:23-56:30 -/
 @[reducible]
 def cred.IdCred.Insts.CoreDefaultDefault : core.default.Default cred.IdCred
   := {
@@ -1321,14 +1321,14 @@ def cred.IdCred.Insts.CoreDefaultDefault : core.default.Default cred.IdCred
 }
 
 /-- [lakers_shared::cred::{impl core::cmp::PartialEq<lakers_shared::cred::IdCred> for lakers_shared::cred::IdCred}::eq]:
-    Source: 'shared/src/cred.rs', lines 54:32-54:41
+    Source: 'shared/src/cred.rs', lines 56:32-56:41
     Visibility: public -/
 def cred.IdCred.Insts.CoreCmpPartialEqIdCred.eq
   (self : cred.IdCred) (other : cred.IdCred) : RustM Bool := do
   buffer.LakeBuffer.Insts.CoreCmpPartialEqLakeBuffer.eq self.bytes other.bytes
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::cmp::PartialEq<lakers_shared::cred::IdCred> for lakers_shared::cred::IdCred}]
-    Source: 'shared/src/cred.rs', lines 54:32-54:41 -/
+    Source: 'shared/src/cred.rs', lines 56:32-56:41 -/
 @[reducible]
 impl_def cred.IdCred.Insts.CoreCmpPartialEqIdCred : core.cmp.PartialEq
   cred.IdCred cred.IdCred := {
@@ -1337,21 +1337,27 @@ impl_def cred.IdCred.Insts.CoreCmpPartialEqIdCred : core.cmp.PartialEq
 }
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::marker::StructuralPartialEq for lakers_shared::cred::IdCred}]
-    Source: 'shared/src/cred.rs', lines 54:32-54:41 -/
+    Source: 'shared/src/cred.rs', lines 56:32-56:41 -/
 @[reducible]
 def cred.IdCred.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq cred.IdCred := {
 }
 
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::invariant]:
+    Source: 'shared/src/cred.rs', lines 68:4-70:5
+    Visibility: public -/
+def cred.IdCred.invariant (self : cred.IdCred) : RustM Bool := do
+  buffer.LakeBuffer.invariant self.bytes
+
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::new]:
-    Source: 'shared/src/cred.rs', lines 64:4-68:5
+    Source: 'shared/src/cred.rs', lines 73:4-77:5
     Visibility: public -/
 def cred.IdCred.new : RustM cred.IdCred := do
   let lb ← buffer.LakeBuffer.new 192#usize
   ok { bytes := lb }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 73:25-73:62 -/
+    Source: 'shared/src/cred.rs', lines 86:25-86:62 -/
 def
   cred.IdCred.from_full_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.IdCred.from_full_value.closure)
@@ -1361,7 +1367,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::{closure}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 73:25-73:62 -/
+    Source: 'shared/src/cred.rs', lines 86:25-86:62 -/
 @[reducible]
 def
   cred.IdCred.from_full_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1372,7 +1378,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value]:
-    Source: 'shared/src/cred.rs', lines 70:4-75:5
+    Source: 'shared/src/cred.rs', lines 83:4-88:5
     Visibility: public -/
 def cred.IdCred.from_full_value
   (value : Slice Std.U8) :
@@ -1392,7 +1398,7 @@ def cred.IdCred.from_full_value
       cred.IdCred (core.convert.From.Blanket error.LAKEError) residual
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::bstr_representable_as_int]:
-    Source: 'shared/src/cred.rs', lines 182:4-184:5 -/
+    Source: 'shared/src/cred.rs', lines 210:4-212:5 -/
 def cred.IdCred.bstr_representable_as_int (value : Std.U8) : RustM Bool := do
   let ri ← core.ops.range.RangeInclusive.new 0#u8 23#u8
   let b ←
@@ -1408,7 +1414,7 @@ def cred.IdCred.bstr_representable_as_int (value : Std.U8) : RustM Bool := do
       value
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#3}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 107:56-107:93 -/
+    Source: 'shared/src/cred.rs', lines 124:56-124:93 -/
 def
   cred.IdCred.from_encoded_value.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.IdCred.from_encoded_value.closure_3)
@@ -1418,7 +1424,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#3}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 107:56-107:93 -/
+    Source: 'shared/src/cred.rs', lines 124:56-124:93 -/
 @[reducible]
 def
   cred.IdCred.from_encoded_value.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1429,7 +1435,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#2}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 103:25-103:62 -/
+    Source: 'shared/src/cred.rs', lines 120:25-120:62 -/
 def
   cred.IdCred.from_encoded_value.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.IdCred.from_encoded_value.closure_2)
@@ -1439,7 +1445,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#2}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 103:25-103:62 -/
+    Source: 'shared/src/cred.rs', lines 120:25-120:62 -/
 @[reducible]
 def
   cred.IdCred.from_encoded_value.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1450,7 +1456,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#1}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 100:25-100:62 -/
+    Source: 'shared/src/cred.rs', lines 117:25-117:62 -/
 def
   cred.IdCred.from_encoded_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.IdCred.from_encoded_value.closure_1)
@@ -1460,7 +1466,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#1}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 100:25-100:62 -/
+    Source: 'shared/src/cred.rs', lines 117:25-117:62 -/
 @[reducible]
 def
   cred.IdCred.from_encoded_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1471,7 +1477,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 85:25-85:62 -/
+    Source: 'shared/src/cred.rs', lines 102:25-102:62 -/
 def
   cred.IdCred.from_encoded_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.IdCred.from_encoded_value.closure)
@@ -1481,7 +1487,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 85:25-85:62 -/
+    Source: 'shared/src/cred.rs', lines 102:25-102:62 -/
 @[reducible]
 def
   cred.IdCred.from_encoded_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1492,7 +1498,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value]:
-    Source: 'shared/src/cred.rs', lines 78:4-113:5
+    Source: 'shared/src/cred.rs', lines 95:4-130:5
     Visibility: public -/
 def cred.IdCred.from_encoded_value
   (value : Slice Std.U8) :
@@ -1874,13 +1880,13 @@ def cred.IdCred.from_encoded_value
       else ok (core.result.Result.Err error.LAKEError.ParsingError)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::as_full_value]:
-    Source: 'shared/src/cred.rs', lines 118:4-120:5
+    Source: 'shared/src/cred.rs', lines 137:4-139:5
     Visibility: public -/
 def cred.IdCred.as_full_value (self : cred.IdCred) : RustM (Slice Std.U8) := do
   buffer.LakeBuffer.as_slice self.bytes
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::as_encoded_value]:
-    Source: 'shared/src/cred.rs', lines 127:4-141:5
+    Source: 'shared/src/cred.rs', lines 148:4-162:5
     Visibility: public -/
 def cred.IdCred.as_encoded_value
   (self : cred.IdCred) : RustM (Slice Std.U8) := do
@@ -1985,7 +1991,7 @@ def cred.IdCred.as_encoded_value
     else buffer.LakeBuffer.as_slice self.bytes
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::item_type]:
-    Source: 'shared/src/cred.rs', lines 147:4-152:5 -/
+    Source: 'shared/src/cred.rs', lines 172:4-177:5 -/
 def cred.IdCred.item_type
   (self : cred.IdCred) :
   RustM (core.result.Result cred.IdCredType error.LAKEError)
@@ -1999,7 +2005,7 @@ def cred.IdCred.item_type
     cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from i1
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::reference_only]:
-    Source: 'shared/src/cred.rs', lines 143:4-145:5
+    Source: 'shared/src/cred.rs', lines 166:4-168:5
     Visibility: public -/
 def cred.IdCred.reference_only
   (self : cred.IdCred) : RustM (core.result.Result Bool error.LAKEError) := do
@@ -2408,7 +2414,7 @@ def cbor_decoder.CBORDecoder.i8
     ok (r1, self1)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#2}<'_0, '_1, '_2, '_3, '_4, '_5>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 399:29-399:56 -/
+    Source: 'shared/src/cred.rs', lines 452:29-452:56 -/
 def
   cred.Credential.parse_cosekey_entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError.call_once
   (c : cred.Credential.parse_cosekey_entry.closure_2)
@@ -2418,7 +2424,7 @@ def
   ok error.LAKEError.ParsingError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#2}<'_0, '_1, '_2, '_3, '_4, '_5>}]
-    Source: 'shared/src/cred.rs', lines 399:29-399:56 -/
+    Source: 'shared/src/cred.rs', lines 452:29-452:56 -/
 @[reducible]
 def
   cred.Credential.parse_cosekey_entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError
@@ -2429,7 +2435,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#1}<'_0, '_1, '_2, '_3, '_4, '_5>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 387:37-387:64 -/
+    Source: 'shared/src/cred.rs', lines 440:37-440:64 -/
 def
   cred.Credential.parse_cosekey_entry.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.parse_cosekey_entry.closure_1)
@@ -2439,7 +2445,7 @@ def
   ok error.LAKEError.ParsingError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#1}<'_0, '_1, '_2, '_3, '_4, '_5>}]
-    Source: 'shared/src/cred.rs', lines 387:37-387:64 -/
+    Source: 'shared/src/cred.rs', lines 440:37-440:64 -/
 @[reducible]
 def
   cred.Credential.parse_cosekey_entry.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2450,7 +2456,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure}<'_0, '_1, '_2, '_3, '_4, '_5>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 373:29-373:56 -/
+    Source: 'shared/src/cred.rs', lines 426:29-426:56 -/
 def
   cred.Credential.parse_cosekey_entry.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.parse_cosekey_entry.closure)
@@ -2460,7 +2466,7 @@ def
   ok error.LAKEError.ParsingError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure}<'_0, '_1, '_2, '_3, '_4, '_5>}]
-    Source: 'shared/src/cred.rs', lines 373:29-373:56 -/
+    Source: 'shared/src/cred.rs', lines 426:29-426:56 -/
 @[reducible]
 def
   cred.Credential.parse_cosekey_entry.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2471,7 +2477,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry]:
-    Source: 'shared/src/cred.rs', lines 351:4-408:5 -/
+    Source: 'shared/src/cred.rs', lines 404:4-461:5 -/
 def cred.Credential.parse_cosekey_entry
   (decoder : cbor_decoder.CBORDecoder)
   (x : core.option.Option cred.CredentialKey)
@@ -2648,7 +2654,7 @@ def cred.Credential.parse_cosekey_entry
     ok (r1, decoder1, x, kid, kty, k)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey]: loop body 0:
-    Source: 'shared/src/cred.rs', lines 338:8-342:9 -/
+    Source: 'shared/src/cred.rs', lines 389:8-393:9 -/
 @[rust_loop_body]
 def cred.Credential.parse_cosekey_loop.body
   (iter : core.ops.range.Range Std.Usize) (decoder : cbor_decoder.CBORDecoder)
@@ -2681,7 +2687,7 @@ def cred.Credential.parse_cosekey_loop.body
     else ok (cont (iter1, decoder, x, kid, kty, k, result))
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey]: loop 0:
-    Source: 'shared/src/cred.rs', lines 338:8-342:9 -/
+    Source: 'shared/src/cred.rs', lines 389:8-393:9 -/
 @[rust_loop]
 def cred.Credential.parse_cosekey_loop
   (iter : core.ops.range.Range Std.Usize) (decoder : cbor_decoder.CBORDecoder)
@@ -2701,7 +2707,7 @@ def cred.Credential.parse_cosekey_loop
     (iter, decoder, x, kid, kty, k, result)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey]:
-    Source: 'shared/src/cred.rs', lines 329:4-349:5 -/
+    Source: 'shared/src/cred.rs', lines 380:4-400:5 -/
 def cred.Credential.parse_cosekey
   (decoder : cbor_decoder.CBORDecoder) :
   RustM ((core.result.Result (cred.CredentialKey × (core.option.Option
@@ -2765,7 +2771,7 @@ def cred.Credential.parse_cosekey
     ok (r1, decoder1)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs_entry]:
-    Source: 'shared/src/cred.rs', lines 281:4-309:5 -/
+    Source: 'shared/src/cred.rs', lines 329:4-357:5 -/
 def cred.Credential.parse_ccs_entry
   (decoder : cbor_decoder.CBORDecoder)
   (x_kid : core.option.Option (cred.CredentialKey × (core.option.Option
@@ -2840,7 +2846,7 @@ def cred.Credential.parse_ccs_entry
     ok (r1, decoder1, x_kid)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 274:61-274:88 -/
+    Source: 'shared/src/cred.rs', lines 320:61-320:88 -/
 def
   cred.Credential.parse_ccs.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.parse_ccs.closure)
@@ -2850,7 +2856,7 @@ def
   ok error.LAKEError.ParsingError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{closure}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 274:61-274:88 -/
+    Source: 'shared/src/cred.rs', lines 320:61-320:88 -/
 @[reducible]
 def
   cred.Credential.parse_ccs.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2861,7 +2867,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs]: loop body 0:
-    Source: 'shared/src/cred.rs', lines 252:8-256:9
+    Source: 'shared/src/cred.rs', lines 298:8-302:9
     Visibility: public -/
 @[rust_loop_body]
 def cred.Credential.parse_ccs_loop.body
@@ -2892,7 +2898,7 @@ def cred.Credential.parse_ccs_loop.body
     else ok (cont (iter1, decoder, x_kid, result))
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs]: loop 0:
-    Source: 'shared/src/cred.rs', lines 252:8-256:9
+    Source: 'shared/src/cred.rs', lines 298:8-302:9
     Visibility: public -/
 @[rust_loop]
 def cred.Credential.parse_ccs_loop
@@ -2910,7 +2916,7 @@ def cred.Credential.parse_ccs_loop
     (iter, decoder, x_kid, result)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs]:
-    Source: 'shared/src/cred.rs', lines 247:4-279:5
+    Source: 'shared/src/cred.rs', lines 293:4-325:5
     Visibility: public -/
 def cred.Credential.parse_ccs
   (value : Slice Std.U8) :
@@ -2962,7 +2968,7 @@ def cred.Credential.parse_ccs
       cred.Credential error.LAKEError.Insts.CoreConvertFromCBORError residual
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::get_ccs]:
-    Source: 'shared/src/cred.rs', lines 170:4-180:5
+    Source: 'shared/src/cred.rs', lines 197:4-207:5
     Visibility: public -/
 def cred.IdCred.get_ccs
   (self : cred.IdCred) :
@@ -2995,7 +3001,7 @@ def cred.IdCred.get_ccs
   else ok (core.result.Result.Err error.LAKEError.MissingIdentity)
 
 /-- [lakers_shared::cred::{impl core::clone::Clone for lakers_shared::cred::Credential}::clone]:
-    Source: 'shared/src/cred.rs', lines 193:9-193:14
+    Source: 'shared/src/cred.rs', lines 221:9-221:14
     Visibility: public -/
 def cred.Credential.Insts.CoreCloneClone.clone
   (self : cred.Credential) : RustM cred.Credential := do
@@ -3008,7 +3014,7 @@ def cred.Credential.Insts.CoreCloneClone.clone
   ok { bytes := lb, key := ck, kid := o, cred_type := ct }
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::clone::Clone for lakers_shared::cred::Credential}]
-    Source: 'shared/src/cred.rs', lines 193:9-193:14 -/
+    Source: 'shared/src/cred.rs', lines 221:9-221:14 -/
 @[reducible]
 impl_def cred.Credential.Insts.CoreCloneClone : core.clone.Clone
   cred.Credential := {
@@ -3018,14 +3024,26 @@ impl_def cred.Credential.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::Credential}]
-    Source: 'shared/src/cred.rs', lines 193:16-193:21 -/
+    Source: 'shared/src/cred.rs', lines 221:16-221:21 -/
 @[reducible]
 def cred.Credential.Insts.CoreFmtDebug : core.fmt.Debug cred.Credential := {
   fmt := cred.Credential.Insts.CoreFmtDebug.fmt
 }
 
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::invariant]:
+    Source: 'shared/src/cred.rs', lines 237:4-243:5
+    Visibility: public -/
+def cred.Credential.invariant (self : cred.Credential) : RustM Bool := do
+  let b ← buffer.LakeBuffer.invariant self.bytes
+  if b
+  then
+    match self.kid with
+    | core.option.Option.None => ok true
+    | core.option.Option.Some kid => buffer.LakeBuffer.invariant kid
+  else ok false
+
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::new_ccs]:
-    Source: 'shared/src/cred.rs', lines 208:4-215:5
+    Source: 'shared/src/cred.rs', lines 248:4-255:5
     Visibility: public -/
 def cred.Credential.new_ccs
   (bytes : buffer.LakeBuffer 192#usize) (public_key : Array Std.U8 32#usize) :
@@ -3040,7 +3058,7 @@ def cred.Credential.new_ccs
     }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::new_ccs_symmetric]:
-    Source: 'shared/src/cred.rs', lines 220:4-227:5
+    Source: 'shared/src/cred.rs', lines 262:4-269:5
     Visibility: public -/
 def cred.Credential.new_ccs_symmetric
   (bytes : buffer.LakeBuffer 192#usize) (symmetric_key : psk.BufferPsk) :
@@ -3055,7 +3073,7 @@ def cred.Credential.new_ccs_symmetric
     }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::with_kid]:
-    Source: 'shared/src/cred.rs', lines 229:4-234:5
+    Source: 'shared/src/cred.rs', lines 273:4-278:5
     Visibility: public -/
 def cred.Credential.with_kid
   (self : cred.Credential) (kid : buffer.LakeBuffer 16#usize) :
@@ -3064,7 +3082,7 @@ def cred.Credential.with_kid
   ok { self with kid := (core.option.Option.Some kid) }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::public_key]:
-    Source: 'shared/src/cred.rs', lines 236:4-241:5
+    Source: 'shared/src/cred.rs', lines 281:4-286:5
     Visibility: public -/
 def cred.Credential.public_key
   (self : cred.Credential) :
@@ -3075,7 +3093,7 @@ def cred.Credential.public_key
   | cred.CredentialKey.EC2Compact key => ok (core.option.Option.Some key)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs_symmetric]:
-    Source: 'shared/src/cred.rs', lines 312:4-320:5
+    Source: 'shared/src/cred.rs', lines 361:4-369:5
     Visibility: public -/
 def cred.Credential.parse_ccs_symmetric
   (value : Slice Std.U8) :
@@ -3094,7 +3112,7 @@ def cred.Credential.parse_ccs_symmetric
       cred.Credential (core.convert.From.Blanket error.LAKEError) residual
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 443:21-443:58 -/
+    Source: 'shared/src/cred.rs', lines 497:21-497:58 -/
 def
   cred.Credential.parse_and_dress_naked_cosekey.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.parse_and_dress_naked_cosekey.closure)
@@ -3104,7 +3122,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::{closure}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 443:21-443:58 -/
+    Source: 'shared/src/cred.rs', lines 497:21-497:58 -/
 @[reducible]
 def
   cred.Credential.parse_and_dress_naked_cosekey.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -3116,7 +3134,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey]:
-    Source: 'shared/src/cred.rs', lines 427:4-450:5
+    Source: 'shared/src/cred.rs', lines 481:4-504:5
     Visibility: public -/
 def cred.Credential.parse_and_dress_naked_cosekey
   (cosekey : Slice Std.U8) :
@@ -3162,7 +3180,7 @@ def cred.Credential.parse_and_dress_naked_cosekey
       cred.Credential (core.convert.From.Blanket error.LAKEError) residual
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure#1}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 467:29-467:66 -/
+    Source: 'shared/src/cred.rs', lines 526:29-526:66 -/
 def
   cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.by_value.closure_1)
@@ -3172,7 +3190,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure#1}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 467:29-467:66 -/
+    Source: 'shared/src/cred.rs', lines 526:29-526:66 -/
 @[reducible]
 def
   cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -3183,7 +3201,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 463:29-463:66 -/
+    Source: 'shared/src/cred.rs', lines 522:29-522:66 -/
 def
   cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.by_value.closure) (tupled_args : buffer.LakeBufferError)
@@ -3193,7 +3211,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 463:29-463:66 -/
+    Source: 'shared/src/cred.rs', lines 522:29-522:66 -/
 @[reducible]
 def
   cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -3204,7 +3222,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value]:
-    Source: 'shared/src/cred.rs', lines 456:4-474:5
+    Source: 'shared/src/cred.rs', lines 515:4-533:5
     Visibility: public -/
 def cred.Credential.by_value
   (self : cred.Credential) :
@@ -3245,7 +3263,7 @@ def cred.Credential.by_value
     ok (core.result.Result.Err error.LAKEError.UnexpectedCredential)
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/cred.rs', lines 494:21-494:58 -/
+    Source: 'shared/src/cred.rs', lines 558:21-558:58 -/
 def
   cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : cred.Credential.by_kid.closure) (tupled_args : buffer.LakeBufferError) :
@@ -3254,7 +3272,7 @@ def
   ok error.LAKEError.CredentialTooLongError
 
 /-- Trait implementation: [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::{closure}<'_0>}]
-    Source: 'shared/src/cred.rs', lines 494:21-494:58 -/
+    Source: 'shared/src/cred.rs', lines 558:21-558:58 -/
 @[reducible]
 def
   cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -3265,7 +3283,7 @@ def
 }
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid]:
-    Source: 'shared/src/cred.rs', lines 482:4-497:5
+    Source: 'shared/src/cred.rs', lines 546:4-561:5
     Visibility: public -/
 def cred.Credential.by_kid
   (self : cred.Credential) :

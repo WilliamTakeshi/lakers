@@ -121,58 +121,38 @@ inductive error.LAKEError where
 | SignatureVerificationFailed : error.LAKEError
 
 /-- [lakers_shared::cred::IdCred]
-    Source: 'shared/src/cred.rs', lines 56:0-61:1
+    Source: 'shared/src/cred.rs', lines 58:0-63:1
     Visibility: public -/
 structure cred.IdCred where
   bytes : buffer.LakeBuffer 192#usize
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::{closure}]
-    Source: 'shared/src/cred.rs', lines 73:25-73:62 -/
+    Source: 'shared/src/cred.rs', lines 86:25-86:62 -/
 @[reducible]
 def cred.IdCred.from_full_value.closure := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#3}]
-    Source: 'shared/src/cred.rs', lines 107:56-107:93 -/
+    Source: 'shared/src/cred.rs', lines 124:56-124:93 -/
 @[reducible]
 def cred.IdCred.from_encoded_value.closure_3 := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#2}]
-    Source: 'shared/src/cred.rs', lines 103:25-103:62 -/
+    Source: 'shared/src/cred.rs', lines 120:25-120:62 -/
 @[reducible]
 def cred.IdCred.from_encoded_value.closure_2 := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure#1}]
-    Source: 'shared/src/cred.rs', lines 100:25-100:62 -/
+    Source: 'shared/src/cred.rs', lines 117:25-117:62 -/
 @[reducible]
 def cred.IdCred.from_encoded_value.closure_1 := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::{closure}]
-    Source: 'shared/src/cred.rs', lines 85:25-85:62 -/
+    Source: 'shared/src/cred.rs', lines 102:25-102:62 -/
 @[reducible]
 def cred.IdCred.from_encoded_value.closure := Unit
 
-/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#2}]
-    Source: 'shared/src/cred.rs', lines 399:29-399:56 -/
-@[reducible]
-def cred.Credential.parse_cosekey_entry.closure_2 := Unit
-
-/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#1}]
-    Source: 'shared/src/cred.rs', lines 387:37-387:64 -/
-@[reducible]
-def cred.Credential.parse_cosekey_entry.closure_1 := Unit
-
-/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure}]
-    Source: 'shared/src/cred.rs', lines 373:29-373:56 -/
-@[reducible]
-def cred.Credential.parse_cosekey_entry.closure := Unit
-
-/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{closure}]
-    Source: 'shared/src/cred.rs', lines 274:61-274:88 -/
-@[reducible]
-def cred.Credential.parse_ccs.closure := Unit
-
 /-- [lakers_shared::cred::Credential]
-    Source: 'shared/src/cred.rs', lines 195:0-204:1
+    Source: 'shared/src/cred.rs', lines 223:0-232:1
     Visibility: public -/
 structure cred.Credential where
   bytes : buffer.LakeBuffer 192#usize
@@ -180,23 +160,43 @@ structure cred.Credential where
   kid : core.option.Option (buffer.LakeBuffer 16#usize)
   cred_type : cred.CredentialType
 
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#2}]
+    Source: 'shared/src/cred.rs', lines 452:29-452:56 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.closure_2 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure#1}]
+    Source: 'shared/src/cred.rs', lines 440:37-440:64 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.closure_1 := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::{closure}]
+    Source: 'shared/src/cred.rs', lines 426:29-426:56 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.closure := Unit
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::{closure}]
+    Source: 'shared/src/cred.rs', lines 320:61-320:88 -/
+@[reducible]
+def cred.Credential.parse_ccs.closure := Unit
+
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::{closure}]
-    Source: 'shared/src/cred.rs', lines 443:21-443:58 -/
+    Source: 'shared/src/cred.rs', lines 497:21-497:58 -/
 @[reducible]
 def cred.Credential.parse_and_dress_naked_cosekey.closure := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure#1}]
-    Source: 'shared/src/cred.rs', lines 467:29-467:66 -/
+    Source: 'shared/src/cred.rs', lines 526:29-526:66 -/
 @[reducible]
 def cred.Credential.by_value.closure_1 := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::{closure}]
-    Source: 'shared/src/cred.rs', lines 463:29-463:66 -/
+    Source: 'shared/src/cred.rs', lines 522:29-522:66 -/
 @[reducible]
 def cred.Credential.by_value.closure := Unit
 
 /-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::{closure}]
-    Source: 'shared/src/cred.rs', lines 494:21-494:58 -/
+    Source: 'shared/src/cred.rs', lines 558:21-558:58 -/
 @[reducible]
 def cred.Credential.by_kid.closure := Unit
 
