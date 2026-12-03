@@ -247,31 +247,14 @@ impl Credential {
     pub fn parse_ccs(value: &[u8]) -> Result<Self, LAKEError> {
         let mut decoder = CBORDecoder::new(value);
         let mut x_kid = None;
-        for _ in 0..decoder.map()? {
-            match decoder.u8()? {
-                // subject: ignored
-                2 => {
-                    let _subject = decoder.str()?;
-                }
-                // cnf
-                8 => {
-                    if decoder.map()? != 1 {
-                        // cnf is always single-item'd
-                        return Err(LAKEError::ParsingError);
-                    }
-
-                    if decoder.u8()? != 1 {
-                        // Unexpected cnf
-                        return Err(LAKEError::ParsingError);
-                    }
-
-                    x_kid = Some(Self::parse_cosekey(&mut decoder)?);
-                }
-                _ => {
-                    return Err(LAKEError::ParsingError);
-                }
+        let items = decoder.map()?;
+        let mut result = Ok(());
+        for _ in 0..items {
+            if result.is_ok() {
+                result = Self::parse_ccs_entry(&mut decoder, &mut x_kid);
             }
         }
+        result?;
 
         let Some((x, kid)) = x_kid else {
             // Missing critical component
@@ -293,6 +276,36 @@ impl Credential {
             kid,
             cred_type,
         })
+    }
+
+    fn parse_ccs_entry(
+        decoder: &mut CBORDecoder<'_>,
+        x_kid: &mut Option<(CredentialKey, Option<BufferKid>)>,
+    ) -> Result<(), LAKEError> {
+        match decoder.u8()? {
+            // subject: ignored
+            2 => {
+                let _subject = decoder.str()?;
+            }
+            // cnf
+            8 => {
+                if decoder.map()? != 1 {
+                    // cnf is always single-item'd
+                    return Err(LAKEError::ParsingError);
+                }
+
+                if decoder.u8()? != 1 {
+                    // Unexpected cnf
+                    return Err(LAKEError::ParsingError);
+                }
+
+                *x_kid = Some(Self::parse_cosekey(decoder)?);
+            }
+            _ => {
+                return Err(LAKEError::ParsingError);
+            }
+        }
+        Ok(())
     }
 
     /// Parse a CCS style credential, but the key is a symmetric key.
