@@ -359,6 +359,21 @@ theorem ead.EADItem.new_full.spec.proof (label : Std.U16) (is_critical : Bool)
   := by sorry
 
 @[spec]
+theorem ead.EADItem.value_bytes.spec.proof (self : ead.EADItem) :
+  ead.EADItem.value_bytes.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.value_encoded.spec.proof (self : ead.EADItem) :
+  ead.EADItem.value_encoded.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.encode.spec.proof (self : ead.EADItem) :
+  ead.EADItem.encode.spec self
+  := by sorry
+
+@[spec]
 theorem ead.EADItem.impl.label.spec.proof (self : ead.EADItem) :
   ead.EADItem.impl.label.spec self
   := by sorry

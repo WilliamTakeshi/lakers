@@ -1411,7 +1411,7 @@ def cbor_decoder.CBORError.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_bytes]:
-    Source: 'shared/src/ead.rs', lines 87:4-100:5
+    Source: 'shared/src/ead.rs', lines 89:4-102:5
     Visibility: public -/
 def ead.EADItem.value_bytes
   (self : ead.EADItem) : RustM (core.option.Option (Slice Std.U8)) := do
@@ -1431,13 +1431,13 @@ def ead.EADItem.value_bytes
     ok (core.option.Option.Some bytes)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_encoded]:
-    Source: 'shared/src/ead.rs', lines 107:4-112:5 -/
+    Source: 'shared/src/ead.rs', lines 111:4-116:5 -/
 def ead.EADItem.value_encoded (self : ead.EADItem) : RustM (Slice Std.U8) := do
   let _ ← ead.EADItem.value_bytes self
   buffer.LakeBuffer.as_slice self.value
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}<'_0>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 152:21-152:51 -/
+    Source: 'shared/src/ead.rs', lines 158:21-158:51 -/
 def
   ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : ead.EADItem.encode.closure_5) (tupled_args : buffer.LakeBufferError) :
@@ -1446,7 +1446,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}<'_0>}]
-    Source: 'shared/src/ead.rs', lines 152:21-152:51 -/
+    Source: 'shared/src/ead.rs', lines 158:21-158:51 -/
 @[reducible]
 def
   ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1457,7 +1457,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#4}<'_0>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 145:25-145:55 -/
+    Source: 'shared/src/ead.rs', lines 151:25-151:55 -/
 def
   ead.EADItem.encode.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : ead.EADItem.encode.closure_4) (tupled_args : buffer.LakeBufferError) :
@@ -1466,7 +1466,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#4}<'_0>}]
-    Source: 'shared/src/ead.rs', lines 145:25-145:55 -/
+    Source: 'shared/src/ead.rs', lines 151:25-151:55 -/
 @[reducible]
 def
   ead.EADItem.encode.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1477,7 +1477,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#3}<'_0>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 142:25-142:55 -/
+    Source: 'shared/src/ead.rs', lines 148:25-148:55 -/
 def
   ead.EADItem.encode.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : ead.EADItem.encode.closure_3) (tupled_args : buffer.LakeBufferError) :
@@ -1486,7 +1486,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#3}<'_0>}]
-    Source: 'shared/src/ead.rs', lines 142:25-142:55 -/
+    Source: 'shared/src/ead.rs', lines 148:25-148:55 -/
 @[reducible]
 def
   ead.EADItem.encode.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1497,7 +1497,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#2}<'_0>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 138:25-138:55 -/
+    Source: 'shared/src/ead.rs', lines 144:25-144:55 -/
 def
   ead.EADItem.encode.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : ead.EADItem.encode.closure_2) (tupled_args : buffer.LakeBufferError) :
@@ -1506,7 +1506,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#2}<'_0>}]
-    Source: 'shared/src/ead.rs', lines 138:25-138:55 -/
+    Source: 'shared/src/ead.rs', lines 144:25-144:55 -/
 @[reducible]
 def
   ead.EADItem.encode.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1517,7 +1517,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#1}<'_0>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 135:25-135:55 -/
+    Source: 'shared/src/ead.rs', lines 141:25-141:55 -/
 def
   ead.EADItem.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : ead.EADItem.encode.closure_1) (tupled_args : buffer.LakeBufferError) :
@@ -1526,7 +1526,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#1}<'_0>}]
-    Source: 'shared/src/ead.rs', lines 135:25-135:55 -/
+    Source: 'shared/src/ead.rs', lines 141:25-141:55 -/
 @[reducible]
 def
   ead.EADItem.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1537,7 +1537,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure}<'_0>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 131:25-131:55 -/
+    Source: 'shared/src/ead.rs', lines 137:25-137:55 -/
 def
   ead.EADItem.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : ead.EADItem.encode.closure) (tupled_args : buffer.LakeBufferError) :
@@ -1546,7 +1546,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure}<'_0>}]
-    Source: 'shared/src/ead.rs', lines 131:25-131:55 -/
+    Source: 'shared/src/ead.rs', lines 137:25-137:55 -/
 @[reducible]
 def
   ead.EADItem.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1557,7 +1557,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode]:
-    Source: 'shared/src/ead.rs', lines 114:4-155:5
+    Source: 'shared/src/ead.rs', lines 120:4-161:5
     Visibility: public -/
 def ead.EADItem.encode
   (self : ead.EADItem) :
@@ -1693,19 +1693,19 @@ def ead.EADItem.encode
           error.LAKEError) residual
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::label]:
-    Source: 'shared/src/ead.rs', lines 162:4-164:5
+    Source: 'shared/src/ead.rs', lines 168:4-170:5
     Visibility: public -/
 def ead.EADItem.impl.label (self : ead.EADItem) : RustM Std.U16 := do
   ok self.label
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::is_critical]:
-    Source: 'shared/src/ead.rs', lines 167:4-169:5
+    Source: 'shared/src/ead.rs', lines 173:4-175:5
     Visibility: public -/
 def ead.EADItem.impl.is_critical (self : ead.EADItem) : RustM Bool := do
   ok self.is_critical
 
 /-- [lakers_shared::ead::{impl core::clone::Clone for lakers_shared::ead::EadItems}::clone]:
-    Source: 'shared/src/ead.rs', lines 224:9-224:14
+    Source: 'shared/src/ead.rs', lines 230:9-230:14
     Visibility: public -/
 def ead.EadItems.Insts.CoreCloneClone.clone
   (self : ead.EadItems) : RustM ead.EadItems := do
@@ -1716,7 +1716,7 @@ def ead.EadItems.Insts.CoreCloneClone.clone
   ok { items := a }
 
 /-- Trait implementation: [lakers_shared::ead::{impl core::clone::Clone for lakers_shared::ead::EadItems}]
-    Source: 'shared/src/ead.rs', lines 224:9-224:14 -/
+    Source: 'shared/src/ead.rs', lines 230:9-230:14 -/
 @[reducible]
 impl_def ead.EadItems.Insts.CoreCloneClone : core.clone.Clone ead.EadItems := {
   clone := ead.EadItems.Insts.CoreCloneClone.clone
@@ -1725,14 +1725,14 @@ impl_def ead.EadItems.Insts.CoreCloneClone : core.clone.Clone ead.EadItems := {
 }
 
 /-- Trait implementation: [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EadItems}]
-    Source: 'shared/src/ead.rs', lines 224:16-224:21 -/
+    Source: 'shared/src/ead.rs', lines 230:16-230:21 -/
 @[reducible]
 def ead.EadItems.Insts.CoreFmtDebug : core.fmt.Debug ead.EadItems := {
   fmt := ead.EadItems.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnMut<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}::call_mut]:
-    Source: 'shared/src/ead.rs', lines 246:40-246:48 -/
+    Source: 'shared/src/ead.rs', lines 252:40-252:48 -/
 def
   ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem.call_mut
   (c : ead.EadItems.new.closure) (tupled_args : Std.Usize) :
@@ -1741,7 +1741,7 @@ def
   ok (core.option.Option.None, c)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnOnce<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}::call_once]:
-    Source: 'shared/src/ead.rs', lines 246:40-246:48 -/
+    Source: 'shared/src/ead.rs', lines 252:40-252:48 -/
 def
   ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem.call_once
   (c : ead.EadItems.new.closure) (i : Std.Usize) :
@@ -1753,7 +1753,7 @@ def
   ok o
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnOnce<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}]
-    Source: 'shared/src/ead.rs', lines 246:40-246:48 -/
+    Source: 'shared/src/ead.rs', lines 252:40-252:48 -/
 @[reducible]
 def ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem
   : core.ops.function.FnOnce ead.EadItems.new.closure Std.Usize
@@ -1763,7 +1763,7 @@ def ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem
 }
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnMut<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}]
-    Source: 'shared/src/ead.rs', lines 246:40-246:48 -/
+    Source: 'shared/src/ead.rs', lines 252:40-252:48 -/
 @[reducible]
 def ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem
   : core.ops.function.FnMut ead.EadItems.new.closure Std.Usize
@@ -1775,7 +1775,7 @@ def ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new]:
-    Source: 'shared/src/ead.rs', lines 244:4-248:5
+    Source: 'shared/src/ead.rs', lines 250:4-254:5
     Visibility: public -/
 def ead.EadItems.new : RustM ead.EadItems := do
   let a ←
@@ -1785,7 +1785,7 @@ def ead.EadItems.new : RustM ead.EadItems := do
   ok { items := a }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push]: loop body 0:
-    Source: 'shared/src/ead.rs', lines 252:8-259:5
+    Source: 'shared/src/ead.rs', lines 258:8-265:5
     Visibility: public -/
 @[rust_loop_body]
 def ead.EadItems.try_push_loop.body
@@ -1809,7 +1809,7 @@ def ead.EadItems.try_push_loop.body
     else ok (cont iter1)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push]: loop 0:
-    Source: 'shared/src/ead.rs', lines 252:8-259:5
+    Source: 'shared/src/ead.rs', lines 258:8-265:5
     Visibility: public -/
 @[rust_loop]
 def ead.EadItems.try_push_loop
@@ -1822,7 +1822,7 @@ def ead.EadItems.try_push_loop
     iter
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push]:
-    Source: 'shared/src/ead.rs', lines 250:4-259:5
+    Source: 'shared/src/ead.rs', lines 256:4-265:5
     Visibility: public -/
 @[reducible]
 def ead.EadItems.try_push
@@ -1833,7 +1833,7 @@ def ead.EadItems.try_push
     { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self item
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}<'_0, '_1>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 272:50-272:67 -/
+    Source: 'shared/src/ead.rs', lines 278:50-278:67 -/
 def
   ead.EadItems.processed_critical_items.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool.call_once
   (c : ead.EadItems.processed_critical_items.closure)
@@ -1843,7 +1843,7 @@ def
   ok tupled_args.is_critical
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}<'_0, '_1>}]
-    Source: 'shared/src/ead.rs', lines 272:50-272:67 -/
+    Source: 'shared/src/ead.rs', lines 278:50-278:67 -/
 @[reducible]
 def
   ead.EadItems.processed_critical_items.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool
@@ -1854,7 +1854,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items]: loop body 0:
-    Source: 'shared/src/ead.rs', lines 271:8-277:5
+    Source: 'shared/src/ead.rs', lines 277:8-283:5
     Visibility: public -/
 @[rust_loop_body]
 def ead.EadItems.processed_critical_items_loop.body
@@ -1879,7 +1879,7 @@ def ead.EadItems.processed_critical_items_loop.body
     else ok (cont iter1)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items]: loop 0:
-    Source: 'shared/src/ead.rs', lines 271:8-277:5
+    Source: 'shared/src/ead.rs', lines 277:8-283:5
     Visibility: public -/
 @[rust_loop]
 def ead.EadItems.processed_critical_items_loop
@@ -1891,7 +1891,7 @@ def ead.EadItems.processed_critical_items_loop
     iter
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items]:
-    Source: 'shared/src/ead.rs', lines 270:4-277:5
+    Source: 'shared/src/ead.rs', lines 276:4-283:5
     Visibility: public -/
 @[reducible]
 def ead.EadItems.processed_critical_items
@@ -1900,7 +1900,7 @@ def ead.EadItems.processed_critical_items
     { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 282:50-282:70 -/
+    Source: 'shared/src/ead.rs', lines 288:50-288:70 -/
 def
   ead.EadItems.pop_by_label.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool.call_once
   (c : ead.EadItems.pop_by_label.closure) (tupled_args : ead.EADItem) :
@@ -1909,7 +1909,7 @@ def
   ok (tupled_args.label = c)
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}<'_0, '_1, '_2>}]
-    Source: 'shared/src/ead.rs', lines 282:50-282:70 -/
+    Source: 'shared/src/ead.rs', lines 288:50-288:70 -/
 @[reducible]
 def
   ead.EadItems.pop_by_label.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool
@@ -1920,7 +1920,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label]: loop body 0:
-    Source: 'shared/src/ead.rs', lines 281:8-287:5
+    Source: 'shared/src/ead.rs', lines 287:8-293:5
     Visibility: public -/
 @[rust_loop_body]
 def ead.EadItems.pop_by_label_loop.body
@@ -1950,7 +1950,7 @@ def ead.EadItems.pop_by_label_loop.body
     else ok (cont iter1)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label]: loop 0:
-    Source: 'shared/src/ead.rs', lines 281:8-287:5
+    Source: 'shared/src/ead.rs', lines 287:8-293:5
     Visibility: public -/
 @[rust_loop]
 def ead.EadItems.pop_by_label_loop
@@ -1963,7 +1963,7 @@ def ead.EadItems.pop_by_label_loop
     iter
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label]:
-    Source: 'shared/src/ead.rs', lines 279:4-287:5
+    Source: 'shared/src/ead.rs', lines 285:4-293:5
     Visibility: public -/
 @[reducible]
 def ead.EadItems.pop_by_label
@@ -1974,7 +1974,7 @@ def ead.EadItems.pop_by_label
     { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self label
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{impl core::ops::function::FnMut<(&'_2 &'_1 core::option::Option<lakers_shared::ead::EADItem>,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'shared/src/ead.rs', lines 292:33-292:48 -/
+    Source: 'shared/src/ead.rs', lines 298:33-298:48 -/
 def
   ead.EadItems.len.closure.Insts.CoreOpsFunctionFnMutTupleShared2Shared1OptionEADItemBool.call_mut
   (c : ead.EadItems.len.closure) (tupled_args : core.option.Option ead.EADItem)
@@ -1985,7 +1985,7 @@ def
   ok (b, ())
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{impl core::ops::function::FnOnce<(&'_2 &'_1 core::option::Option<lakers_shared::ead::EADItem>,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{closure}<'_0, '_1>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 292:33-292:48 -/
+    Source: 'shared/src/ead.rs', lines 298:33-298:48 -/
 def
   ead.EadItems.len.closure.Insts.CoreOpsFunctionFnOnceTupleShared2Shared1OptionEADItemBool.call_once
   (c : ead.EadItems.len.closure) (o : core.option.Option ead.EADItem) :
@@ -1997,7 +1997,7 @@ def
   ok b
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{impl core::ops::function::FnOnce<(&'_2 &'_1 core::option::Option<lakers_shared::ead::EADItem>,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{closure}<'_0, '_1>}]
-    Source: 'shared/src/ead.rs', lines 292:33-292:48 -/
+    Source: 'shared/src/ead.rs', lines 298:33-298:48 -/
 @[reducible]
 def
   ead.EadItems.len.closure.Insts.CoreOpsFunctionFnOnceTupleShared2Shared1OptionEADItemBool
@@ -2008,7 +2008,7 @@ def
 }
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{impl core::ops::function::FnMut<(&'_2 &'_1 core::option::Option<lakers_shared::ead::EADItem>,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{closure}<'_0, '_1>}]
-    Source: 'shared/src/ead.rs', lines 292:33-292:48 -/
+    Source: 'shared/src/ead.rs', lines 298:33-298:48 -/
 @[reducible]
 def
   ead.EadItems.len.closure.Insts.CoreOpsFunctionFnMutTupleShared2Shared1OptionEADItemBool
@@ -2021,7 +2021,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len]:
-    Source: 'shared/src/ead.rs', lines 291:4-293:5
+    Source: 'shared/src/ead.rs', lines 297:4-299:5
     Visibility: public -/
 def ead.EadItems.len (self : ead.EadItems) : RustM Std.Usize := do
   let s ← core.array.Array.as_slice self.items
@@ -2039,14 +2039,14 @@ def ead.EadItems.len (self : ead.EadItems) : RustM Std.Usize := do
     f
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::is_empty]:
-    Source: 'shared/src/ead.rs', lines 297:4-299:5
+    Source: 'shared/src/ead.rs', lines 303:4-305:5
     Visibility: public -/
 def ead.EadItems.is_empty (self : ead.EadItems) : RustM Bool := do
   let i ← ead.EadItems.len self
   ok (i = 0#usize)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}<'_0, '_1, N>}::call_once]:
-    Source: 'shared/src/ead.rs', lines 310:29-310:59 -/
+    Source: 'shared/src/ead.rs', lines 316:29-316:59 -/
 def
   ead.EadItems.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {N : Std.Usize} (c : ead.EadItems.encode.closure N)
@@ -2056,7 +2056,7 @@ def
   ok error.LAKEError.EadTooLongError
 
 /-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}<'_0, '_1, N>}]
-    Source: 'shared/src/ead.rs', lines 310:29-310:59 -/
+    Source: 'shared/src/ead.rs', lines 316:29-316:59 -/
 @[reducible]
 def
   ead.EadItems.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2067,7 +2067,7 @@ def
 }
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode]: loop body 0:
-    Source: 'shared/src/ead.rs', lines 305:8-314:5
+    Source: 'shared/src/ead.rs', lines 311:8-320:5
     Visibility: public -/
 @[rust_loop_body]
 def ead.EadItems.encode_loop.body
@@ -2112,7 +2112,7 @@ def ead.EadItems.encode_loop.body
         ok (done (r1, output))
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode]: loop 0:
-    Source: 'shared/src/ead.rs', lines 305:8-314:5
+    Source: 'shared/src/ead.rs', lines 311:8-320:5
     Visibility: public -/
 @[rust_loop]
 def ead.EadItems.encode_loop
@@ -2125,7 +2125,7 @@ def ead.EadItems.encode_loop
     (iter, output)
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode]:
-    Source: 'shared/src/ead.rs', lines 304:4-314:5
+    Source: 'shared/src/ead.rs', lines 310:4-320:5
     Visibility: public -/
 @[reducible]
 def ead.EadItems.encode

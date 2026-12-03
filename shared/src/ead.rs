@@ -84,6 +84,8 @@ impl EADItem {
 
     /// The content of the CBOR byte string that is the EAD item's value, if any.
     #[track_caller]
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn value_bytes(&self) -> Option<&[u8]> {
         let slice = self.value.as_slice();
         if slice.is_empty() {
@@ -104,6 +106,8 @@ impl EADItem {
     /// This API may easily go away after a transition period if `EADItem` stops storing the
     /// encoded value.
     #[track_caller]
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     fn value_encoded(&self) -> &[u8] {
         // Compute the value just to check the type invariant
         #[cfg(debug_assertions)]
@@ -111,6 +115,8 @@ impl EADItem {
         self.value.as_slice()
     }
 
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn encode(&self) -> Result<EADBuffer, LAKEError> {
         let mut output = LakeBuffer::new();
 

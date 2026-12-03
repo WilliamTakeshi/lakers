@@ -99,63 +99,63 @@ inductive error.LAKEError where
 | SignatureVerificationFailed : error.LAKEError
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}]
-    Source: 'shared/src/ead.rs', lines 152:21-152:51 -/
+    Source: 'shared/src/ead.rs', lines 158:21-158:51 -/
 @[reducible]
 def ead.EADItem.encode.closure_5 := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#4}]
-    Source: 'shared/src/ead.rs', lines 145:25-145:55 -/
+    Source: 'shared/src/ead.rs', lines 151:25-151:55 -/
 @[reducible]
 def ead.EADItem.encode.closure_4 := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#3}]
-    Source: 'shared/src/ead.rs', lines 142:25-142:55 -/
+    Source: 'shared/src/ead.rs', lines 148:25-148:55 -/
 @[reducible]
 def ead.EADItem.encode.closure_3 := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#2}]
-    Source: 'shared/src/ead.rs', lines 138:25-138:55 -/
+    Source: 'shared/src/ead.rs', lines 144:25-144:55 -/
 @[reducible]
 def ead.EADItem.encode.closure_2 := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#1}]
-    Source: 'shared/src/ead.rs', lines 135:25-135:55 -/
+    Source: 'shared/src/ead.rs', lines 141:25-141:55 -/
 @[reducible]
 def ead.EADItem.encode.closure_1 := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure}]
-    Source: 'shared/src/ead.rs', lines 131:25-131:55 -/
+    Source: 'shared/src/ead.rs', lines 137:25-137:55 -/
 @[reducible]
 def ead.EADItem.encode.closure := Unit
 
 /-- [lakers_shared::ead::EadItems]
-    Source: 'shared/src/ead.rs', lines 225:0-227:1
+    Source: 'shared/src/ead.rs', lines 231:0-233:1
     Visibility: public -/
 structure ead.EadItems where
   items : Array (core.option.Option ead.EADItem) 4#usize
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}]
-    Source: 'shared/src/ead.rs', lines 246:40-246:48 -/
+    Source: 'shared/src/ead.rs', lines 252:40-252:48 -/
 @[reducible]
 def ead.EadItems.new.closure := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}]
-    Source: 'shared/src/ead.rs', lines 272:50-272:67 -/
+    Source: 'shared/src/ead.rs', lines 278:50-278:67 -/
 @[reducible]
 def ead.EadItems.processed_critical_items.closure := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}]
-    Source: 'shared/src/ead.rs', lines 282:50-282:70 -/
+    Source: 'shared/src/ead.rs', lines 288:50-288:70 -/
 @[reducible]
 def ead.EadItems.pop_by_label.closure := Std.U16
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len::{closure}]
-    Source: 'shared/src/ead.rs', lines 292:33-292:48 -/
+    Source: 'shared/src/ead.rs', lines 298:33-298:48 -/
 @[reducible]
 def ead.EadItems.len.closure := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}]
-    Source: 'shared/src/ead.rs', lines 310:29-310:59 -/
+    Source: 'shared/src/ead.rs', lines 316:29-316:59 -/
 @[reducible]
 def ead.EadItems.encode.closure (N : Std.Usize) := Unit
 

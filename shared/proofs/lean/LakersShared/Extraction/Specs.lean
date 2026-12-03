@@ -1363,8 +1363,76 @@ def ead.EADItem.new_full.spec (label : Std.U16) (is_critical : Bool)
   ⦄
 
 
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_bytes::pre]:
+    Source: 'shared/src/ead.rs', lines 87:4-87:42 -/
+@[reducible]
+def ead.EADItem.value_bytes.pre (self_ : ead.EADItem) : RustM Bool := do
+  ead.EADItem.invariant self_
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_bytes::post]:
+    Source: 'shared/src/ead.rs', lines 88:4-88:33 -/
+@[reducible]
+def ead.EADItem.value_bytes.post
+  (self_ : ead.EADItem) (o : core.option.Option (Slice Std.U8)) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def ead.EADItem.value_bytes.spec (self : ead.EADItem) : Prop :=
+  (ead.EADItem.value_bytes.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.value_bytes self
+  ⦃ ⇓ res => ⌜ (ead.EADItem.value_bytes.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_encoded::pre]:
+    Source: 'shared/src/ead.rs', lines 109:4-109:42 -/
+@[reducible]
+def ead.EADItem.value_encoded.pre (self_ : ead.EADItem) : RustM Bool := do
+  ead.EADItem.invariant self_
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_encoded::post]:
+    Source: 'shared/src/ead.rs', lines 110:4-110:33 -/
+@[reducible]
+def ead.EADItem.value_encoded.post
+  (self_ : ead.EADItem) (s : Slice Std.U8) : RustM Bool := do
+  ok true
+
+@[reducible]
+def ead.EADItem.value_encoded.spec (self : ead.EADItem) : Prop :=
+  (ead.EADItem.value_encoded.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.value_encoded self
+  ⦃ ⇓ res => ⌜ (ead.EADItem.value_encoded.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::pre]:
+    Source: 'shared/src/ead.rs', lines 118:4-118:42 -/
+@[reducible]
+def ead.EADItem.encode.pre (self_ : ead.EADItem) : RustM Bool := do
+  ead.EADItem.invariant self_
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::post]:
+    Source: 'shared/src/ead.rs', lines 119:4-119:33 -/
+@[reducible]
+def ead.EADItem.encode.post
+  (self_ : ead.EADItem)
+  (r : core.result.Result (buffer.LakeBuffer 64#usize) error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def ead.EADItem.encode.spec (self : ead.EADItem) : Prop :=
+  (ead.EADItem.encode.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EADItem.encode self
+  ⦃ ⇓ res => ⌜ (ead.EADItem.encode.post self res).holds ⌝ ⦄
+
+
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::label::post]:
-    Source: 'shared/src/ead.rs', lines 161:4-161:33 -/
+    Source: 'shared/src/ead.rs', lines 167:4-167:33 -/
 @[reducible]
 def ead.EADItem.label.post
   (self_ : ead.EADItem) (i : Std.U16) : RustM Bool := do
@@ -1378,7 +1446,7 @@ def ead.EADItem.impl.label.spec (self : ead.EADItem) : Prop :=
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::is_critical::post]:
-    Source: 'shared/src/ead.rs', lines 166:4-166:33 -/
+    Source: 'shared/src/ead.rs', lines 172:4-172:33 -/
 @[reducible]
 def ead.EADItem.is_critical.post
   (self_ : ead.EADItem) (b : Bool) : RustM Bool := do
