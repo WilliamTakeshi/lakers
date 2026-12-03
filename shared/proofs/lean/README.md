@@ -32,9 +32,53 @@ cargo hax -C --manifest-path shared/Cargo.toml \; into lean
 
 ```
 cd shared/proofs/lean
-lake build
+lake build --wfail
+./check-obligations.sh
 ```
+
+`check-obligations.sh` checks that every theorem in
+`Extraction/ProofObligations.lean` is proven in `Verification/` with the same statement.
 
 After re-extracting, compare `Assumptions/*` against the regenerated
 `Extraction/*_Template.lean` for new holes to fill.
 
+## What is proven
+
+Every function of `lakers-shared` that hax extracts has a `.spec` (its `requires`/`ensures`,
+or `ensures(|_| true)`), and every `.spec` is proven, with no `sorry` and no `axiom`.
+So, for the default features, under each function's `requires`:
+
+- it does not panic: no out-of-bounds index, no arithmetic overflow, no `unwrap`/`expect`/`panic!`
+  reached;
+- it terminates (each loop has a decreasing measure);
+- its `ensures` holds. Mostly that is an invariant kept: `LakeBuffer::invariant` (`len <= N`),
+  `CBORDecoder::invariant` (`pos <= buf.len()`), `EADItem`/`EadItems`, `IdCred`/`Credential`,
+  `BufferPsk`.
+
+Derived impls (`Clone`, `PartialEq`, `Default`, `Copy`) are extracted, but have no spec of their own;
+the proofs that call them unfold them.
+
+## What is assumed
+
+- `Assumptions/` is empty: `lakers-shared` uses no external item without a hax/Aeneas model.
+- hax's `CoreModels` and Aeneas's Lean library model `core` faithfully.
+- Charon, Aeneas and hax translate the Rust correctly.
+
+## What isn't covered
+
+- Items marked `#[hax_lib::exclude]`, so not extracted:
+  - the `Cal`-generic crypto wrappers in `crypto.rs` (`sha256_digest`, `Sha256`, `hkdf_expand`,
+    `hkdf_extract`, `aes_ccm_encrypt`, `aes_ccm_decrypt`, `p256_ecdh`, `p256_generate_key_pair`,
+    `import_signing_key`, `sign`, `verify_signature`, `verify_ec2_x_only` and their `*_algorithm`
+    helpers): Aeneas can't translate embedded-cal's traits;
+  - the `Cal`-generic types in `lib.rs` (`PrepareMessage2Details` with its `Clone`/`Copy` impls,
+    `ProcessedM2MethodSpecifics`, `ProcessedM2`), for the same reason: they hold a
+    `SignSecretKeyOf<Crypto>`;
+  - `get_random_byte` (`impl rand_core::TryCryptoRng` isn't modelled).
+- The bodies of the `{impl core::fmt::*}` impls: they are `opaque` in `shared/Cargo.toml`, because
+  Aeneas can't translate them. Each `fmt` is modelled in `Assumptions/FunsExternal.lean` as
+  returning `Ok(())` and leaving the formatter unchanged.
+- `#[cfg(not(hax))]` code: the `deprecated` module.
+- Features other than the default ones: `python-bindings` (`python_bindings` module), and
+  `defmt`/`log` (`trace!` expands to nothing under hax).
+- Crates other than `lakers-shared` (`lib/`, `crypto/`, `ead/`).

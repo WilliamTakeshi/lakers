@@ -51,6 +51,27 @@ theorem ead.is_valid_ead_value.spec.proof (value : Slice Std.U8) :
   := by sorry
 
 @[spec]
+theorem LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from.spec.proof
+   (value : Std.U8) :
+  LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from.spec value
+  := by sorry
+
+@[spec]
+theorem U8.Insts.CoreConvertFromLAKEMethod.from.spec.proof
+  (method : LAKEMethod) : U8.Insts.CoreConvertFromLAKEMethod.from.spec method
+  := by sorry
+
+@[spec]
+theorem LAKESuite.signature_length.spec.proof (self : LAKESuite) :
+  LAKESuite.signature_length.spec self
+  := by sorry
+
+@[spec]
+theorem U8.Insts.CoreConvertFromLAKESuite.from.spec.proof (suite : LAKESuite) :
+  U8.Insts.CoreConvertFromLAKESuite.from.spec suite
+  := by sorry
+
+@[spec]
 theorem helpers.encode_info.spec.proof (label : Std.U8)
   (context : Slice Std.U8) (length : Std.Usize) :
   helpers.encode_info.spec label context length
