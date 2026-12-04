@@ -154,7 +154,7 @@ pub(crate) fn verify_voucher<Crypto: Cal>(
 mod test_device {
     use super::*;
     use crate::test_vectors::*;
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
     use lakers_shared::MAC_LENGTH;
 
     #[test]

@@ -43,7 +43,7 @@ async fn main(_spawner: Spawner) {
     let cred_i = Credential::parse_ccs(lakers_nrf52840::CRED_I.try_into().unwrap()).unwrap();
     let cred_r = Credential::parse_ccs(lakers_nrf52840::CRED_R.try_into().unwrap()).unwrap();
 
-    let mut crypto = lakers_crypto::default_crypto();
+    let mut crypto = lakers::default_crypto();
     let c_i = generate_connection_identifier_cbor(&mut crypto);
 
     let mut initiator = LakeInitiator::new(crypto, LAKEMethod::StatStat, LAKESuite::CipherSuite2);

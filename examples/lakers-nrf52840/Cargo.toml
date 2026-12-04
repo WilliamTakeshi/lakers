@@ -16,7 +16,6 @@ embassy-nrf = { version = "0.2.0", features = ["defmt", "nrf52840", "time-driver
 
 # lakers
 lakers = { package = "lakers", path = "../../lib", features = [ "defmt" ] }
-lakers-crypto = { path = "../../crypto", default-features = false }
 
 # misc
 hexlit = "0.5.3"
@@ -32,7 +31,7 @@ panic-probe = { version = "0.3", features = ["print-defmt"] }
 
 [features]
 default = [ "crypto-nrf52840", "ead-none" ]
-crypto-nrf52840 = [ "lakers-crypto/cryptocell310" ]
+crypto-nrf52840 = [ "lakers/cryptocell310" ]
 ead-none = [ ]
 # deprecated name
 crypto-cryptocell310 = [ "crypto-nrf52840" ]

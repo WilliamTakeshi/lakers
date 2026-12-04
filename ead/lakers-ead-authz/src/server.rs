@@ -222,7 +222,7 @@ mod test_enrollment_server {
     use crate::authenticator::encode_voucher_request;
     use crate::test_vectors::*;
     use crate::ZeroTouchDevice;
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
     use lakers_shared::{EADItem, MAX_MESSAGE_SIZE_LEN};
 
     // Layout of `MESSAGE_1_WITH_EAD_TV`: METHOD, SUITES_I, G_X and C_I, then the EAD items.
@@ -447,7 +447,7 @@ mod test_enrollment_server {
 mod test_enrollment_server_acl_user {
     use super::*;
     use crate::test_vectors::*;
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
 
     #[test]
     fn test_split_voucher_request_handling() {
@@ -478,7 +478,7 @@ mod test_enrollment_server_acl_user {
 mod test_server_stateless_operation {
     use super::*;
     use crate::test_vectors::*;
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
 
     #[test]
     fn test_slo_parse_voucher_request() {

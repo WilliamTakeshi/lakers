@@ -1,8 +1,8 @@
+use lakers::{default_crypto, CryptoTrait};
 use lakers::{
     // LakeInitiator as LakeInitiatorRust, // alias to conflict with the C-compatible struct
     *,
 };
-use lakers_crypto::{default_crypto, CryptoTrait};
 
 use crate::*;
 

@@ -28,8 +28,8 @@ pub const CRED_R: &[u8] = &hex!("A2026008A101A5010202410A2001215820BBC34960526EA
 ///
 /// The nRF54L15 has a single CRACEN, so only one hardware `Crypto` may be alive at a time. Each of
 /// the two binaries drives only one LAKE party, so this is called once per handshake.
-pub fn hardware_crypto() -> lakers_crypto::Crypto {
-    lakers_crypto::default_crypto()
+pub fn hardware_crypto() -> lakers::DefaultCrypto {
+    lakers::default_crypto()
 }
 
 #[derive(Debug)]

@@ -32,7 +32,7 @@ mod test_authz {
         authenticator::ZeroTouchAuthenticator, device::ZeroTouchDevice, server::ZeroTouchServer,
         test_vectors::*,
     };
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
     use lakers_shared::LAKEError;
 
     #[test]

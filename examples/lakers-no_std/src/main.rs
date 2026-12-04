@@ -13,12 +13,16 @@ use defmt::info;
 use defmt_rtt as _; // global logger
 
 use lakers::*;
-use lakers_crypto::{default_crypto, Crypto, CryptoTrait};
 use panic_semihosting as _;
+
+#[cfg(feature = "crypto-nrf52840")]
+use lakers::DefaultCrypto as Crypto;
 
 #[cfg(feature = "crypto-software-test-rng")]
 #[path = "test_crypto.rs"]
 mod lakers_crypto;
+#[cfg(feature = "crypto-software-test-rng")]
+use lakers_crypto::{default_crypto, Crypto};
 
 #[entry]
 fn main() -> ! {

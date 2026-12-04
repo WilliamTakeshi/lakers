@@ -1,6 +1,6 @@
 use crate::*;
 use core::slice;
-use lakers_crypto::default_crypto;
+use lakers::default_crypto;
 use lakers_ead_authz::*;
 
 #[derive(Debug)]

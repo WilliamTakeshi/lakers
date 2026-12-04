@@ -36,7 +36,7 @@ async fn main(_spawner: Spawner) {
 
     info!("Responder started, will wait for messages");
 
-    let mut crypto = lakers_crypto::default_crypto();
+    let mut crypto = lakers::default_crypto();
 
     loop {
         let pckt = lakers_nrf52840::receive_and_filter(&mut radio, Some(0xf5)) // filter all incoming packets waiting for CBOR TRUE (0xf5)

@@ -14,5 +14,5 @@ log = { version = "0.4", optional = true }
 defmt = { version = "0.3", optional = true }
 
 [dev-dependencies]
-lakers-crypto.workspace = true
+lakers-shared = { workspace = true, features = ["rustcrypto"] }
 hexlit = "0.5.3"

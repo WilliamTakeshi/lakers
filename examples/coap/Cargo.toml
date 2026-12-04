@@ -4,9 +4,8 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-lakers = { package = "lakers", path = "../../lib", features = [ "log" ] }
+lakers = { package = "lakers", path = "../../lib", features = [ "log", "rustcrypto" ] }
 lakers-ead-authz = { path = "../../ead/lakers-ead-authz", features = [ "log" ] }
-lakers-crypto = { path = "../../crypto/", features = [ "rustcrypto" ] }
 hexlit = "0.5.3"
 coap = { version = "0.29", default-features = false }
 tokio = { version = "1", features = ["macros", "rt", "net", "io-util"] }

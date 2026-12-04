@@ -4,7 +4,6 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use embedded_cal::empty::EmptyCal;
 use embedded_cal_rand::WithRng;
 use embedded_cal_rustcrypto::RustcryptoCalExtender;
-pub use lakers::CryptoTrait;
 
 static STATE: AtomicU32 = AtomicU32::new(0x2545_f491);
 

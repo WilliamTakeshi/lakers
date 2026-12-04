@@ -30,7 +30,7 @@ async fn client_handshake() -> Result<(), LAKEError> {
     let cred_r: Credential = Credential::parse_ccs_symmetric(CRED_R.try_into().unwrap())?;
 
     let initiator = LakeInitiator::new(
-        lakers_crypto::default_crypto(),
+        lakers::default_crypto(),
         LAKEMethod::PSK,
         LAKESuite::CipherSuite2,
     );
@@ -38,7 +38,7 @@ async fn client_handshake() -> Result<(), LAKEError> {
     println!("\n---------MESSAGE_1-----------\n");
     // Send Message 1 over CoAP and convert the response to byte
     let mut msg_1_buf = Vec::from([0xf5u8]); // LAKE message_1 when transported over CoAP is prepended with CBOR true
-    let c_i = generate_connection_identifier_cbor(&mut lakers_crypto::default_crypto());
+    let c_i = generate_connection_identifier_cbor(&mut lakers::default_crypto());
     let (initiator, message_1) = initiator.prepare_message_1(Some(c_i), &EadItems::new())?;
     msg_1_buf.extend_from_slice(message_1.as_slice());
     println!("message_1 len = {}", msg_1_buf.len());

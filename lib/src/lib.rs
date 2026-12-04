@@ -670,7 +670,7 @@ mod test_vectors_common {
 mod test {
     use super::*;
     use hexlit::hex;
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
     use test_vectors_common::*;
     const CRED_I_PSK: &[u8] =
         &hex!("A20269696E69746961746F7208A101A30104024110205050930FF462A77A3540CF546325DEA214");
@@ -1008,8 +1008,8 @@ mod test {
 mod test_authz {
     use super::*;
     use hexlit::hex;
-    use lakers_crypto::default_crypto;
     use lakers_ead_authz::*;
+    use lakers_shared::default_crypto;
     use test_vectors_common::*;
 
     // U

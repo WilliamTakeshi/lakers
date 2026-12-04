@@ -46,7 +46,7 @@ fn main() {
             if request.message.payload[0] == 0xf5 {
                 let cred_r: Credential = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
                 let responder = LakeResponder::new(
-                    lakers_crypto::default_crypto(),
+                    lakers::default_crypto(),
                     ResponderIdentity::StatStat {
                         r: R.try_into().unwrap(),
                     },
@@ -59,8 +59,7 @@ fn main() {
                 let result = responder.process_message_1(&message_1);
 
                 if let Ok((responder, _c_i, mut ead_1)) = result {
-                    let c_r =
-                        generate_connection_identifier_cbor(&mut lakers_crypto::default_crypto());
+                    let c_r = generate_connection_identifier_cbor(&mut lakers::default_crypto());
 
                     let mut ead_2 = EadItems::new();
                     if let Some(ead_item) =
@@ -72,10 +71,7 @@ fn main() {
 
                         // mock a request to the server
                         let voucher_response = server
-                            .handle_voucher_request(
-                                &mut lakers_crypto::default_crypto(),
-                                &voucher_request,
-                            )
+                            .handle_voucher_request(&mut lakers::default_crypto(), &voucher_request)
                             .unwrap();
 
                         let res = authenticator.prepare_ead_2(&voucher_response);

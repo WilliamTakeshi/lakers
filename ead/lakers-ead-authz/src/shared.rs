@@ -136,7 +136,7 @@ mod test_shared {
     use super::*;
     use crate::test_vectors::*;
 
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
 
     #[test]
     fn test_compute_keys() {

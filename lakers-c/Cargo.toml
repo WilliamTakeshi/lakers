@@ -11,15 +11,14 @@ readme.workspace = true
 [dependencies]
 lakers = { package = "lakers", path = "../lib", default-features = false }
 lakers-ead-authz = { path = "../ead/lakers-ead-authz", optional = true }
-lakers-crypto = { path = "../crypto", default-features = false }
 hexlit = "0.5.3"
 
 panic-semihosting = { version = "0.6.0", features = ["exit"] }
 
 [features]
 default = [ "crypto-nrf52840", "ead-authz" ]
-crypto-rustcrypto = [ "lakers-crypto/rustcrypto" ]
-crypto-nrf52840 = [ "lakers-crypto/cryptocell310" ]
+crypto-rustcrypto = [ "lakers/rustcrypto" ]
+crypto-nrf52840 = [ "lakers/cryptocell310" ]
 ead-none = [ ]
 ead-authz = [ "lakers-ead-authz" ]
 # deprecated name

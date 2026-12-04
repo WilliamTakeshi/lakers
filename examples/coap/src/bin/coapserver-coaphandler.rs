@@ -1,6 +1,6 @@
 use hexlit::hex;
+use lakers::DefaultCrypto as Crypto;
 use lakers::*;
-use lakers_crypto::Crypto;
 use lakers_ead_authz::{ZeroTouchAuthenticator, ZeroTouchServer};
 
 use coap_message::{Code, MinimalWritableMessage, MutableWritableMessage, ReadableMessage};
@@ -115,7 +115,7 @@ impl coap_handler::Handler for LakeHandler {
                 &LakeBuffer::new_from_slice(&request.payload()[1..]).map_err(too_small)?;
 
             let (responder, _c_i, mut ead_1) = LakeResponder::new(
-                lakers_crypto::default_crypto(),
+                lakers::default_crypto(),
                 ResponderIdentity::StatStat {
                     r: R.try_into().expect("Wrong length of responder private key"),
                 },
@@ -134,7 +134,7 @@ impl coap_handler::Handler for LakeHandler {
                 // mock a request to the server
                 let voucher_response = self
                     .mock_server
-                    .handle_voucher_request(&mut lakers_crypto::default_crypto(), &voucher_request)
+                    .handle_voucher_request(&mut lakers::default_crypto(), &voucher_request)
                     .map_err(render_error)?;
 
                 let ead_item = authenticator

@@ -34,11 +34,8 @@ fn main() {
             println!("Received message from {}", src);
             // This is a LAKE message
             if request.message.payload[0] == 0xf5 {
-                let responder = LakeResponder::new(
-                    lakers_crypto::default_crypto(),
-                    ResponderIdentity::Psk,
-                    cred_r,
-                );
+                let responder =
+                    LakeResponder::new(lakers::default_crypto(), ResponderIdentity::Psk, cred_r);
                 // println!("cred:{:?}", cred_psk);
 
                 println!("\n---------MESSAGE_1-----------\n");
@@ -52,8 +49,7 @@ fn main() {
                 if let Ok((responder, _c_i, _ead_1)) = result {
                     #[allow(deprecated)]
                     // let c_r = ConnId::from_int_raw(5);
-                    let c_r =
-                        generate_connection_identifier_cbor(&mut lakers_crypto::default_crypto());
+                    let c_r = generate_connection_identifier_cbor(&mut lakers::default_crypto());
                     let (responder, message_2) = responder
                         .prepare_message_2(
                             CredentialTransfer::ByReference,

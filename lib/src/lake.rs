@@ -1142,7 +1142,7 @@ fn compute_prk_2e(
 mod tests {
     use super::*;
     use hexlit::hex;
-    use lakers_crypto::default_crypto;
+    use lakers_shared::default_crypto;
     use lakers_shared::{
         decode_plaintext_2, decode_plaintext_3, parse_eads, parse_message_3, parse_suites_i,
         CBORDecoder, EADItem,

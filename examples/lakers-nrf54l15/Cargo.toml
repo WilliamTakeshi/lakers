@@ -5,9 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
-lakers = { package = "lakers", path = "../../lib" }
-# The hardware-accelerated backend, selected via the lakers-crypto dispatch feature.
-lakers-crypto = { path = "../../crypto", default-features = false, features = ["cracen"] }
+lakers = { package = "lakers", path = "../../lib", features = ["cracen"] }
 
 nrf-pac = { version = "0.2.0", features = ["nrf54l15-app", "rt"] }
 

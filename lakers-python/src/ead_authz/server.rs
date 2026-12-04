@@ -1,5 +1,5 @@
+use lakers::default_crypto;
 use lakers::*;
-use lakers_crypto::default_crypto;
 use lakers_ead_authz::*;
 use log::trace;
 use pyo3::{prelude::*, types::PyBytes};

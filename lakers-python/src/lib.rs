@@ -2,7 +2,7 @@
 /// Note that this module is not restricted by no_std.
 use lakers::*;
 // use lakers_ead_authz::consts::*;
-use lakers_crypto::{default_crypto, CryptoTrait};
+use lakers::{default_crypto, CryptoTrait};
 use pyo3::wrap_pyfunction;
 use pyo3::{prelude::*, types::PyBytes};
 
