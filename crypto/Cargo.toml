@@ -12,7 +12,6 @@ readme.workspace = true
 cfg-if = { version = "1.0", default-features = false }
 lakers-shared = { package = "lakers-shared", path = "../shared", default-features = false }
 
-lakers-crypto-embedded-cal = { workspace = true, optional = true }
 embedded-cal = { workspace = true, optional = true }
 rand_core = { version = "0.10", optional = true, default-features = false }
 
@@ -41,11 +40,11 @@ cryptocell312 = [ "_cryptocell", "embedded-cal-cryptocell/nrf5340" ]
 # deprecated names
 nrf5340 = [ "cryptocell312" ]
 nrf54l15 = [ "cracen" ]
-_cryptocell = [ "lakers-crypto-embedded-cal", "embedded-cal-software-demo" ]
+_cryptocell = [ "embedded-cal-software-demo" ]
 # This requires std because we need to conjure randomness from thin air;
 # embedded systems can still use embedded-cal-rustcrypto, but need to combine it
 # with an entropy choice of their avail.
-rustcrypto = [ "lakers-crypto-embedded-cal", "embedded-cal", "embedded-cal-rand", "embedded-cal-rustcrypto", "getrandom", "rand_core" ]
+rustcrypto = [ "embedded-cal", "embedded-cal-rand", "embedded-cal-rustcrypto", "getrandom", "rand_core" ]
 
-cracen = [ "lakers-crypto-embedded-cal", "embedded-cal-software-demo", "embedded-cal-nrf54l15", "nrf-pac" ]
-stm32wba55 = [ "lakers-crypto-embedded-cal", "embedded-cal-software-demo", "embedded-cal-stm32wba55", "stm32-metapac" ]
+cracen = [ "embedded-cal-software-demo", "embedded-cal-nrf54l15", "nrf-pac" ]
+stm32wba55 = [ "embedded-cal-software-demo", "embedded-cal-stm32wba55", "stm32-metapac" ]

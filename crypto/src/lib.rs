@@ -10,20 +10,14 @@ pub use lakers_shared::Crypto as CryptoTrait;
 
 cfg_if::cfg_if!(
     if #[cfg(feature = "rustcrypto")] {
-        pub type Crypto = lakers_crypto_embedded_cal::Crypto<
-            embedded_cal_rustcrypto::RustcryptoCalExtender<
-                embedded_cal_rand::WithRng<embedded_cal::empty::EmptyCal, rand_core::UnwrapErr<getrandom::SysRng>>,
-            >,
+        pub type Crypto = embedded_cal_rustcrypto::RustcryptoCalExtender<
+            embedded_cal_rand::WithRng<embedded_cal::empty::EmptyCal, rand_core::UnwrapErr<getrandom::SysRng>>,
         >;
         pub const fn default_crypto() -> Crypto {
-            lakers_crypto_embedded_cal::Crypto::new(
-                embedded_cal_rustcrypto::RustcryptoCalExtender::new_extending(
-                    embedded_cal_rand::WithRng {
-                        cal: embedded_cal::empty::EmptyCal,
-                        rng: rand_core::UnwrapErr(getrandom::SysRng),
-                    },
-                ),
-            )
+            embedded_cal_rustcrypto::RustcryptoCalExtender::new_extending(embedded_cal_rand::WithRng {
+                cal: embedded_cal::empty::EmptyCal,
+                rng: rand_core::UnwrapErr(getrandom::SysRng),
+            })
         }
     } else if #[cfg(feature = "_cryptocell")] {
         pub struct CryptoCellExtConfig;
@@ -32,15 +26,11 @@ cfg_if::cfg_if!(
             const IMPLEMENT_SHA2SHORT_PLUMBING: bool = false;
             type Base = embedded_cal_cryptocell::CryptoCellCal;
         }
-        pub type Crypto = lakers_crypto_embedded_cal::Crypto<
-            embedded_cal_software_demo::Extender<CryptoCellExtConfig>,
-        >;
+        pub type Crypto = embedded_cal_software_demo::Extender<CryptoCellExtConfig>;
         /// Only call this once: dropping the returned value turns off the CryptoCell.
         pub fn default_crypto() -> Crypto {
-            lakers_crypto_embedded_cal::Crypto::new(embedded_cal_software_demo::Extender::new(
-                embedded_cal_cryptocell::CryptoCellCal::new(
-                    embedded_cal_cryptocell::Peripherals::all(),
-                ),
+            embedded_cal_software_demo::Extender::new(embedded_cal_cryptocell::CryptoCellCal::new(
+                embedded_cal_cryptocell::Peripherals::all(),
             ))
         }
     } else if #[cfg(feature = "cracen")] {
@@ -50,16 +40,12 @@ cfg_if::cfg_if!(
             const IMPLEMENT_SHA2SHORT_PLUMBING: bool = false;
             type Base = embedded_cal_nrf54l15::Nrf54l15Cal;
         }
-        pub type Crypto = lakers_crypto_embedded_cal::Crypto<
-            embedded_cal_software_demo::Extender<Nrf54l15ExtConfig>,
-        >;
+        pub type Crypto = embedded_cal_software_demo::Extender<Nrf54l15ExtConfig>;
         /// Only call this once: dropping the returned value turns off the CRACEN.
         pub fn default_crypto() -> Crypto {
-            lakers_crypto_embedded_cal::Crypto::new(embedded_cal_software_demo::Extender::new(
-                embedded_cal_nrf54l15::Nrf54l15Cal::new(
-                    nrf_pac::CRACEN_S,
-                    nrf_pac::CRACENCORE_S,
-                ),
+            embedded_cal_software_demo::Extender::new(embedded_cal_nrf54l15::Nrf54l15Cal::new(
+                nrf_pac::CRACEN_S,
+                nrf_pac::CRACENCORE_S,
             ))
         }
     } else if #[cfg(feature = "stm32wba55")] {
@@ -69,19 +55,15 @@ cfg_if::cfg_if!(
             const IMPLEMENT_SHA2SHORT_PLUMBING: bool = false;
             type Base = embedded_cal_stm32wba55::Stm32wba55Cal;
         }
-        pub type Crypto = lakers_crypto_embedded_cal::Crypto<
-            embedded_cal_software_demo::Extender<Stm32wba55ExtConfig>,
-        >;
+        pub type Crypto = embedded_cal_software_demo::Extender<Stm32wba55ExtConfig>;
         /// Only call this once: dropping the returned value turns off the crypto peripherals.
         pub fn default_crypto() -> Crypto {
-            lakers_crypto_embedded_cal::Crypto::new(embedded_cal_software_demo::Extender::new(
-                embedded_cal_stm32wba55::Stm32wba55Cal::new(
-                    stm32_metapac::HASH,
-                    stm32_metapac::RCC,
-                    stm32_metapac::RNG,
-                    stm32_metapac::AES,
-                    stm32_metapac::PKA,
-                ),
+            embedded_cal_software_demo::Extender::new(embedded_cal_stm32wba55::Stm32wba55Cal::new(
+                stm32_metapac::HASH,
+                stm32_metapac::RCC,
+                stm32_metapac::RNG,
+                stm32_metapac::AES,
+                stm32_metapac::PKA,
             ))
         }
     }

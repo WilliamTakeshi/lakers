@@ -944,7 +944,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "hax-lib 0.4.2",
  "rand_core 0.10.1",
@@ -953,7 +952,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal-cryptocell"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "embedded-cal",
  "nrf-pac 0.4.0",
@@ -964,7 +962,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal-nrf54l15"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "embedded-cal",
  "nrf-pac 0.2.0",
@@ -975,7 +972,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal-rand"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "embedded-cal",
  "rand 0.10.4",
@@ -985,7 +981,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal-rustcrypto"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "aes",
  "ccm",
@@ -1005,7 +1000,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal-software-demo"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "embedded-cal",
  "rand_core 0.10.1",
@@ -1014,7 +1008,6 @@ dependencies = [
 [[package]]
 name = "embedded-cal-stm32wba55"
 version = "0.2.0"
-source = "git+https://github.com/lake-rs/embedded-cal#0feb4f4f0c22fc12ce1448adc5bf65f09816b49a"
 dependencies = [
  "embedded-cal",
  "rand_core 0.10.1",
@@ -1733,20 +1726,11 @@ dependencies = [
  "embedded-cal-stm32wba55",
  "getrandom 0.4.3",
  "hexlit",
- "lakers-crypto-embedded-cal",
  "lakers-shared",
  "nrf-pac 0.2.0",
  "rand_core 0.10.1",
  "rstest 0.11.0",
  "stm32-metapac",
-]
-
-[[package]]
-name = "lakers-crypto-embedded-cal"
-version = "0.9.0"
-dependencies = [
- "embedded-cal",
- "rand_core 0.10.1",
 ]
 
 [[package]]
@@ -1776,7 +1760,6 @@ dependencies = [
  "hexlit",
  "lakers",
  "lakers-crypto",
- "lakers-crypto-embedded-cal",
  "lakers-ead-authz",
  "panic-semihosting",
  "rand_core 0.10.1",

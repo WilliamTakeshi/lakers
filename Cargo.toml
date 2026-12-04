@@ -4,7 +4,6 @@ members = [
   "lib",
   "ead/lakers-ead-authz",
   "crypto",
-  "crypto/lakers-crypto-embedded-cal",
   "examples/coap",
   "examples/lakers-no_std",
   "examples/lakers-nrf52840",
@@ -41,18 +40,16 @@ lakers-shared = { package = "lakers-shared", path = "shared/", version = "^0.9.0
 lakers-ead-authz = { package = "lakers-ead-authz", path = "ead/lakers-ead-authz/", version = "^0.9.0" }
 
 lakers-crypto = { path = "crypto/" }
-lakers-crypto-embedded-cal = { package = "lakers-crypto-embedded-cal", path = "crypto/lakers-crypto-embedded-cal/" }
 
 lakers = { package = "lakers", path = "lib/", version = "^0.9.0", default-features = false }
 
-# TODO: update when we make a new embedded-cal version
-embedded-cal = { git = "https://github.com/lake-rs/embedded-cal" }
-embedded-cal-cryptocell = { git = "https://github.com/lake-rs/embedded-cal" }
-embedded-cal-nrf54l15 = { git = "https://github.com/lake-rs/embedded-cal" }
-embedded-cal-rand = { git = "https://github.com/lake-rs/embedded-cal" }
-embedded-cal-rustcrypto = { git = "https://github.com/lake-rs/embedded-cal" }
-embedded-cal-software-demo = { git = "https://github.com/lake-rs/embedded-cal" }
-embedded-cal-stm32wba55 = { git = "https://github.com/lake-rs/embedded-cal" }
+embedded-cal = { path = "../embedded-cal/embedded-cal" }
+embedded-cal-cryptocell = { path = "../embedded-cal/aicontribs/embedded-cal-cryptocell" }
+embedded-cal-nrf54l15 = { path = "../embedded-cal/embedded-cal-nrf54l15" }
+embedded-cal-rand = { path = "../embedded-cal/embedded-cal-rand" }
+embedded-cal-rustcrypto = { path = "../embedded-cal/embedded-cal-rustcrypto" }
+embedded-cal-software-demo = { path = "../embedded-cal/embedded-cal-software-demo" }
+embedded-cal-stm32wba55 = { path = "../embedded-cal/embedded-cal-stm32wba55" }
 
 # Beware that those two lines are mogrified in CI so that hax can find the proof-libs through the git path:
 hax-lib = { version = "0.3.1", default-features = false, features = ["macros"] }
