@@ -23,6 +23,21 @@ pub use crypto::prepare_suites_i;
 #[cfg(not(hax))]
 pub use crypto::Crypto;
 
+#[cfg(any(
+    feature = "rustcrypto",
+    feature = "_cryptocell",
+    feature = "cracen",
+    feature = "stm32wba55"
+))]
+mod default_crypto;
+#[cfg(any(
+    feature = "rustcrypto",
+    feature = "_cryptocell",
+    feature = "cracen",
+    feature = "stm32wba55"
+))]
+pub use default_crypto::*;
+
 mod cred;
 pub use cred::*;
 

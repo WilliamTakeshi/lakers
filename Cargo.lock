@@ -259,7 +259,6 @@ dependencies = [
  "env_logger",
  "hexlit",
  "lakers",
- "lakers-crypto",
  "lakers-ead-authz",
  "log",
  "serde_cbor",
@@ -1695,7 +1694,6 @@ dependencies = [
  "defmt 0.3.101",
  "defmt-or-log",
  "hexlit",
- "lakers-crypto",
  "lakers-ead-authz",
  "lakers-shared",
  "log",
@@ -1707,30 +1705,8 @@ version = "0.9.0"
 dependencies = [
  "hexlit",
  "lakers",
- "lakers-crypto",
  "lakers-ead-authz",
  "panic-semihosting",
-]
-
-[[package]]
-name = "lakers-crypto"
-version = "0.9.0"
-dependencies = [
- "cfg-if",
- "embedded-cal",
- "embedded-cal-cryptocell",
- "embedded-cal-nrf54l15",
- "embedded-cal-rand",
- "embedded-cal-rustcrypto",
- "embedded-cal-software-demo",
- "embedded-cal-stm32wba55",
- "getrandom 0.4.3",
- "hexlit",
- "lakers-shared",
- "nrf-pac 0.2.0",
- "rand_core 0.10.1",
- "rstest 0.11.0",
- "stm32-metapac",
 ]
 
 [[package]]
@@ -1740,7 +1716,6 @@ dependencies = [
  "defmt 0.3.101",
  "defmt-or-log",
  "hexlit",
- "lakers-crypto",
  "lakers-shared",
  "log",
 ]
@@ -1759,7 +1734,6 @@ dependencies = [
  "embedded-cal-rustcrypto",
  "hexlit",
  "lakers",
- "lakers-crypto",
  "lakers-ead-authz",
  "panic-semihosting",
  "rand_core 0.10.1",
@@ -1778,7 +1752,6 @@ dependencies = [
  "embassy-time",
  "hexlit",
  "lakers",
- "lakers-crypto",
  "panic-probe 0.3.2",
 ]
 
@@ -1792,7 +1765,6 @@ dependencies = [
  "defmt-rtt 1.3.1",
  "hexlit",
  "lakers",
- "lakers-crypto",
  "nrf-pac 0.2.0",
  "panic-probe 1.0.0",
 ]
@@ -1802,7 +1774,6 @@ name = "lakers-python"
 version = "0.7.0"
 dependencies = [
  "lakers",
- "lakers-crypto",
  "lakers-ead-authz",
  "lakers-shared",
  "log",
@@ -1814,17 +1785,26 @@ dependencies = [
 name = "lakers-shared"
 version = "0.9.0"
 dependencies = [
+ "cfg-if",
  "defmt 0.3.101",
  "defmt-or-log",
  "embedded-cal",
+ "embedded-cal-cryptocell",
+ "embedded-cal-nrf54l15",
+ "embedded-cal-rand",
  "embedded-cal-rustcrypto",
+ "embedded-cal-software-demo",
+ "embedded-cal-stm32wba55",
+ "getrandom 0.4.3",
  "hax-lib 0.3.7",
  "hex",
  "hexlit",
  "log",
+ "nrf-pac 0.2.0",
  "pyo3",
  "rand_core 0.10.1",
- "rstest 0.21.0",
+ "rstest",
+ "stm32-metapac",
 ]
 
 [[package]]
@@ -2462,19 +2442,6 @@ dependencies = [
 
 [[package]]
 name = "rstest"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2288c66aeafe3b2ed227c981f364f9968fa952ef0b30e84ada4486e7ee24d00a"
-dependencies = [
- "cfg-if",
- "proc-macro2",
- "quote",
- "rustc_version 0.4.1",
- "syn 1.0.109",
-]
-
-[[package]]
-name = "rstest"
 version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9afd55a67069d6e434a95161415f5beeada95a01c7b815508a82dcb0e1593682"
@@ -2694,17 +2661,6 @@ name = "subtle"
 version = "2.6.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
-
-[[package]]
-name = "syn"
-version = "1.0.109"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
-dependencies = [
- "proc-macro2",
- "quote",
- "unicode-ident",
-]
 
 [[package]]
 name = "syn"

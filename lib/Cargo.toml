@@ -31,6 +31,12 @@ test-ead-none = [ ]
 test-ead-authz = [ ]
 defmt = ["dep:defmt"]
 log = ["dep:log"]
+## Backends for [`default_crypto()`], see lakers-shared.
+rustcrypto = [ "lakers-shared/rustcrypto" ]
+cryptocell310 = [ "lakers-shared/cryptocell310" ]
+cryptocell312 = [ "lakers-shared/cryptocell312" ]
+cracen = [ "lakers-shared/cracen" ]
+stm32wba55 = [ "lakers-shared/stm32wba55" ]
 
 [lib]
 crate-type = ["rlib"]

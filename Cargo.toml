@@ -3,7 +3,6 @@
 members = [
   "lib",
   "ead/lakers-ead-authz",
-  "crypto",
   "examples/coap",
   "examples/lakers-no_std",
   "examples/lakers-nrf52840",
@@ -16,7 +15,6 @@ members = [
 # tested on the host architecture
 default-members = [
   "lib",
-  "crypto",
   "examples/coap",
 ]
 
@@ -39,7 +37,6 @@ lakers-shared = { package = "lakers-shared", path = "shared/", version = "^0.9.0
 
 lakers-ead-authz = { package = "lakers-ead-authz", path = "ead/lakers-ead-authz/", version = "^0.9.0" }
 
-lakers-crypto = { path = "crypto/" }
 
 lakers = { package = "lakers", path = "lib/", version = "^0.9.0", default-features = false }
 
