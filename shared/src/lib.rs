@@ -197,6 +197,7 @@ pub struct WaitM3 {
 }
 
 /// Method-specific details required to prepare LAKE message_2.
+#[hax_lib::exclude]
 pub enum PrepareMessage2Details<'a, Crypto: Cal> {
     StatStat {
         r: &'a BytesP256ElemLen,
@@ -212,12 +213,14 @@ pub enum PrepareMessage2Details<'a, Crypto: Cal> {
 // Can't be derived: #[derive] would require `Crypto: Clone`/`Crypto: Copy`, although the variants
 // only hold references and are always `Copy`.
 // Replace with a derive once minimal derives land.
+#[hax_lib::exclude]
 impl<Crypto: Cal> Clone for PrepareMessage2Details<'_, Crypto> {
     fn clone(&self) -> Self {
         *self
     }
 }
 
+#[hax_lib::exclude]
 impl<Crypto: Cal> Copy for PrepareMessage2Details<'_, Crypto> {}
 
 // Hand-written so that the private key `r` is not printed.
@@ -271,6 +274,7 @@ pub enum ParsedMessage2Details {
     Psk {},
 }
 
+#[hax_lib::exclude]
 #[repr(C)]
 pub enum ProcessedM2MethodSpecifics<Crypto: Cal> {
     StatStat {},
@@ -290,6 +294,7 @@ impl<Crypto: Cal> core::fmt::Debug for ProcessedM2MethodSpecifics<Crypto> {
     }
 }
 
+#[hax_lib::exclude]
 #[repr(C)]
 pub struct ProcessedM2<Crypto: Cal> {
     pub method_specifics: ProcessedM2MethodSpecifics<Crypto>,

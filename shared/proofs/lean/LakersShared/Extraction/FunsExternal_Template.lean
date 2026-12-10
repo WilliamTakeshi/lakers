@@ -110,7 +110,7 @@ axiom ead.EADItem.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}::fmt]:
-    Source: 'shared/src/lib.rs', lines 826:13-826:18
+    Source: 'shared/src/lib.rs', lines 831:13-831:18
     Visibility: public -/
 axiom cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
   :
@@ -137,7 +137,7 @@ axiom error.LAKEError.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}::fmt]:
-    Source: 'shared/src/lib.rs', lines 845:13-845:18
+    Source: 'shared/src/lib.rs', lines 850:13-850:18
     Visibility: public -/
 axiom cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
   :
