@@ -384,6 +384,22 @@ theorem ead.EADItem.impl.is_critical.spec.proof (self : ead.EADItem) :
   := by sorry
 
 @[spec]
+theorem
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec.proof
+   (self : ead.EadItemsIter) :
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec
+  self
+  := by sorry
+
+@[spec]
+theorem
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec.proof
+   (self : ead.EadItems) :
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec
+  self
+  := by sorry
+
+@[spec]
 theorem ead.EadItems.invariant.spec.proof (self : ead.EadItems) :
   ead.EadItems.invariant.spec self
   := by sorry
@@ -394,6 +410,11 @@ theorem ead.EadItems.new.spec.proof : ead.EadItems.new.spec := by sorry
 @[spec]
 theorem ead.EadItems.try_push.spec.proof (self : ead.EadItems)
   (item : ead.EADItem) : ead.EadItems.try_push.spec self item
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.iter.spec.proof (self : ead.EadItems) :
+  ead.EadItems.iter.spec self
   := by sorry
 
 @[spec]

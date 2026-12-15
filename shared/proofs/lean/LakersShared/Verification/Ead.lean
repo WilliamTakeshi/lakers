@@ -574,4 +574,51 @@ theorem ead.EadItems.encode.spec.proof {N : Std.Usize} (self : ead.EadItems)
   hax_mvcgen [ead.EadItems.encode.post, buffer.LakeBuffer.invariant]
   grind
 
+@[spec]
+theorem ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop.spec
+    (a : Array (core.option.Option ead.EADItem) 4#usize) (i : Std.Usize) :
+    ⦃ ⌜ True ⌝ ⦄
+    ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop a i
+    ⦃ ⇓ _ => ⌜ True ⌝ ⦄ := by
+  unfold ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop
+  apply loop_spec
+    (inv := fun (_ : Std.Usize) => True)
+    (rel := (· < ·)) (termination := fun p => 4 - p.val)
+    (hwf := wellFounded_lt)
+  · trivial
+  · intro j _
+    unfold ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop.body
+      consts.MAX_EAD_ITEMS
+    hax_mvcgen [core.option.Option.is_none, core.option.Option.is_some]
+    all_goals grind
+
+theorem
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec.proof
+   (self : ead.EadItemsIter) :
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec
+  self
+  := by
+  unfold ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec
+    ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next
+  hax_mvcgen [consts.MAX_EAD_ITEMS, core.option.Option.as_ref,
+    ead.IteratorEadItemsIterSharedAEADItem.next.post]
+  all_goals grind
+
+theorem
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec.proof
+   (self : ead.EadItems) :
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec
+  self
+  := by
+  unfold SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec
+    SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter
+  hax_mvcgen [ead.IntoIteratorSharedAEadItemsSharedAEADItemEadItemsIter.into_iter.post]
+
+theorem ead.EadItems.iter.spec.proof (self : ead.EadItems) :
+  ead.EadItems.iter.spec self
+  := by
+  unfold ead.EadItems.iter.spec ead.EadItems.iter
+  hax_mvcgen [SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter,
+    ead.EadItems.iter.post]
+
 end lakers_shared

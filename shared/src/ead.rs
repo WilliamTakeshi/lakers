@@ -235,17 +235,44 @@ pub struct EadItems {
     pub(crate) items: [Option<EADItem>; MAX_EAD_ITEMS],
 }
 
-#[hax_lib::exclude]
+// TODO: go back to `self.items.iter().filter_map(Option::as_ref)` once Aeneas supports
+// higher-ranked fn pointer types and loop-carried shared borrows.
+pub struct EadItemsIter<'a> {
+    items: &'a [Option<EADItem>; MAX_EAD_ITEMS],
+    pos: usize,
+}
+
+#[hax_lib::attributes]
+impl<'a> Iterator for EadItemsIter<'a> {
+    type Item = &'a EADItem;
+
+    #[hax_lib::ensures(|_| true)]
+    fn next(&mut self) -> Option<Self::Item> {
+        while self.pos < MAX_EAD_ITEMS && self.items[self.pos].is_none() {
+            self.pos += 1;
+        }
+        if self.pos < MAX_EAD_ITEMS {
+            let item = self.items[self.pos].as_ref();
+            self.pos += 1;
+            item
+        } else {
+            None
+        }
+    }
+}
+
+#[hax_lib::attributes]
 impl<'a> IntoIterator for &'a EadItems {
     type Item = &'a EADItem;
 
-    type IntoIter = core::iter::FilterMap<
-        core::slice::Iter<'a, Option<EADItem>>,
-        fn(&Option<EADItem>) -> Option<&EADItem>,
-    >;
+    type IntoIter = EadItemsIter<'a>;
 
+    #[hax_lib::ensures(|_| true)]
     fn into_iter(self) -> Self::IntoIter {
-        self.items.iter().filter_map(Option::as_ref)
+        EadItemsIter {
+            items: &self.items,
+            pos: 0,
+        }
     }
 }
 
@@ -283,8 +310,8 @@ impl EadItems {
         Err(item)
     }
 
-    #[hax_lib::exclude]
-    pub fn iter(&self) -> <&Self as IntoIterator>::IntoIter {
+    #[hax_lib::ensures(|_| true)]
+    pub fn iter(&self) -> EadItemsIter<'_> {
         self.into_iter()
     }
 

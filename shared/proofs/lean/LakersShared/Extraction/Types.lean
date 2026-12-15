@@ -134,23 +134,30 @@ def ead.EADItem.encode.closure := Unit
 structure ead.EadItems where
   items : Array (core.option.Option ead.EADItem) 4#usize
 
+/-- [lakers_shared::ead::EadItemsIter]
+    Source: 'shared/src/ead.rs', lines 240:0-243:1
+    Visibility: public -/
+structure ead.EadItemsIter where
+  items : Array (core.option.Option ead.EADItem) 4#usize
+  pos : Std.Usize
+
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}]
-    Source: 'shared/src/ead.rs', lines 269:40-269:48 -/
+    Source: 'shared/src/ead.rs', lines 296:40-296:48 -/
 @[reducible]
 def ead.EadItems.new.closure := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}]
-    Source: 'shared/src/ead.rs', lines 298:50-298:67 -/
+    Source: 'shared/src/ead.rs', lines 325:50-325:67 -/
 @[reducible]
 def ead.EadItems.processed_critical_items.closure := Unit
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}]
-    Source: 'shared/src/ead.rs', lines 313:50-313:70 -/
+    Source: 'shared/src/ead.rs', lines 340:50-340:70 -/
 @[reducible]
 def ead.EadItems.pop_by_label.closure := Std.U16
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}]
-    Source: 'shared/src/ead.rs', lines 351:29-351:59 -/
+    Source: 'shared/src/ead.rs', lines 378:29-378:59 -/
 @[reducible]
 def ead.EadItems.encode.closure (N : Std.Usize) := Unit
 

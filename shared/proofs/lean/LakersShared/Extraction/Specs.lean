@@ -1461,8 +1461,48 @@ def ead.EADItem.impl.is_critical.spec (self : ead.EADItem) : Prop :=
   ⦃ ⇓ res => ⌜ (ead.EADItem.is_critical.post self res).holds ⌝ ⦄
 
 
+/-- [lakers_shared::ead::{impl core::iter::traits::iterator::Iterator<&'a lakers_shared::ead::EADItem> for lakers_shared::ead::EadItemsIter<'a>}::next::post]:
+    Source: 'shared/src/ead.rs', lines 249:4-249:33 -/
+@[reducible]
+def ead.IteratorEadItemsIterSharedAEADItem.next.post
+  (self_ : ead.EadItemsIter)
+  (p : ((core.option.Option ead.EADItem) × ead.EadItemsIter)) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec
+   (self : ead.EadItemsIter) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next self
+  ⦃ ⇓ res =>
+  ⌜ (ead.IteratorEadItemsIterSharedAEADItem.next.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::ead::{impl core::iter::traits::collect::IntoIterator<&'a lakers_shared::ead::EADItem, lakers_shared::ead::EadItemsIter<'a>> for &'a lakers_shared::ead::EadItems}::into_iter::post]:
+    Source: 'shared/src/ead.rs', lines 270:4-270:33 -/
+@[reducible]
+def ead.IntoIteratorSharedAEadItemsSharedAEADItemEadItemsIter.into_iter.post
+  (self_ : ead.EadItems) (eii : ead.EadItemsIter) : RustM Bool := do
+  ok true
+
+@[reducible]
+def
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec
+   (self : ead.EadItems) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter
+  self
+  ⦃ ⇓ res =>
+  ⌜
+  (ead.IntoIteratorSharedAEadItemsSharedAEADItemEadItemsIter.into_iter.post
+  self res).holds ⌝ ⦄
+
+
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::invariant::post]:
-    Source: 'shared/src/ead.rs', lines 254:4-254:33 -/
+    Source: 'shared/src/ead.rs', lines 281:4-281:33 -/
 @[reducible]
 def ead.EadItems.invariant.post
   (self_ : ead.EadItems) (b : Bool) : RustM Bool := do
@@ -1476,7 +1516,7 @@ def ead.EadItems.invariant.spec (self : ead.EadItems) : Prop :=
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::post]:
-    Source: 'shared/src/ead.rs', lines 266:4-266:42 -/
+    Source: 'shared/src/ead.rs', lines 293:4-293:42 -/
 @[reducible]
 def ead.EadItems.new.post (r : ead.EadItems) : RustM Bool := do
   ead.EadItems.invariant r
@@ -1489,7 +1529,7 @@ def ead.EadItems.new.spec : Prop :=
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push::pre]:
-    Source: 'shared/src/ead.rs', lines 273:4-273:62 -/
+    Source: 'shared/src/ead.rs', lines 300:4-300:62 -/
 @[reducible]
 def ead.EadItems.try_push.pre
   (self_ : ead.EadItems) (item : ead.EADItem) : RustM Bool := do
@@ -1499,7 +1539,7 @@ def ead.EadItems.try_push.pre
   else ok false
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push::post]:
-    Source: 'shared/src/ead.rs', lines 274:4-274:53 -/
+    Source: 'shared/src/ead.rs', lines 301:4-301:53 -/
 @[reducible]
 def ead.EadItems.try_push.post
   (self_ : ead.EadItems) (item : ead.EADItem)
@@ -1518,8 +1558,22 @@ def ead.EadItems.try_push.spec (self : ead.EadItems) (item : ead.EADItem)
   ⦃ ⇓ res => ⌜ (ead.EadItems.try_push.post self item res).holds ⌝ ⦄
 
 
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::iter::post]:
+    Source: 'shared/src/ead.rs', lines 313:4-313:33 -/
+@[reducible]
+def ead.EadItems.iter.post
+  (self_ : ead.EadItems) (eii : ead.EadItemsIter) : RustM Bool := do
+  ok true
+
+@[reducible]
+def ead.EadItems.iter.spec (self : ead.EadItems) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  ead.EadItems.iter self
+  ⦃ ⇓ res => ⌜ (ead.EadItems.iter.post self res).holds ⌝ ⦄
+
+
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::post]:
-    Source: 'shared/src/ead.rs', lines 295:4-295:33 -/
+    Source: 'shared/src/ead.rs', lines 322:4-322:33 -/
 @[reducible]
 def ead.EadItems.processed_critical_items.post
   (self_ : ead.EadItems) (r : core.result.Result Unit error.LAKEError) :
@@ -1536,14 +1590,14 @@ def ead.EadItems.processed_critical_items.spec (self : ead.EadItems) : Prop :=
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::pre]:
-    Source: 'shared/src/ead.rs', lines 305:4-305:42 -/
+    Source: 'shared/src/ead.rs', lines 332:4-332:42 -/
 @[reducible]
 def ead.EadItems.pop_by_label.pre
   (self_ : ead.EadItems) (label : Std.U16) : RustM Bool := do
   ead.EadItems.invariant self_
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::post]:
-    Source: 'shared/src/ead.rs', lines 306:4-309:7 -/
+    Source: 'shared/src/ead.rs', lines 333:4-336:7 -/
 @[reducible]
 def ead.EadItems.pop_by_label.post
   (self_ : ead.EadItems) (label : Std.U16)
@@ -1570,7 +1624,7 @@ def ead.EadItems.pop_by_label.spec (self : ead.EadItems) (label : Std.U16)
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len::post]:
-    Source: 'shared/src/ead.rs', lines 322:4-322:33 -/
+    Source: 'shared/src/ead.rs', lines 349:4-349:33 -/
 @[reducible]
 def ead.EadItems.len.post
   (self_ : ead.EadItems) (i : Std.Usize) : RustM Bool := do
@@ -1584,7 +1638,7 @@ def ead.EadItems.len.spec (self : ead.EadItems) : Prop :=
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::is_empty::post]:
-    Source: 'shared/src/ead.rs', lines 335:4-335:33 -/
+    Source: 'shared/src/ead.rs', lines 362:4-362:33 -/
 @[reducible]
 def ead.EadItems.is_empty.post
   (self_ : ead.EadItems) (b : Bool) : RustM Bool := do
@@ -1598,7 +1652,7 @@ def ead.EadItems.is_empty.spec (self : ead.EadItems) : Prop :=
 
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::pre]:
-    Source: 'shared/src/ead.rs', lines 343:4-343:64 -/
+    Source: 'shared/src/ead.rs', lines 370:4-370:64 -/
 @[reducible]
 def ead.EadItems.encode.pre
   {N : Std.Usize} (self_ : ead.EadItems) (output : buffer.LakeBuffer N) :
@@ -1610,7 +1664,7 @@ def ead.EadItems.encode.pre
   else ok false
 
 /-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::post]:
-    Source: 'shared/src/ead.rs', lines 344:4-344:55 -/
+    Source: 'shared/src/ead.rs', lines 371:4-371:55 -/
 @[reducible]
 def ead.EadItems.encode.post
   {N : Std.Usize} (self_ : ead.EadItems) (output : buffer.LakeBuffer N)
