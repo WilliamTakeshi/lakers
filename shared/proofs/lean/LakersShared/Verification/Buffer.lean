@@ -134,7 +134,7 @@ theorem buffer.copy_into_longer.spec.proof (long : Slice Std.U8)
   := by
   unfold buffer.copy_into_longer.spec buffer.copy_into_longer
   hax_mvcgen [core.slice.Slice.len]
-  all_goals grind
+  grind
 
 theorem
   buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
@@ -193,7 +193,7 @@ theorem buffer.LakeBuffer.new_from_slice.spec.proof (N : Std.Usize)
   hax_mvcgen [buffer.LakeBuffer.fill_with_slice, core.slice.Slice.len,
     buffer.LakeBuffer.new, core.array.Array.as_mut_slice, buffer.copy_into_longer,
     core.result.Result.is_ok, buffer.LakeBuffer.invariant]
-  all_goals grind
+  grind
 
 @[spec]
 theorem buffer.LakeBuffer.new_from_slice.triple (N : Std.Usize) (slice : Slice Std.U8) :
@@ -219,7 +219,7 @@ theorem buffer.LakeBuffer.contains.spec.proof {N : Std.Usize}
   unfold buffer.LakeBuffer.contains.spec buffer.LakeBuffer.contains
   hax_mvcgen [buffer.LakeBuffer.invariant, core.slice.Slice.contains, core.slice.Slice.len,
     core.U8.Insts.CoreCmpPartialEqU8]
-  all_goals grind
+  grind
 
 theorem buffer.LakeBuffer.push.spec.proof {N : Std.Usize}
   (self : buffer.LakeBuffer N) (item : Std.U8) :
@@ -245,7 +245,7 @@ theorem buffer.LakeBuffer.fill_with_slice.spec.proof {N : Std.Usize}
   := by
   unfold buffer.LakeBuffer.fill_with_slice.spec buffer.LakeBuffer.fill_with_slice
   hax_mvcgen [buffer.LakeBuffer.invariant, core.slice.Slice.len, core.array.Array.as_mut_slice, buffer.copy_into_longer]
-  all_goals grind
+  grind
 
 theorem buffer.LakeBuffer.extend_from_slice.spec.proof {N : Std.Usize}
   (self : buffer.LakeBuffer N) (slice : Slice Std.U8) :

@@ -68,13 +68,6 @@ def buffer.copy_into_longer
   let cursor ← core.slice.Slice.len short
   buffer.copy_into_longer_loop long short cursor
 
-/-- Trait implementation: [lakers_shared::buffer::{impl core::marker::StructuralPartialEq for lakers_shared::buffer::LakeBufferError}]
-    Source: 'shared/src/buffer.rs', lines 23:9-23:18 -/
-@[reducible]
-def buffer.LakeBufferError.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq buffer.LakeBufferError := {
-}
-
 /-- [lakers_shared::buffer::{impl core::cmp::PartialEq<lakers_shared::buffer::LakeBufferError> for lakers_shared::buffer::LakeBufferError}::eq]:
     Source: 'shared/src/buffer.rs', lines 23:9-23:18
     Visibility: public -/
@@ -96,11 +89,11 @@ impl_def buffer.LakeBufferError.Insts.CoreCmpPartialEqLakeBufferError :
     buffer.LakeBufferError.Insts.CoreCmpPartialEqLakeBufferError
 }
 
-/-- Trait implementation: [lakers_shared::buffer::{impl core::marker::StructuralPartialEq for lakers_shared::buffer::LakeBuffer<N>}]
-    Source: 'shared/src/buffer.rs', lines 36:9-36:18 -/
+/-- Trait implementation: [lakers_shared::buffer::{impl core::marker::StructuralPartialEq for lakers_shared::buffer::LakeBufferError}]
+    Source: 'shared/src/buffer.rs', lines 23:9-23:18 -/
 @[reducible]
-def buffer.LakeBuffer.Insts.CoreMarkerStructuralPartialEq (N : Std.Usize) :
-  core.marker.StructuralPartialEq (buffer.LakeBuffer N) := {
+def buffer.LakeBufferError.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq buffer.LakeBufferError := {
 }
 
 /-- [lakers_shared::buffer::{impl core::cmp::PartialEq<lakers_shared::buffer::LakeBuffer<N>> for lakers_shared::buffer::LakeBuffer<N>}::eq]:
@@ -125,6 +118,13 @@ impl_def buffer.LakeBuffer.Insts.CoreCmpPartialEqLakeBuffer (N : Std.Usize) :
   eq := buffer.LakeBuffer.Insts.CoreCmpPartialEqLakeBuffer.eq
   ne := core.cmp.PartialEq.ne.default
     (buffer.LakeBuffer.Insts.CoreCmpPartialEqLakeBuffer N)
+}
+
+/-- Trait implementation: [lakers_shared::buffer::{impl core::marker::StructuralPartialEq for lakers_shared::buffer::LakeBuffer<N>}]
+    Source: 'shared/src/buffer.rs', lines 36:9-36:18 -/
+@[reducible]
+def buffer.LakeBuffer.Insts.CoreMarkerStructuralPartialEq (N : Std.Usize) :
+  core.marker.StructuralPartialEq (buffer.LakeBuffer N) := {
 }
 
 /-- [lakers_shared::buffer::{impl core::clone::Clone for lakers_shared::buffer::LakeBuffer<N>}::clone]:
@@ -416,13 +416,6 @@ def buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple (N :
     buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from N
 }
 
-/-- Trait implementation: [lakers_shared::conn_id::{impl core::marker::StructuralPartialEq for lakers_shared::conn_id::ConnId}]
-    Source: 'shared/src/conn_id.rs', lines 9:16-9:25 -/
-@[reducible]
-def conn_id.ConnId.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq conn_id.ConnId := {
-}
-
 /-- [lakers_shared::conn_id::{impl core::cmp::PartialEq<lakers_shared::conn_id::ConnId> for lakers_shared::conn_id::ConnId}::eq]:
     Source: 'shared/src/conn_id.rs', lines 9:16-9:25
     Visibility: public -/
@@ -439,6 +432,13 @@ impl_def conn_id.ConnId.Insts.CoreCmpPartialEqConnId : core.cmp.PartialEq
   eq := conn_id.ConnId.Insts.CoreCmpPartialEqConnId.eq
   ne := core.cmp.PartialEq.ne.default
     conn_id.ConnId.Insts.CoreCmpPartialEqConnId
+}
+
+/-- Trait implementation: [lakers_shared::conn_id::{impl core::marker::StructuralPartialEq for lakers_shared::conn_id::ConnId}]
+    Source: 'shared/src/conn_id.rs', lines 9:16-9:25 -/
+@[reducible]
+def conn_id.ConnId.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq conn_id.ConnId := {
 }
 
 /-- Trait implementation: [lakers_shared::conn_id::{impl core::cmp::Eq for lakers_shared::conn_id::ConnId}]
@@ -1075,13 +1075,6 @@ def consts.ENC_STRUCTURE_PSK_LEN : RustM Std.Usize := do
     Visibility: public -/
 @[global_simps, irreducible] def consts.MAX_EAD_LEN : Std.Usize := 64#usize
 
-/-- Trait implementation: [lakers_shared::error::{impl core::marker::StructuralPartialEq for lakers_shared::error::LAKEError}]
-    Source: 'shared/src/error.rs', lines 1:9-1:18 -/
-@[reducible]
-def error.LAKEError.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq error.LAKEError := {
-}
-
 /-- [lakers_shared::error::{impl core::cmp::PartialEq<lakers_shared::error::LAKEError> for lakers_shared::error::LAKEError}::eq]:
     Source: 'shared/src/error.rs', lines 1:9-1:18
     Visibility: public -/
@@ -1099,6 +1092,13 @@ impl_def error.LAKEError.Insts.CoreCmpPartialEqLAKEError : core.cmp.PartialEq
   eq := error.LAKEError.Insts.CoreCmpPartialEqLAKEError.eq
   ne := core.cmp.PartialEq.ne.default
     error.LAKEError.Insts.CoreCmpPartialEqLAKEError
+}
+
+/-- Trait implementation: [lakers_shared::error::{impl core::marker::StructuralPartialEq for lakers_shared::error::LAKEError}]
+    Source: 'shared/src/error.rs', lines 1:9-1:18 -/
+@[reducible]
+def error.LAKEError.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq error.LAKEError := {
 }
 
 /-- [lakers_shared::error::{lakers_shared::error::ErrCode}::ACCESS_DENIED]

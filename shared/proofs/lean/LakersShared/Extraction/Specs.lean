@@ -49,6 +49,7 @@ def buffer.copy_into_longer.post
   := do
   ok true
 
+@[reducible]
 def buffer.copy_into_longer.spec (long : Slice Std.U8) (short : Slice Std.U8)
   : Prop :=
   (buffer.copy_into_longer.pre long short).holds →
@@ -65,6 +66,7 @@ def buffer.DefaultLakeBuffer.default.post
   {N : Std.Usize} (buf : buffer.LakeBuffer N) : RustM Bool := do
   buffer.LakeBuffer.invariant buf
 
+@[reducible]
 def buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec (N : Std.Usize)
   : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -79,6 +81,7 @@ def buffer.LakeBuffer.new.post
   {N : Std.Usize} (buf : buffer.LakeBuffer N) : RustM Bool := do
   buffer.LakeBuffer.invariant buf
 
+@[reducible]
 def buffer.LakeBuffer.new.spec (N : Std.Usize) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   buffer.LakeBuffer.new N
@@ -92,6 +95,7 @@ def buffer.LakeBuffer.invariant.post
   {N : Std.Usize} (self_ : buffer.LakeBuffer N) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def buffer.LakeBuffer.invariant.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -108,6 +112,7 @@ def buffer.LakeBuffer.len.post
   := do
   ok true
 
+@[reducible]
 def buffer.LakeBuffer.impl.len.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -124,6 +129,7 @@ def buffer.LakeBuffer.capacity.post
   := do
   ok true
 
+@[reducible]
 def buffer.LakeBuffer.capacity.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -143,6 +149,7 @@ def buffer.LakeBuffer.new_from_slice.post
   | core.result.Result.Ok buf => buffer.LakeBuffer.invariant buf
   | core.result.Result.Err _ => ok true
 
+@[reducible]
 def buffer.LakeBuffer.new_from_slice.spec (N : Std.Usize)
   (slice : Slice Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -168,6 +175,7 @@ def buffer.LakeBuffer.new_from_array.post
   := do
   buffer.LakeBuffer.invariant buf
 
+@[reducible]
 def buffer.LakeBuffer.new_from_array.spec (N : Std.Usize) {AN : Std.Usize}
   (input : Array Std.U8 AN) : Prop :=
   (buffer.LakeBuffer.new_from_array.pre N input).holds →
@@ -195,6 +203,7 @@ def buffer.LakeBuffer.contains.post
   := do
   ok true
 
+@[reducible]
 def buffer.LakeBuffer.contains.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) (item : Std.U8) : Prop :=
   (buffer.LakeBuffer.contains.pre self item).holds →
@@ -225,6 +234,7 @@ def buffer.LakeBuffer.push.post
   let (_, self__future) := p
   buffer.LakeBuffer.invariant self__future
 
+@[reducible]
 def buffer.LakeBuffer.push.spec {N : Std.Usize} (self : buffer.LakeBuffer N)
   (item : Std.U8) : Prop :=
   (buffer.LakeBuffer.push.pre self item).holds →
@@ -253,6 +263,7 @@ def buffer.LakeBuffer.get_slice.post
   := do
   ok true
 
+@[reducible]
 def buffer.LakeBuffer.get_slice.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) (start : Std.Usize) (len : Std.Usize) : Prop :=
   (buffer.LakeBuffer.get_slice.pre self start len).holds →
@@ -279,6 +290,7 @@ def buffer.LakeBuffer.as_slice.post
   let i ← core.slice.Slice.len s
   ok (i = self_.len)
 
+@[reducible]
 def buffer.LakeBuffer.as_slice.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) : Prop :=
   (buffer.LakeBuffer.as_slice.pre self).holds →
@@ -308,6 +320,7 @@ def buffer.LakeBuffer.fill_with_slice.post
   let (_, self__future) := p
   buffer.LakeBuffer.invariant self__future
 
+@[reducible]
 def buffer.LakeBuffer.fill_with_slice.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) (slice : Slice Std.U8) : Prop :=
   (buffer.LakeBuffer.fill_with_slice.pre self slice).holds →
@@ -338,6 +351,7 @@ def buffer.LakeBuffer.extend_from_slice.post
   let (_, self__future) := p
   buffer.LakeBuffer.invariant self__future
 
+@[reducible]
 def buffer.LakeBuffer.extend_from_slice.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) (slice : Slice Std.U8) : Prop :=
   (buffer.LakeBuffer.extend_from_slice.pre self slice).holds →
@@ -368,6 +382,7 @@ def buffer.LakeBuffer.extend_reserve.post
   let (_, self__future) := p
   buffer.LakeBuffer.invariant self__future
 
+@[reducible]
 def buffer.LakeBuffer.extend_reserve.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) (length : Std.Usize) : Prop :=
   (buffer.LakeBuffer.extend_reserve.pre self length).holds →
@@ -399,6 +414,7 @@ def buffer.IndexLakeBufferUsizeU8.index.post
   := do
   ok true
 
+@[reducible]
 def buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index.spec {N : Std.Usize}
   (self : buffer.LakeBuffer N) (item : Std.Usize) : Prop :=
   (buffer.IndexLakeBufferUsizeU8.index.pre self item).holds →
@@ -420,6 +436,7 @@ def buffer.TryFromLakeBufferShared0SliceU8Tuple.try_from.post
   | core.result.Result.Ok buf => buffer.LakeBuffer.invariant buf
   | core.result.Result.Err _ => ok true
 
+@[reducible]
 def
   buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from.spec
    (N : Std.Usize) (input : Slice Std.U8) : Prop :=
@@ -439,6 +456,7 @@ def psk.BufferPsk.invariant.post
   (self_ : psk.BufferPsk) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def psk.BufferPsk.invariant.spec (self : psk.BufferPsk) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   psk.BufferPsk.invariant self
@@ -457,6 +475,7 @@ def psk.BufferPsk.new_from_slice.post
   | core.result.Result.Ok psk1 => psk.BufferPsk.invariant psk1
   | core.result.Result.Err _ => ok true
 
+@[reducible]
 def psk.BufferPsk.new_from_slice.spec (slice : Slice Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   psk.BufferPsk.new_from_slice slice
@@ -477,6 +496,7 @@ def psk.BufferPsk.as_slice.post
   (self_ : psk.BufferPsk) (s : Slice Std.U8) : RustM Bool := do
   ok true
 
+@[reducible]
 def psk.BufferPsk.as_slice.spec (self : psk.BufferPsk) : Prop :=
   (psk.BufferPsk.as_slice.pre self).holds →
   ⦃ ⌜ True ⌝ ⦄
@@ -491,6 +511,7 @@ def error.LAKEError.err_code.post
   (self_ : error.LAKEError) (ec : error.ErrCode) : RustM Bool := do
   ok true
 
+@[reducible]
 def error.LAKEError.err_code.spec (self : error.LAKEError) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   error.LAKEError.err_code self
@@ -504,6 +525,7 @@ def cbor_decoder.FromLAKEErrorCBORError.from.post
   (error1 : cbor_decoder.CBORError) (l : error.LAKEError) : RustM Bool := do
   ok true
 
+@[reducible]
 def error.LAKEError.Insts.CoreConvertFromCBORError.from.spec
   (error1 : cbor_decoder.CBORError) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -519,6 +541,7 @@ def cbor_decoder.CBORDecoder.invariant.post
   (self_ : cbor_decoder.CBORDecoder) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.invariant.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -534,6 +557,7 @@ def cbor_decoder.CBORDecoder.new.post
   (bytes : Slice Std.U8) (d : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant d
 
+@[reducible]
 def cbor_decoder.CBORDecoder.new.spec (bytes : Slice Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   cbor_decoder.CBORDecoder.new bytes
@@ -560,6 +584,7 @@ def cbor_decoder.CBORDecoder.read.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.read.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.read.pre self).holds →
@@ -588,6 +613,7 @@ def cbor_decoder.CBORDecoder.read_slice.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.read_slice.spec (self : cbor_decoder.CBORDecoder)
   (n : Std.Usize) : Prop :=
   (cbor_decoder.CBORDecoder.read_slice.pre self n).holds →
@@ -604,6 +630,7 @@ def cbor_decoder.CBORDecoder.position.post
   (self_ : cbor_decoder.CBORDecoder) (i : Std.Usize) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.position.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -619,6 +646,7 @@ def cbor_decoder.CBORDecoder.finished.post
   (self_ : cbor_decoder.CBORDecoder) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.finished.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -637,6 +665,7 @@ def cbor_decoder.CBORDecoder.ensure_finished.post
   := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.ensure_finished.spec
   (self : cbor_decoder.CBORDecoder) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -655,6 +684,7 @@ def cbor_decoder.CBORDecoder.remaining_buffer.post
   := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.remaining_buffer.spec
   (self : cbor_decoder.CBORDecoder) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -673,6 +703,7 @@ def cbor_decoder.CBORDecoder.current.post
   := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.current.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   ⦃ ⌜ True ⌝ ⦄
@@ -700,6 +731,7 @@ def cbor_decoder.CBORDecoder.u8.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.u8.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.u8.pre self).holds →
@@ -727,6 +759,7 @@ def cbor_decoder.CBORDecoder.i8.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.i8.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.i8.pre self).holds →
@@ -754,6 +787,7 @@ def cbor_decoder.CBORDecoder.i32_limited.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.i32_limited.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.i32_limited.pre self).holds →
@@ -782,6 +816,7 @@ def cbor_decoder.CBORDecoder.read_major_argument16.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.read_major_argument16.spec
   (self : cbor_decoder.CBORDecoder) : Prop :=
   (cbor_decoder.CBORDecoder.read_major_argument16.pre self).holds →
@@ -811,6 +846,7 @@ def cbor_decoder.CBORDecoder.int_raw.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.int_raw.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.int_raw.pre self).holds →
@@ -839,6 +875,7 @@ def cbor_decoder.CBORDecoder.str.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.str.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.str.pre self).holds →
@@ -866,6 +903,7 @@ def cbor_decoder.CBORDecoder.bytes.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.bytes.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.bytes.pre self).holds →
@@ -896,6 +934,7 @@ def cbor_decoder.CBORDecoder.bytes_sized.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.bytes_sized.spec (self : cbor_decoder.CBORDecoder)
   (expected_size : Std.Usize) : Prop :=
   (cbor_decoder.CBORDecoder.bytes_sized.pre self expected_size).holds →
@@ -925,6 +964,7 @@ def cbor_decoder.CBORDecoder.array.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.array.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.array.pre self).holds →
@@ -953,6 +993,7 @@ def cbor_decoder.CBORDecoder.map.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.map.spec (self : cbor_decoder.CBORDecoder)
   : Prop :=
   (cbor_decoder.CBORDecoder.map.pre self).holds →
@@ -980,6 +1021,7 @@ def cbor_decoder.CBORDecoder.as_usize.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.as_usize.spec (self : cbor_decoder.CBORDecoder)
   (b : Std.U8) : Prop :=
   (cbor_decoder.CBORDecoder.as_usize.pre self b).holds →
@@ -996,6 +1038,7 @@ def cbor_decoder.CBORDecoder.type_of.post
   (b : Std.U8) (i : Std.U8) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.type_of.spec (b : Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   cbor_decoder.CBORDecoder.type_of b
@@ -1010,6 +1053,7 @@ def cbor_decoder.CBORDecoder.info_of.post
   (b : Std.U8) (i : Std.U8) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.info_of.spec (b : Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   cbor_decoder.CBORDecoder.info_of b
@@ -1024,6 +1068,7 @@ def cbor_decoder.CBORDecoder.is_u8.post
   (byte : Std.U8) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.is_u8.spec (byte : Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   cbor_decoder.CBORDecoder.is_u8 byte
@@ -1038,6 +1083,7 @@ def cbor_decoder.CBORDecoder.is_i8.post
   (byte : Std.U8) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def cbor_decoder.CBORDecoder.is_i8.spec (byte : Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   cbor_decoder.CBORDecoder.is_i8 byte
@@ -1064,6 +1110,7 @@ def cbor_decoder.CBORDecoder.any_as_encoded.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.spec
   (self : cbor_decoder.CBORDecoder) : Prop :=
   (cbor_decoder.CBORDecoder.any_as_encoded.pre self).holds →
@@ -1082,6 +1129,7 @@ def conn_id.ConnIdType.classify.post
   := do
   ok true
 
+@[reducible]
 def conn_id.ConnIdType.classify.spec (byte : Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   conn_id.ConnIdType.classify byte
@@ -1095,6 +1143,7 @@ def conn_id.ConnIdType.length.post
   (self_ : conn_id.ConnIdType) (i : Std.Usize) : RustM Bool := do
   ok true
 
+@[reducible]
 def conn_id.ConnIdType.length.spec (self : conn_id.ConnIdType) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   conn_id.ConnIdType.length self
@@ -1108,6 +1157,7 @@ def conn_id.ConnId.invariant.post
   (self_ : conn_id.ConnId) (b : Bool) : RustM Bool := do
   ok true
 
+@[reducible]
 def conn_id.ConnId.invariant.spec (self : conn_id.ConnId) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   conn_id.ConnId.invariant self
@@ -1131,6 +1181,7 @@ def conn_id.ConnId.from_int_raw.post
   (raw : Std.U8) (r : conn_id.ConnId) : RustM Bool := do
   conn_id.ConnId.invariant r
 
+@[reducible]
 def conn_id.ConnId.from_int_raw.spec (raw : Std.U8) : Prop :=
   (conn_id.ConnId.from_int_raw.pre raw).holds →
   ⦃ ⌜ True ⌝ ⦄
@@ -1151,6 +1202,7 @@ def conn_id.ConnId.classify.post
   (self_ : conn_id.ConnId) (cit : conn_id.ConnIdType) : RustM Bool := do
   ok true
 
+@[reducible]
 def conn_id.ConnId.classify.spec (self : conn_id.ConnId) : Prop :=
   (conn_id.ConnId.classify.pre self).holds →
   ⦃ ⌜ True ⌝ ⦄
@@ -1177,6 +1229,7 @@ def conn_id.ConnId.from_decoder.post
   let (_, c) := p
   cbor_decoder.CBORDecoder.invariant c
 
+@[reducible]
 def conn_id.ConnId.from_decoder.spec (decoder : cbor_decoder.CBORDecoder)
   : Prop :=
   (conn_id.ConnId.from_decoder.pre decoder).holds →
@@ -1199,6 +1252,7 @@ def conn_id.ConnId.as_slice.post
   (self_ : conn_id.ConnId) (s : Slice Std.U8) : RustM Bool := do
   ok true
 
+@[reducible]
 def conn_id.ConnId.as_slice.spec (self : conn_id.ConnId) : Prop :=
   (conn_id.ConnId.as_slice.pre self).holds →
   ⦃ ⌜ True ⌝ ⦄
@@ -1219,6 +1273,7 @@ def conn_id.ConnId.as_cbor.post
   (self_ : conn_id.ConnId) (s : Slice Std.U8) : RustM Bool := do
   ok true
 
+@[reducible]
 def conn_id.ConnId.as_cbor.spec (self : conn_id.ConnId) : Prop :=
   (conn_id.ConnId.as_cbor.pre self).holds →
   ⦃ ⌜ True ⌝ ⦄
@@ -1237,6 +1292,7 @@ def conn_id.ConnId.from_slice.post
   | core.option.Option.None => ok true
   | core.option.Option.Some c => conn_id.ConnId.invariant c
 
+@[reducible]
 def conn_id.ConnId.from_slice.spec (input : Slice Std.U8) : Prop :=
   ⦃ ⌜ True ⌝ ⦄
   conn_id.ConnId.from_slice input

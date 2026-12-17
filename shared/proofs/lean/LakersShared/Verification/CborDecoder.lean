@@ -382,7 +382,7 @@ theorem cbor_decoder.CBORDecoder.current.spec.proof
   := by
   unfold cbor_decoder.CBORDecoder.current.spec cbor_decoder.CBORDecoder.current
   hax_mvcgen [core.slice.Slice.get, core.Usize.Insts.CoreSliceIndexSliceIndexSliceT.get]
-  all_goals grind
+  grind
 
 theorem cbor_decoder.CBORDecoder.type_of.spec.proof (b : Std.U8) :
   cbor_decoder.CBORDecoder.type_of.spec b
