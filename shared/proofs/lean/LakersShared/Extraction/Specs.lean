@@ -533,7 +533,7 @@ def error.LAKEError.err_code.spec (self : error.LAKEError) : Prop :=
 
 
 /-- [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}::from::post]:
-    Source: 'shared/src/lib.rs', lines 780:8-780:37 -/
+    Source: 'shared/src/lib.rs', lines 785:8-785:37 -/
 @[reducible]
 def cbor_decoder.FromLAKEErrorCBORError.from.post
   (error1 : cbor_decoder.CBORError) (l : error.LAKEError) : RustM Bool := do
@@ -549,7 +549,7 @@ def error.LAKEError.Insts.CoreConvertFromCBORError.from.spec
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::invariant::post]:
-    Source: 'shared/src/lib.rs', lines 800:8-800:37 -/
+    Source: 'shared/src/lib.rs', lines 805:8-805:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.invariant.post
   (self_ : cbor_decoder.CBORDecoder) (b : Bool) : RustM Bool := do
@@ -565,7 +565,7 @@ def cbor_decoder.CBORDecoder.invariant.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::new::post]:
-    Source: 'shared/src/lib.rs', lines 805:8-805:46 -/
+    Source: 'shared/src/lib.rs', lines 810:8-810:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.new.post
   (bytes : Slice Std.U8) (d : cbor_decoder.CBORDecoder) : RustM Bool := do
@@ -580,14 +580,14 @@ def cbor_decoder.CBORDecoder.new.spec (bytes : Slice Std.U8) : Prop :=
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read::pre]:
-    Source: 'shared/src/lib.rs', lines 810:8-810:46 -/
+    Source: 'shared/src/lib.rs', lines 815:8-815:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.read.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read::post]:
-    Source: 'shared/src/lib.rs', lines 811:8-811:57 -/
+    Source: 'shared/src/lib.rs', lines 816:8-816:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.read.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -609,14 +609,14 @@ def cbor_decoder.CBORDecoder.read.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_slice::pre]:
-    Source: 'shared/src/lib.rs', lines 821:8-821:46 -/
+    Source: 'shared/src/lib.rs', lines 826:8-826:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.read_slice.pre
   (self_ : cbor_decoder.CBORDecoder) (n : Std.Usize) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_slice::post]:
-    Source: 'shared/src/lib.rs', lines 822:8-822:57 -/
+    Source: 'shared/src/lib.rs', lines 827:8-827:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.read_slice.post
   (self_ : cbor_decoder.CBORDecoder) (n : Std.Usize)
@@ -638,7 +638,7 @@ def cbor_decoder.CBORDecoder.read_slice.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::position::post]:
-    Source: 'shared/src/lib.rs', lines 836:8-836:37 -/
+    Source: 'shared/src/lib.rs', lines 841:8-841:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.position.post
   (self_ : cbor_decoder.CBORDecoder) (i : Std.Usize) : RustM Bool := do
@@ -654,7 +654,7 @@ def cbor_decoder.CBORDecoder.position.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::finished::post]:
-    Source: 'shared/src/lib.rs', lines 841:8-841:37 -/
+    Source: 'shared/src/lib.rs', lines 846:8-846:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.finished.post
   (self_ : cbor_decoder.CBORDecoder) (b : Bool) : RustM Bool := do
@@ -670,7 +670,7 @@ def cbor_decoder.CBORDecoder.finished.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::ensure_finished::post]:
-    Source: 'shared/src/lib.rs', lines 846:8-846:37 -/
+    Source: 'shared/src/lib.rs', lines 851:8-851:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.ensure_finished.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -689,7 +689,7 @@ def cbor_decoder.CBORDecoder.ensure_finished.spec
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::remaining_buffer::post]:
-    Source: 'shared/src/lib.rs', lines 855:8-855:37 -/
+    Source: 'shared/src/lib.rs', lines 860:8-860:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.remaining_buffer.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -708,7 +708,7 @@ def cbor_decoder.CBORDecoder.remaining_buffer.spec
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::current::post]:
-    Source: 'shared/src/lib.rs', lines 864:8-864:37 -/
+    Source: 'shared/src/lib.rs', lines 869:8-869:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.current.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -727,14 +727,14 @@ def cbor_decoder.CBORDecoder.current.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::u8::pre]:
-    Source: 'shared/src/lib.rs', lines 874:8-874:46 -/
+    Source: 'shared/src/lib.rs', lines 879:8-879:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.u8.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::u8::post]:
-    Source: 'shared/src/lib.rs', lines 875:8-875:57 -/
+    Source: 'shared/src/lib.rs', lines 880:8-880:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.u8.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -755,14 +755,14 @@ def cbor_decoder.CBORDecoder.u8.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i8::pre]:
-    Source: 'shared/src/lib.rs', lines 889:8-889:46 -/
+    Source: 'shared/src/lib.rs', lines 894:8-894:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.i8.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i8::post]:
-    Source: 'shared/src/lib.rs', lines 890:8-890:57 -/
+    Source: 'shared/src/lib.rs', lines 895:8-895:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.i8.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -783,14 +783,14 @@ def cbor_decoder.CBORDecoder.i8.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i32_limited::pre]:
-    Source: 'shared/src/lib.rs', lines 917:8-917:46 -/
+    Source: 'shared/src/lib.rs', lines 922:8-922:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.i32_limited.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i32_limited::post]:
-    Source: 'shared/src/lib.rs', lines 918:8-918:57 -/
+    Source: 'shared/src/lib.rs', lines 923:8-923:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.i32_limited.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -812,14 +812,14 @@ def cbor_decoder.CBORDecoder.i32_limited.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_major_argument16::pre]:
-    Source: 'shared/src/lib.rs', lines 930:8-930:46 -/
+    Source: 'shared/src/lib.rs', lines 935:8-935:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.read_major_argument16.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_major_argument16::post]:
-    Source: 'shared/src/lib.rs', lines 931:8-931:57 -/
+    Source: 'shared/src/lib.rs', lines 936:8-936:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.read_major_argument16.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -842,14 +842,14 @@ def cbor_decoder.CBORDecoder.read_major_argument16.spec
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::int_raw::pre]:
-    Source: 'shared/src/lib.rs', lines 959:8-959:46 -/
+    Source: 'shared/src/lib.rs', lines 964:8-964:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.int_raw.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::int_raw::post]:
-    Source: 'shared/src/lib.rs', lines 960:8-960:57 -/
+    Source: 'shared/src/lib.rs', lines 965:8-965:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.int_raw.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -871,14 +871,14 @@ def cbor_decoder.CBORDecoder.int_raw.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::str::pre]:
-    Source: 'shared/src/lib.rs', lines 971:8-971:46 -/
+    Source: 'shared/src/lib.rs', lines 976:8-976:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.str.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::str::post]:
-    Source: 'shared/src/lib.rs', lines 972:8-972:57 -/
+    Source: 'shared/src/lib.rs', lines 977:8-977:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.str.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -899,14 +899,14 @@ def cbor_decoder.CBORDecoder.str.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes::pre]:
-    Source: 'shared/src/lib.rs', lines 984:8-984:46 -/
+    Source: 'shared/src/lib.rs', lines 989:8-989:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.bytes.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes::post]:
-    Source: 'shared/src/lib.rs', lines 985:8-985:57 -/
+    Source: 'shared/src/lib.rs', lines 990:8-990:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.bytes.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -928,7 +928,7 @@ def cbor_decoder.CBORDecoder.bytes.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes_sized::pre]:
-    Source: 'shared/src/lib.rs', lines 997:8-997:46 -/
+    Source: 'shared/src/lib.rs', lines 1002:8-1002:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.bytes_sized.pre
   (self_ : cbor_decoder.CBORDecoder) (expected_size : Std.Usize) :
@@ -937,7 +937,7 @@ def cbor_decoder.CBORDecoder.bytes_sized.pre
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes_sized::post]:
-    Source: 'shared/src/lib.rs', lines 998:8-998:57 -/
+    Source: 'shared/src/lib.rs', lines 1003:8-1003:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.bytes_sized.post
   (self_ : cbor_decoder.CBORDecoder) (expected_size : Std.Usize)
@@ -960,14 +960,14 @@ def cbor_decoder.CBORDecoder.bytes_sized.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::array::pre]:
-    Source: 'shared/src/lib.rs', lines 1009:8-1009:46 -/
+    Source: 'shared/src/lib.rs', lines 1014:8-1014:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.array.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::array::post]:
-    Source: 'shared/src/lib.rs', lines 1010:8-1010:57 -/
+    Source: 'shared/src/lib.rs', lines 1015:8-1015:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.array.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -989,14 +989,14 @@ def cbor_decoder.CBORDecoder.array.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::map::pre]:
-    Source: 'shared/src/lib.rs', lines 1024:8-1024:46 -/
+    Source: 'shared/src/lib.rs', lines 1029:8-1029:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.map.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::map::post]:
-    Source: 'shared/src/lib.rs', lines 1025:8-1025:57 -/
+    Source: 'shared/src/lib.rs', lines 1030:8-1030:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.map.post
   (self_ : cbor_decoder.CBORDecoder)
@@ -1017,14 +1017,14 @@ def cbor_decoder.CBORDecoder.map.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::as_usize::pre]:
-    Source: 'shared/src/lib.rs', lines 1039:8-1039:46 -/
+    Source: 'shared/src/lib.rs', lines 1044:8-1044:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.as_usize.pre
   (self_ : cbor_decoder.CBORDecoder) (b : Std.U8) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::as_usize::post]:
-    Source: 'shared/src/lib.rs', lines 1040:8-1040:57 -/
+    Source: 'shared/src/lib.rs', lines 1045:8-1045:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.as_usize.post
   (self_ : cbor_decoder.CBORDecoder) (b : Std.U8)
@@ -1046,7 +1046,7 @@ def cbor_decoder.CBORDecoder.as_usize.spec (self : cbor_decoder.CBORDecoder)
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::type_of::post]:
-    Source: 'shared/src/lib.rs', lines 1065:8-1065:37 -/
+    Source: 'shared/src/lib.rs', lines 1070:8-1070:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.type_of.post
   (b : Std.U8) (i : Std.U8) : RustM Bool := do
@@ -1061,7 +1061,7 @@ def cbor_decoder.CBORDecoder.type_of.spec (b : Std.U8) : Prop :=
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::info_of::post]:
-    Source: 'shared/src/lib.rs', lines 1071:8-1071:37 -/
+    Source: 'shared/src/lib.rs', lines 1076:8-1076:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.info_of.post
   (b : Std.U8) (i : Std.U8) : RustM Bool := do
@@ -1076,7 +1076,7 @@ def cbor_decoder.CBORDecoder.info_of.spec (b : Std.U8) : Prop :=
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_u8::post]:
-    Source: 'shared/src/lib.rs', lines 1077:8-1077:37 -/
+    Source: 'shared/src/lib.rs', lines 1082:8-1082:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.is_u8.post
   (byte : Std.U8) (b : Bool) : RustM Bool := do
@@ -1091,7 +1091,7 @@ def cbor_decoder.CBORDecoder.is_u8.spec (byte : Std.U8) : Prop :=
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_i8::post]:
-    Source: 'shared/src/lib.rs', lines 1083:8-1083:37 -/
+    Source: 'shared/src/lib.rs', lines 1088:8-1088:37 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.is_i8.post
   (byte : Std.U8) (b : Bool) : RustM Bool := do
@@ -1106,14 +1106,14 @@ def cbor_decoder.CBORDecoder.is_i8.spec (byte : Std.U8) : Prop :=
 
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::pre]:
-    Source: 'shared/src/lib.rs', lines 1088:8-1088:46 -/
+    Source: 'shared/src/lib.rs', lines 1093:8-1093:46 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.pre
   (self_ : cbor_decoder.CBORDecoder) : RustM Bool := do
   cbor_decoder.CBORDecoder.invariant self_
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::post]:
-    Source: 'shared/src/lib.rs', lines 1089:8-1089:57 -/
+    Source: 'shared/src/lib.rs', lines 1094:8-1094:57 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.post
   (self_ : cbor_decoder.CBORDecoder)
