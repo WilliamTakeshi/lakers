@@ -41,6 +41,12 @@ theorem ead.is_valid_ead_value.spec.proof (value : Slice Std.U8) :
   := by sorry
 
 @[spec]
+theorem helpers.encode_info.spec.proof (label : Std.U8)
+  (context : Slice Std.U8) (length : Std.Usize) :
+  helpers.encode_info.spec label context length
+  := by sorry
+
+@[spec]
 theorem
   buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
   : buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec N

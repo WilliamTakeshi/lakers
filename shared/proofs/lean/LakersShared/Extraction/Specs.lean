@@ -73,6 +73,41 @@ def ead.is_valid_ead_value.spec (value : Slice Std.U8) : Prop :=
   ⦃ ⇓ res => ⌜ (ead.is_valid_ead_value.post value res).holds ⌝ ⦄
 
 
+/-- [lakers_shared::helpers::encode_info::pre]:
+    Source: 'shared/src/lib.rs', lines 391:4-391:93 -/
+@[reducible]
+def helpers.encode_info.pre
+  (label : Std.U8) (context : Slice Std.U8) (length : Std.Usize) :
+  RustM Bool
+  := do
+  let i ← core.slice.Slice.len context
+  if i <= consts.MAX_KDF_CONTEXT_LEN
+  then let i1 ← lift (UScalar.cast .Usize core.num.U16.MAX)
+       ok (length <= i1)
+  else ok false
+
+/-- [lakers_shared::helpers::encode_info::post]:
+    Source: 'shared/src/lib.rs', lines 392:4-392:62 -/
+@[reducible]
+def helpers.encode_info.post
+  (label : Std.U8) (context : Slice Std.U8) (length : Std.Usize)
+  (result : buffer.LakeBuffer 312#usize) :
+  RustM Bool
+  := do
+  let i ← buffer.LakeBuffer.impl.len result
+  let i1 ← consts.MAX_INFO_LEN
+  ok (i <= i1)
+
+@[reducible]
+def helpers.encode_info.spec (label : Std.U8) (context : Slice Std.U8)
+  (length : Std.Usize) : Prop :=
+  (helpers.encode_info.pre label context length).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  helpers.encode_info label context length
+  ⦃ ⇓ res =>
+  ⌜ (helpers.encode_info.post label context length res).holds ⌝ ⦄
+
+
 /-- [lakers_shared::buffer::{impl core::default::Default for lakers_shared::buffer::LakeBuffer<N>}::default::post]:
     Source: 'shared/src/buffer.rs', lines 48:4-48:46 -/
 @[reducible]

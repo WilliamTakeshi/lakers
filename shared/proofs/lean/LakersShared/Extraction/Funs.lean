@@ -2331,6 +2331,79 @@ def error.LAKEError.err_code
 @[global_simps, irreducible]
 def error.ErrCode.UNKNOWN_CREDENTIAL : error.ErrCode := 3#i16
 
+/-- [lakers_shared::helpers::encode_info]:
+    Source: 'shared/src/lib.rs', lines 393:4-430:5
+    Visibility: public -/
+def helpers.encode_info
+  (label : Std.U8) (context : Slice Std.U8) (length : Std.Usize) :
+  RustM (buffer.LakeBuffer 312#usize)
+  := do
+  let info ← buffer.LakeBuffer.new 312#usize
+  let i ← core.slice.Slice.len context
+  massert (i <= consts.MAX_KDF_CONTEXT_LEN)
+  let i1 ← lift (UScalar.cast .Usize core.num.U16.MAX)
+  massert (length <= i1)
+  let (r, info1) ← buffer.LakeBuffer.push info label
+  core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r
+  let info2 ←
+    if i < 24#usize
+    then
+      do
+      let i2 ← lift (UScalar.cast .U8 i)
+      let i3 ← lift (i2 ||| consts.CBOR_MAJOR_BYTE_STRING)
+      let (r1, info3) ← buffer.LakeBuffer.push info1 i3
+      core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r1
+      ok info3
+    else
+      do
+      let i2 ← lift (UScalar.cast .Usize core.num.U8.MAX)
+      if i <= i2
+      then
+        let (r1, info3) ←
+          buffer.LakeBuffer.push info1 consts.CBOR_BYTE_STRING
+        core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r1
+        let i3 ← lift (UScalar.cast .U8 i)
+        let (r2, info4) ← buffer.LakeBuffer.push info3 i3
+        core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r2
+        ok info4
+      else
+        let (r1, info3) ←
+          buffer.LakeBuffer.push info1 consts.CBOR_BYTE_STRING_2BYTE_LEN
+        core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r1
+        let i3 ← lift (UScalar.cast .U16 i)
+        let a ← core.num.U16.to_be_bytes i3
+        let s ← core.array.Array.as_slice a
+        let (r2, info4) ← buffer.LakeBuffer.extend_from_slice info3 s
+        core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r2
+        ok info4
+  let (r1, info3) ← buffer.LakeBuffer.extend_from_slice info2 context
+  core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r1
+  if length < 24#usize
+  then
+    let i2 ← lift (UScalar.cast .U8 length)
+    let (r2, info4) ← buffer.LakeBuffer.push info3 i2
+    core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r2
+    ok info4
+  else
+    let i2 ← lift (UScalar.cast .Usize core.num.U8.MAX)
+    if length <= i2
+    then
+      let (r2, info4) ← buffer.LakeBuffer.push info3 consts.CBOR_UINT_1BYTE
+      core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r2
+      let i3 ← lift (UScalar.cast .U8 length)
+      let (r3, info5) ← buffer.LakeBuffer.push info4 i3
+      core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r3
+      ok info5
+    else
+      let (r2, info4) ← buffer.LakeBuffer.push info3 consts.CBOR_UINT_2BYTE
+      core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r2
+      let i3 ← lift (UScalar.cast .U16 length)
+      let a ← core.num.U16.to_be_bytes i3
+      let s ← core.array.Array.as_slice a
+      let (r3, info5) ← buffer.LakeBuffer.extend_from_slice info4 s
+      core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r3
+      ok info5
+
 /-- [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}::from]:
     Source: 'shared/src/lib.rs', lines 786:8-790:9
     Visibility: public -/
