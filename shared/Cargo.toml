@@ -12,7 +12,7 @@ keywords.workspace = true
 categories.workspace = true
 
 [package.metadata.charon]
-exclude = [
+opaque = [
   "{impl core::fmt::*}",
 ]
 

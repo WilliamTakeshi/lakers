@@ -8,3 +8,4 @@ import LakersShared.Verification.Psk
 import LakersShared.Verification.Error
 import LakersShared.Verification.CborDecoder
 import LakersShared.Verification.ConnId
+import LakersShared.Verification.Ead

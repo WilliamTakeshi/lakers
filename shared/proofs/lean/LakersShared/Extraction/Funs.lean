@@ -96,6 +96,14 @@ def buffer.LakeBufferError.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq buffer.LakeBufferError := {
 }
 
+/-- Trait implementation: [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBufferError}]
+    Source: 'shared/src/buffer.rs', lines 23:20-23:25 -/
+@[reducible]
+def buffer.LakeBufferError.Insts.CoreFmtDebug : core.fmt.Debug
+  buffer.LakeBufferError := {
+  fmt := buffer.LakeBufferError.Insts.CoreFmtDebug.fmt
+}
+
 /-- [lakers_shared::buffer::{impl core::cmp::PartialEq<lakers_shared::buffer::LakeBuffer<N>> for lakers_shared::buffer::LakeBuffer<N>}::eq]:
     Source: 'shared/src/buffer.rs', lines 36:9-36:18
     Visibility: public -/
@@ -125,6 +133,14 @@ impl_def buffer.LakeBuffer.Insts.CoreCmpPartialEqLakeBuffer (N : Std.Usize) :
 @[reducible]
 def buffer.LakeBuffer.Insts.CoreMarkerStructuralPartialEq (N : Std.Usize) :
   core.marker.StructuralPartialEq (buffer.LakeBuffer N) := {
+}
+
+/-- Trait implementation: [lakers_shared::buffer::{impl core::fmt::Debug for lakers_shared::buffer::LakeBuffer<N>}]
+    Source: 'shared/src/buffer.rs', lines 36:20-36:25 -/
+@[reducible]
+def buffer.LakeBuffer.Insts.CoreFmtDebug (N : Std.Usize) : core.fmt.Debug
+  (buffer.LakeBuffer N) := {
+  fmt := buffer.LakeBuffer.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::buffer::{impl core::clone::Clone for lakers_shared::buffer::LakeBuffer<N>}::clone]:
@@ -416,6 +432,13 @@ def buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple (N :
     buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from N
 }
 
+/-- Trait implementation: [lakers_shared::conn_id::{impl core::fmt::Debug for lakers_shared::conn_id::ConnId}]
+    Source: 'shared/src/conn_id.rs', lines 9:9-9:14 -/
+@[reducible]
+def conn_id.ConnId.Insts.CoreFmtDebug : core.fmt.Debug conn_id.ConnId := {
+  fmt := conn_id.ConnId.Insts.CoreFmtDebug.fmt
+}
+
 /-- [lakers_shared::conn_id::{impl core::cmp::PartialEq<lakers_shared::conn_id::ConnId> for lakers_shared::conn_id::ConnId}::eq]:
     Source: 'shared/src/conn_id.rs', lines 9:16-9:25
     Visibility: public -/
@@ -560,7 +583,7 @@ def conn_id.ConnId.classify
   | core.option.Option.Some t => ok t
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::invariant]:
-    Source: 'shared/src/lib.rs', lines 1079:8-1081:9
+    Source: 'shared/src/lib.rs', lines 801:8-803:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.invariant
   (self : cbor_decoder.CBORDecoder) : RustM Bool := do
@@ -568,7 +591,7 @@ def cbor_decoder.CBORDecoder.invariant
   ok (self.pos <= i)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::current]:
-    Source: 'shared/src/lib.rs', lines 1144:8-1150:9
+    Source: 'shared/src/lib.rs', lines 866:8-872:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.current
   (self : cbor_decoder.CBORDecoder) :
@@ -583,7 +606,7 @@ def cbor_decoder.CBORDecoder.current
   | core.option.Option.Some b => ok (core.result.Result.Ok b)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_slice]:
-    Source: 'shared/src/lib.rs', lines 1102:8-1112:9
+    Source: 'shared/src/lib.rs', lines 824:8-834:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.read_slice
   (self : cbor_decoder.CBORDecoder) (n : Std.Usize) :
@@ -1075,6 +1098,1153 @@ def consts.ENC_STRUCTURE_PSK_LEN : RustM Std.Usize := do
     Visibility: public -/
 @[global_simps, irreducible] def consts.MAX_EAD_LEN : Std.Usize := 64#usize
 
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::info_of]:
+    Source: 'shared/src/lib.rs', lines 1072:8-1074:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.info_of (b : Std.U8) : RustM Std.U8 := do
+  ok (b &&& 31#u8)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::type_of]:
+    Source: 'shared/src/lib.rs', lines 1066:8-1068:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.type_of (b : Std.U8) : RustM Std.U8 := do
+  ok (b &&& 224#u8)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read]:
+    Source: 'shared/src/lib.rs', lines 812:8-819:9 -/
+def cbor_decoder.CBORDecoder.read
+  (self : cbor_decoder.CBORDecoder) :
+  RustM ((core.result.Result Std.U8 cbor_decoder.CBORError) ×
+    cbor_decoder.CBORDecoder)
+  := do
+  let o ←
+    core.slice.Slice.get (core.Usize.Insts.CoreSliceIndexSliceIndexSliceT
+      Std.U8) self.buf self.pos
+  match o with
+  | core.option.Option.None =>
+    ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self)
+  | core.option.Option.Some b =>
+    let i ← self.pos + 1#usize
+    ok (core.result.Result.Ok b, { self with pos := i })
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::as_usize]:
+    Source: 'shared/src/lib.rs', lines 1046:8-1062:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.as_usize
+  (self : cbor_decoder.CBORDecoder) (b : Std.U8) :
+  RustM ((core.result.Result Std.Usize cbor_decoder.CBORError) ×
+    cbor_decoder.CBORDecoder)
+  := do
+  let ri ← core.ops.range.RangeInclusive.new 0#u8 23#u8
+  let b1 ←
+    core.ops.range.RangeInclusive.contains core.U8.Insts.CoreCmpPartialOrdU8
+      core.U8.Insts.CoreCmpPartialOrdU8 core.U8.Insts.CoreCmpPartialOrdU8 ri b
+  if b1
+  then
+    let i ← core.Usize.Insts.CoreConvertFromU8.from b
+    ok (core.result.Result.Ok i, self)
+  else
+    if 24#u8 = b
+    then
+      let (r, self1) ← cbor_decoder.CBORDecoder.read self
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i ← core.Usize.Insts.CoreConvertFromU8.from val
+        ok (core.result.Result.Ok i, self1)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r1 ←
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError)
+            residual
+        ok (r1, self1)
+    else
+      if 25#u8 = b
+      then
+        let (r, self1) ← cbor_decoder.CBORDecoder.read self
+        let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          let (r1, self2) ← cbor_decoder.CBORDecoder.read self1
+          let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue val1 =>
+            let i ←
+              core.num.U16.from_be_bytes (Array.make 2#usize [ val, val1 ])
+            let value ← core.Usize.Insts.CoreConvertFromU16.from i
+            let i1 ← lift (UScalar.cast .Usize core.num.U8.MAX)
+            if value <= i1
+            then
+              ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError,
+                self2)
+            else ok (core.result.Result.Ok value, self2)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            let r2 ←
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+                Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError)
+                residual
+            ok (r2, self2)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          let r1 ←
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError)
+              residual
+          ok (r1, self1)
+      else
+        ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes]:
+    Source: 'shared/src/lib.rs', lines 987:8-995:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.bytes
+  (self : cbor_decoder.CBORDecoder) :
+  RustM ((core.result.Result (Slice Std.U8) cbor_decoder.CBORError) ×
+    cbor_decoder.CBORDecoder)
+  := do
+  let (r, self1) ← cbor_decoder.CBORDecoder.read self
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i ← cbor_decoder.CBORDecoder.type_of val
+    if consts.CBOR_MAJOR_BYTE_STRING != i
+    then
+      ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
+    else
+      let i1 ← cbor_decoder.CBORDecoder.info_of val
+      if i1 = 31#u8
+      then
+        ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
+      else
+        let (r1, self2) ← cbor_decoder.CBORDecoder.as_usize self1 i1
+        let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue val1 =>
+          cbor_decoder.CBORDecoder.read_slice self2 val1
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          let r2 ←
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              (Slice Std.U8) (core.convert.From.Blanket cbor_decoder.CBORError)
+              residual
+          ok (r2, self2)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (Slice Std.U8) (core.convert.From.Blanket cbor_decoder.CBORError)
+        residual
+    ok (r1, self1)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::finished]:
+    Source: 'shared/src/lib.rs', lines 842:8-844:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.finished
+  (self : cbor_decoder.CBORDecoder) : RustM Bool := do
+  let i ← core.slice.Slice.len self.buf
+  ok (self.pos = i)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::new]:
+    Source: 'shared/src/lib.rs', lines 806:8-808:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.new
+  (bytes : Slice Std.U8) : RustM cbor_decoder.CBORDecoder := do
+  ok { buf := bytes, pos := 0#usize }
+
+/-- [lakers_shared::ead::is_valid_ead_value]:
+    Source: 'shared/src/ead.rs', lines 4:0-11:1 -/
+def ead.is_valid_ead_value (value : Slice Std.U8) : RustM Bool := do
+  let b ← core.slice.Slice.is_empty value
+  if b
+  then ok true
+  else
+    let decoder ← cbor_decoder.CBORDecoder.new value
+    let (r, decoder1) ← cbor_decoder.CBORDecoder.bytes decoder
+    let b1 ← core.result.Result.is_ok r
+    if b1
+    then cbor_decoder.CBORDecoder.finished decoder1
+    else ok false
+
+/-- [lakers_shared::ead::{impl core::clone::Clone for lakers_shared::ead::EADItem}::clone]:
+    Source: 'shared/src/ead.rs', lines 15:9-15:14
+    Visibility: public -/
+def ead.EADItem.Insts.CoreCloneClone.clone
+  (self : ead.EADItem) : RustM ead.EADItem := do
+  let i ← core.U16.Insts.CoreCloneClone.clone self.label
+  let b ← core.Bool.Insts.CoreCloneClone.clone self.is_critical
+  let lb ← buffer.LakeBuffer.Insts.CoreCloneClone.clone self.value
+  ok { label := i, is_critical := b, value := lb }
+
+/-- Trait implementation: [lakers_shared::ead::{impl core::clone::Clone for lakers_shared::ead::EADItem}]
+    Source: 'shared/src/ead.rs', lines 15:9-15:14 -/
+@[reducible]
+impl_def ead.EADItem.Insts.CoreCloneClone : core.clone.Clone ead.EADItem := {
+  clone := ead.EADItem.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    ead.EADItem.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EADItem}]
+    Source: 'shared/src/ead.rs', lines 15:16-15:21 -/
+@[reducible]
+def ead.EADItem.Insts.CoreFmtDebug : core.fmt.Debug ead.EADItem := {
+  fmt := ead.EADItem.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::invariant]:
+    Source: 'shared/src/ead.rs', lines 30:4-32:5
+    Visibility: public -/
+def ead.EADItem.invariant (self : ead.EADItem) : RustM Bool := do
+  let b ← buffer.LakeBuffer.invariant self.value
+  if b
+  then let s ← buffer.LakeBuffer.as_slice self.value
+       ead.is_valid_ead_value s
+  else ok false
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::new]:
+    Source: 'shared/src/ead.rs', lines 35:4-41:5
+    Visibility: public -/
+def ead.EADItem.new : RustM ead.EADItem := do
+  let lb ← buffer.LakeBuffer.new 64#usize
+  ok { label := 0#u16, is_critical := false, value := lb }
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::new_full]:
+    Source: 'shared/src/ead.rs', lines 47:4-83:5
+    Visibility: public -/
+def ead.EADItem.new_full
+  (label : Std.U16) (is_critical : Bool)
+  (value_bytes : core.option.Option (Slice Std.U8)) :
+  RustM (core.result.Result ead.EADItem buffer.LakeBufferError)
+  := do
+  let value ← buffer.LakeBuffer.new 64#usize
+  match value_bytes with
+  | core.option.Option.None =>
+    let b ← ead.EADItem.invariant { label, is_critical, value }
+    if b
+    then ok (core.result.Result.Ok { label, is_critical, value })
+    else ok (core.result.Result.Err buffer.LakeBufferError.SliceTooLong)
+  | core.option.Option.Some value_bytes1 =>
+    let i ← core.slice.Slice.len value_bytes1
+    if i <= 23#usize
+    then
+      let i1 ← lift (UScalar.cast .U8 i)
+      let head ← lift (consts.CBOR_MAJOR_BYTE_STRING ||| i1)
+      let (r, value1) ← buffer.LakeBuffer.push value head
+      core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r
+      let (r1, value2) ←
+        buffer.LakeBuffer.extend_from_slice value1 value_bytes1
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue _ =>
+        let b ← ead.EADItem.invariant { label, is_critical, value := value2 }
+        if b
+        then ok (core.result.Result.Ok { label, is_critical, value := value2 })
+        else ok (core.result.Result.Err buffer.LakeBufferError.SliceTooLong)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          ead.EADItem (core.convert.From.Blanket buffer.LakeBufferError)
+          residual
+    else
+      let i1 ←
+        core.convert.Into.Blanket.into core.Usize.Insts.CoreConvertFromU8
+          core.num.U8.MAX
+      if i <= i1
+      then
+        let head ← lift (consts.CBOR_MAJOR_BYTE_STRING ||| 24#u8)
+        let (r, value1) ← buffer.LakeBuffer.push value head
+        core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r
+        let i2 ← lift (UScalar.cast .U8 i)
+        let (r1, value2) ← buffer.LakeBuffer.push value1 i2
+        core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r1
+        let (r2, value3) ←
+          buffer.LakeBuffer.extend_from_slice value2 value_bytes1
+        let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue _ =>
+          let b ←
+            ead.EADItem.invariant { label, is_critical, value := value3 }
+          if b
+          then
+            ok (core.result.Result.Ok { label, is_critical, value := value3 })
+          else ok (core.result.Result.Err buffer.LakeBufferError.SliceTooLong)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            ead.EADItem (core.convert.From.Blanket buffer.LakeBufferError)
+            residual
+      else
+        let i2 ←
+          core.convert.Into.Blanket.into core.Usize.Insts.CoreConvertFromU16
+            core.num.U16.MAX
+        if i <= i2
+        then
+          let head ← lift (consts.CBOR_MAJOR_BYTE_STRING ||| 25#u8)
+          let (r, value1) ← buffer.LakeBuffer.push value head
+          core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r
+          let i3 ← lift (UScalar.cast .U16 i)
+          let a ← core.num.U16.to_be_bytes i3
+          let s ← core.array.Array.as_slice a
+          let (r1, value2) ← buffer.LakeBuffer.extend_from_slice value1 s
+          core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug
+            r1
+          let (r2, value3) ←
+            buffer.LakeBuffer.extend_from_slice value2 value_bytes1
+          let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+          match cf with
+          | core.ops.control_flow.ControlFlow.Continue _ =>
+            let b ←
+              ead.EADItem.invariant { label, is_critical, value := value3 }
+            if b
+            then
+              ok (core.result.Result.Ok
+                { label, is_critical, value := value3 })
+            else
+              ok (core.result.Result.Err buffer.LakeBufferError.SliceTooLong)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              ead.EADItem (core.convert.From.Blanket buffer.LakeBufferError)
+              residual
+        else ok (core.result.Result.Err buffer.LakeBufferError.SliceTooLong)
+
+/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}]
+    Source: 'shared/src/lib.rs', lines 773:13-773:18 -/
+@[reducible]
+def cbor_decoder.CBORError.Insts.CoreFmtDebug : core.fmt.Debug
+  cbor_decoder.CBORError := {
+  fmt := cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_bytes]:
+    Source: 'shared/src/ead.rs', lines 89:4-102:5
+    Visibility: public -/
+def ead.EADItem.value_bytes
+  (self : ead.EADItem) : RustM (core.option.Option (Slice Std.U8)) := do
+  let slice ← buffer.LakeBuffer.as_slice self.value
+  let b ← core.slice.Slice.is_empty slice
+  if b
+  then ok core.option.Option.None
+  else
+    let decoder ← cbor_decoder.CBORDecoder.new slice
+    let (r, decoder1) ← cbor_decoder.CBORDecoder.bytes decoder
+    let bytes ←
+      core.result.Result.expect cbor_decoder.CBORError.Insts.CoreFmtDebug r
+        (toStr
+        "The value being CBOR bytes is an implicit invariant of the type")
+    let b1 ← cbor_decoder.CBORDecoder.finished decoder1
+    massert b1
+    ok (core.option.Option.Some bytes)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::value_encoded]:
+    Source: 'shared/src/ead.rs', lines 111:4-116:5 -/
+def ead.EADItem.value_encoded (self : ead.EADItem) : RustM (Slice Std.U8) := do
+  let _ ← ead.EADItem.value_bytes self
+  buffer.LakeBuffer.as_slice self.value
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}<'_0>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 161:21-161:51 -/
+def
+  ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : ead.EADItem.encode.closure_5) (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}<'_0>}]
+    Source: 'shared/src/ead.rs', lines 161:21-161:51 -/
+@[reducible]
+def
+  ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce ead.EADItem.encode.closure_5
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#4}<'_0>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 154:25-154:55 -/
+def
+  ead.EADItem.encode.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : ead.EADItem.encode.closure_4) (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#4}<'_0>}]
+    Source: 'shared/src/ead.rs', lines 154:25-154:55 -/
+@[reducible]
+def
+  ead.EADItem.encode.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce ead.EADItem.encode.closure_4
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    ead.EADItem.encode.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#3}<'_0>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 151:25-151:55 -/
+def
+  ead.EADItem.encode.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : ead.EADItem.encode.closure_3) (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#3}<'_0>}]
+    Source: 'shared/src/ead.rs', lines 151:25-151:55 -/
+@[reducible]
+def
+  ead.EADItem.encode.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce ead.EADItem.encode.closure_3
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    ead.EADItem.encode.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#2}<'_0>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 147:25-147:55 -/
+def
+  ead.EADItem.encode.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : ead.EADItem.encode.closure_2) (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#2}<'_0>}]
+    Source: 'shared/src/ead.rs', lines 147:25-147:55 -/
+@[reducible]
+def
+  ead.EADItem.encode.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce ead.EADItem.encode.closure_2
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    ead.EADItem.encode.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#1}<'_0>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 144:25-144:55 -/
+def
+  ead.EADItem.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : ead.EADItem.encode.closure_1) (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#1}<'_0>}]
+    Source: 'shared/src/ead.rs', lines 144:25-144:55 -/
+@[reducible]
+def
+  ead.EADItem.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce ead.EADItem.encode.closure_1
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    ead.EADItem.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 140:25-140:55 -/
+def
+  ead.EADItem.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : ead.EADItem.encode.closure) (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure}<'_0>}]
+    Source: 'shared/src/ead.rs', lines 140:25-140:55 -/
+@[reducible]
+def
+  ead.EADItem.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce ead.EADItem.encode.closure buffer.LakeBufferError
+  error.LAKEError := {
+  call_once :=
+    ead.EADItem.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode]:
+    Source: 'shared/src/ead.rs', lines 123:4-164:5
+    Visibility: public -/
+def ead.EADItem.encode
+  (self : ead.EADItem) :
+  RustM (core.result.Result (buffer.LakeBuffer 64#usize) error.LAKEError)
+  := do
+  let output ← buffer.LakeBuffer.new 64#usize
+  let argument_value ←
+    if self.is_critical
+    then core.num.U16.saturating_sub self.label 1#u16
+    else ok self.label
+  let head ←
+    if self.is_critical
+    then consts.CBOR_MAJOR_NEGATIVE
+    else consts.CBOR_MAJOR_UNSIGNED
+  if argument_value <= 23#u16
+  then
+    let i ← lift (UScalar.cast .U8 argument_value)
+    let i1 ← lift (head ||| i)
+    let (r, output1) ← buffer.LakeBuffer.push output i1
+    let r1 ←
+      core.result.Result.map_err
+        ead.EADItem.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+        r ()
+    let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue _ =>
+      let ead_1_value ← ead.EADItem.value_encoded self
+      let (r2, output2) ←
+        buffer.LakeBuffer.extend_from_slice output1 ead_1_value
+      let r3 ←
+        core.result.Result.map_err
+          ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+          r2 ()
+      let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue _ =>
+        ok (core.result.Result.Ok output2)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+          error.LAKEError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+        error.LAKEError) residual
+  else
+    let i ← lift (UScalar.cast .U16 core.num.U8.MAX)
+    if argument_value <= i
+    then
+      let i1 ← lift (head ||| 24#u8)
+      let (r, output1) ← buffer.LakeBuffer.push output i1
+      let r1 ←
+        core.result.Result.map_err
+          ead.EADItem.encode.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+          r ()
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue _ =>
+        let i2 ← lift (UScalar.cast .U8 argument_value)
+        let (r2, output2) ← buffer.LakeBuffer.push output1 i2
+        let r3 ←
+          core.result.Result.map_err
+            ead.EADItem.encode.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+            r2 ()
+        let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue _ =>
+          let ead_1_value ← ead.EADItem.value_encoded self
+          let (r4, output3) ←
+            buffer.LakeBuffer.extend_from_slice output2 ead_1_value
+          let r5 ←
+            core.result.Result.map_err
+              ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+              r4 ()
+          let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r5
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue _ =>
+            ok (core.result.Result.Ok output3)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+              error.LAKEError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+            error.LAKEError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+          error.LAKEError) residual
+    else
+      let i1 ← lift (head ||| 25#u8)
+      let (r, output1) ← buffer.LakeBuffer.push output i1
+      let r1 ←
+        core.result.Result.map_err
+          ead.EADItem.encode.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+          r ()
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue _ =>
+        let a ← core.num.U16.to_be_bytes argument_value
+        let s ← core.array.Array.as_slice a
+        let (r2, output2) ← buffer.LakeBuffer.extend_from_slice output1 s
+        let r3 ←
+          core.result.Result.map_err
+            ead.EADItem.encode.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+            r2 ()
+        let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue _ =>
+          let ead_1_value ← ead.EADItem.value_encoded self
+          let (r4, output3) ←
+            buffer.LakeBuffer.extend_from_slice output2 ead_1_value
+          let r5 ←
+            core.result.Result.map_err
+              ead.EADItem.encode.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+              r4 ()
+          let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r5
+          match cf2 with
+          | core.ops.control_flow.ControlFlow.Continue _ =>
+            ok (core.result.Result.Ok output3)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+              error.LAKEError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+            error.LAKEError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (buffer.LakeBuffer 64#usize) (core.convert.From.Blanket
+          error.LAKEError) residual
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::label]:
+    Source: 'shared/src/ead.rs', lines 171:4-173:5
+    Visibility: public -/
+def ead.EADItem.impl.label (self : ead.EADItem) : RustM Std.U16 := do
+  ok self.label
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::is_critical]:
+    Source: 'shared/src/ead.rs', lines 176:4-178:5
+    Visibility: public -/
+def ead.EADItem.impl.is_critical (self : ead.EADItem) : RustM Bool := do
+  ok self.is_critical
+
+/-- [lakers_shared::ead::{impl core::clone::Clone for lakers_shared::ead::EadItems}::clone]:
+    Source: 'shared/src/ead.rs', lines 233:9-233:14
+    Visibility: public -/
+def ead.EadItems.Insts.CoreCloneClone.clone
+  (self : ead.EadItems) : RustM ead.EadItems := do
+  let a ←
+    core.Array.Insts.CoreCloneClone.clone
+      (core.option.Option.Insts.CoreCloneClone
+      ead.EADItem.Insts.CoreCloneClone) self.items
+  ok { items := a }
+
+/-- Trait implementation: [lakers_shared::ead::{impl core::clone::Clone for lakers_shared::ead::EadItems}]
+    Source: 'shared/src/ead.rs', lines 233:9-233:14 -/
+@[reducible]
+impl_def ead.EadItems.Insts.CoreCloneClone : core.clone.Clone ead.EadItems := {
+  clone := ead.EadItems.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    ead.EadItems.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EadItems}]
+    Source: 'shared/src/ead.rs', lines 233:16-233:21 -/
+@[reducible]
+def ead.EadItems.Insts.CoreFmtDebug : core.fmt.Debug ead.EadItems := {
+  fmt := ead.EadItems.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::ead::{impl core::iter::traits::iterator::Iterator<&'a lakers_shared::ead::EADItem> for lakers_shared::ead::EadItemsIter<'a>}::next]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 251:8-253:9
+    Visibility: public -/
+@[rust_loop_body]
+def
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop.body
+  (a : Array (core.option.Option ead.EADItem) 4#usize) (i : Std.Usize) :
+  RustM (ControlFlow Std.Usize Std.Usize)
+  := do
+  if i < consts.MAX_EAD_ITEMS
+  then
+    let o ← Array.index_usize a i
+    let b ← core.option.Option.is_none o
+    if b
+    then let i1 ← i + 1#usize
+         ok (cont i1)
+    else ok (done i)
+  else ok (done i)
+
+/-- [lakers_shared::ead::{impl core::iter::traits::iterator::Iterator<&'a lakers_shared::ead::EADItem> for lakers_shared::ead::EadItemsIter<'a>}::next]: loop 0:
+    Source: 'shared/src/ead.rs', lines 251:8-253:9
+    Visibility: public -/
+@[rust_loop]
+def
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop
+  (a : Array (core.option.Option ead.EADItem) 4#usize) (i : Std.Usize) :
+  RustM Std.Usize
+  := do
+  loop
+    (fun i1 =>
+      ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop.body
+      a i1)
+    i
+
+/-- [lakers_shared::ead::{impl core::iter::traits::iterator::Iterator<&'a lakers_shared::ead::EADItem> for lakers_shared::ead::EadItemsIter<'a>}::next]:
+    Source: 'shared/src/ead.rs', lines 250:4-261:5
+    Visibility: public -/
+def ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next
+  (self : ead.EadItemsIter) :
+  RustM ((core.option.Option ead.EADItem) × ead.EadItemsIter)
+  := do
+  let i ←
+    ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next_loop
+      self.items self.pos
+  if i < consts.MAX_EAD_ITEMS
+  then
+    let o ← Array.index_usize self.items i
+    let item ← core.option.Option.as_ref o
+    let i1 ← i + 1#usize
+    ok (item, { self with pos := i1 })
+  else ok (core.option.Option.None, { self with pos := i })
+
+/-- Trait implementation: [lakers_shared::ead::{impl core::iter::traits::iterator::Iterator<&'a lakers_shared::ead::EADItem> for lakers_shared::ead::EadItemsIter<'a>}]
+    Source: 'shared/src/ead.rs', lines 246:0-262:1 -/
+@[reducible]
+def ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem :
+  core.iter.traits.iterator.Iterator ead.EadItemsIter ead.EADItem := {
+  next :=
+    ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next
+}
+
+/-- [lakers_shared::ead::{impl core::iter::traits::collect::IntoIterator<&'a lakers_shared::ead::EADItem, lakers_shared::ead::EadItemsIter<'a>> for &'a lakers_shared::ead::EadItems}::into_iter]:
+    Source: 'shared/src/ead.rs', lines 271:4-276:5
+    Visibility: public -/
+def
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter
+  (self : ead.EadItems) : RustM ead.EadItemsIter := do
+  ok { items := self.items, pos := 0#usize }
+
+/-- Trait implementation: [lakers_shared::ead::{impl core::iter::traits::collect::IntoIterator<&'a lakers_shared::ead::EADItem, lakers_shared::ead::EadItemsIter<'a>> for &'a lakers_shared::ead::EadItems}]
+    Source: 'shared/src/ead.rs', lines 265:0-277:1 -/
+@[reducible]
+def
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter
+  : core.iter.traits.collect.IntoIterator ead.EadItems ead.EADItem
+  ead.EadItemsIter := {
+  iteratorIteratorInst :=
+    ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem
+  into_iter :=
+    SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::invariant]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 283:8-291:5
+    Visibility: public -/
+@[rust_loop_body]
+def ead.EadItems.invariant_loop.body
+  (self : ead.EadItems) (iter : core.ops.range.Range Std.Usize) :
+  RustM (ControlFlow (core.ops.range.Range Std.Usize) Bool)
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done true)
+  | core.option.Option.Some i =>
+    let o1 ← Array.index_usize self.items i
+    match o1 with
+    | core.option.Option.None => ok (cont iter1)
+    | core.option.Option.Some item =>
+      let b ← ead.EADItem.invariant item
+      if b
+      then ok (cont iter1)
+      else ok (done false)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::invariant]: loop 0:
+    Source: 'shared/src/ead.rs', lines 283:8-291:5
+    Visibility: public -/
+@[rust_loop]
+def ead.EadItems.invariant_loop
+  (iter : core.ops.range.Range Std.Usize) (self : ead.EadItems) :
+  RustM Bool
+  := do
+  loop
+    (fun iter1 => ead.EadItems.invariant_loop.body self iter1)
+    iter
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::invariant]:
+    Source: 'shared/src/ead.rs', lines 282:4-291:5
+    Visibility: public -/
+@[reducible]
+def ead.EadItems.invariant (self : ead.EadItems) : RustM Bool := do
+  ead.EadItems.invariant_loop
+    { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnMut<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}::call_mut]:
+    Source: 'shared/src/ead.rs', lines 296:40-296:48 -/
+def
+  ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem.call_mut
+  (c : ead.EadItems.new.closure) (tupled_args : Std.Usize) :
+  RustM ((core.option.Option ead.EADItem) × ead.EadItems.new.closure)
+  := do
+  ok (core.option.Option.None, c)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnOnce<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}::call_once]:
+    Source: 'shared/src/ead.rs', lines 296:40-296:48 -/
+def
+  ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem.call_once
+  (c : ead.EadItems.new.closure) (i : Std.Usize) :
+  RustM (core.option.Option ead.EADItem)
+  := do
+  let (o, _) ←
+    ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem.call_mut
+      c i
+  ok o
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnOnce<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}]
+    Source: 'shared/src/ead.rs', lines 296:40-296:48 -/
+@[reducible]
+def ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem
+  : core.ops.function.FnOnce ead.EadItems.new.closure Std.Usize
+  (core.option.Option ead.EADItem) := {
+  call_once :=
+    ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem.call_once
+}
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{impl core::ops::function::FnMut<(usize,), core::option::Option<lakers_shared::ead::EADItem>> for lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}}]
+    Source: 'shared/src/ead.rs', lines 296:40-296:48 -/
+@[reducible]
+def ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem
+  : core.ops.function.FnMut ead.EadItems.new.closure Std.Usize
+  (core.option.Option ead.EADItem) := {
+  FnOnceInst :=
+    ead.EadItems.new.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionEADItem
+  call_mut :=
+    ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem.call_mut
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new]:
+    Source: 'shared/src/ead.rs', lines 294:4-298:5
+    Visibility: public -/
+def ead.EadItems.new : RustM ead.EadItems := do
+  let a ←
+    core.array.from_fn 4#usize
+      ead.EadItems.new.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionEADItem
+      ()
+  ok { items := a }
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 304:8-311:5
+    Visibility: public -/
+@[rust_loop_body]
+def ead.EadItems.try_push_loop.body
+  (self : ead.EadItems) (item : ead.EADItem)
+  (iter : core.ops.range.Range Std.Usize) :
+  RustM (ControlFlow (core.ops.range.Range Std.Usize) ((core.result.Result Unit
+    ead.EADItem) × ead.EadItems))
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done (core.result.Result.Err item, self))
+  | core.option.Option.Some i =>
+    let o1 ← Array.index_usize self.items i
+    let b ← core.option.Option.is_none o1
+    if b
+    then
+      let a ← Array.update self.items i (core.option.Option.Some item)
+      ok (done (core.result.Result.Ok (), { items := a }))
+    else ok (cont iter1)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push]: loop 0:
+    Source: 'shared/src/ead.rs', lines 304:8-311:5
+    Visibility: public -/
+@[rust_loop]
+def ead.EadItems.try_push_loop
+  (iter : core.ops.range.Range Std.Usize) (self : ead.EadItems)
+  (item : ead.EADItem) :
+  RustM ((core.result.Result Unit ead.EADItem) × ead.EadItems)
+  := do
+  loop
+    (fun iter1 => ead.EadItems.try_push_loop.body self item iter1)
+    iter
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::try_push]:
+    Source: 'shared/src/ead.rs', lines 302:4-311:5
+    Visibility: public -/
+@[reducible]
+def ead.EadItems.try_push
+  (self : ead.EadItems) (item : ead.EADItem) :
+  RustM ((core.result.Result Unit ead.EADItem) × ead.EadItems)
+  := do
+  ead.EadItems.try_push_loop
+    { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self item
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::iter]:
+    Source: 'shared/src/ead.rs', lines 314:4-316:5
+    Visibility: public -/
+def ead.EadItems.iter (self : ead.EadItems) : RustM ead.EadItemsIter := do
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter
+    self
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}<'_0, '_1>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 325:50-325:67 -/
+def
+  ead.EadItems.processed_critical_items.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool.call_once
+  (c : ead.EadItems.processed_critical_items.closure)
+  (tupled_args : ead.EADItem) :
+  RustM Bool
+  := do
+  ok tupled_args.is_critical
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}<'_0, '_1>}]
+    Source: 'shared/src/ead.rs', lines 325:50-325:67 -/
+@[reducible]
+def
+  ead.EadItems.processed_critical_items.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool
+  : core.ops.function.FnOnce ead.EadItems.processed_critical_items.closure
+  ead.EADItem Bool := {
+  call_once :=
+    ead.EadItems.processed_critical_items.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 324:8-330:5
+    Visibility: public -/
+@[rust_loop_body]
+def ead.EadItems.processed_critical_items_loop.body
+  (self : ead.EadItems) (iter : core.ops.range.Range Std.Usize) :
+  RustM (ControlFlow (core.ops.range.Range Std.Usize) (core.result.Result Unit
+    error.LAKEError))
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done (core.result.Result.Ok ()))
+  | core.option.Option.Some i =>
+    let o1 ← Array.index_usize self.items i
+    let o2 ← core.option.Option.as_ref o1
+    let b ←
+      core.option.Option.is_some_and
+        ead.EadItems.processed_critical_items.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool
+        o2 ()
+    if b
+    then ok (done (core.result.Result.Err error.LAKEError.EADUnprocessable))
+    else ok (cont iter1)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items]: loop 0:
+    Source: 'shared/src/ead.rs', lines 324:8-330:5
+    Visibility: public -/
+@[rust_loop]
+def ead.EadItems.processed_critical_items_loop
+  (iter : core.ops.range.Range Std.Usize) (self : ead.EadItems) :
+  RustM (core.result.Result Unit error.LAKEError)
+  := do
+  loop
+    (fun iter1 => ead.EadItems.processed_critical_items_loop.body self iter1)
+    iter
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items]:
+    Source: 'shared/src/ead.rs', lines 323:4-330:5
+    Visibility: public -/
+@[reducible]
+def ead.EadItems.processed_critical_items
+  (self : ead.EadItems) : RustM (core.result.Result Unit error.LAKEError) := do
+  ead.EadItems.processed_critical_items_loop
+    { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}<'_0, '_1, '_2>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 340:50-340:70 -/
+def
+  ead.EadItems.pop_by_label.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool.call_once
+  (c : ead.EadItems.pop_by_label.closure) (tupled_args : ead.EADItem) :
+  RustM Bool
+  := do
+  ok (tupled_args.label = c)
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{impl core::ops::function::FnOnce<(&'_1 lakers_shared::ead::EADItem,), bool> for lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}<'_0, '_1, '_2>}]
+    Source: 'shared/src/ead.rs', lines 340:50-340:70 -/
+@[reducible]
+def
+  ead.EadItems.pop_by_label.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool
+  : core.ops.function.FnOnce ead.EadItems.pop_by_label.closure ead.EADItem Bool
+  := {
+  call_once :=
+    ead.EadItems.pop_by_label.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 339:8-345:5
+    Visibility: public -/
+@[rust_loop_body]
+def ead.EadItems.pop_by_label_loop.body
+  (self : ead.EadItems) (label : Std.U16)
+  (iter : core.ops.range.Range Std.Usize) :
+  RustM (ControlFlow (core.ops.range.Range Std.Usize) ((core.option.Option
+    ead.EADItem) × ead.EadItems))
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done (core.option.Option.None, self))
+  | core.option.Option.Some i =>
+    let o1 ← Array.index_usize self.items i
+    let o2 ← core.option.Option.as_ref o1
+    let b ←
+      core.option.Option.is_some_and
+        ead.EadItems.pop_by_label.closure.Insts.CoreOpsFunctionFnOnceTupleShared1EADItemBool
+        o2 label
+    if b
+    then
+      let (o3, index_mut_back) ← Array.index_mut_usize self.items i
+      let (o4, o5) ← core.option.Option.take o3
+      let a := index_mut_back o5
+      ok (done (o4, { items := a }))
+    else ok (cont iter1)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label]: loop 0:
+    Source: 'shared/src/ead.rs', lines 339:8-345:5
+    Visibility: public -/
+@[rust_loop]
+def ead.EadItems.pop_by_label_loop
+  (iter : core.ops.range.Range Std.Usize) (self : ead.EadItems)
+  (label : Std.U16) :
+  RustM ((core.option.Option ead.EADItem) × ead.EadItems)
+  := do
+  loop
+    (fun iter1 => ead.EadItems.pop_by_label_loop.body self label iter1)
+    iter
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label]:
+    Source: 'shared/src/ead.rs', lines 337:4-345:5
+    Visibility: public -/
+@[reducible]
+def ead.EadItems.pop_by_label
+  (self : ead.EadItems) (label : Std.U16) :
+  RustM ((core.option.Option ead.EADItem) × ead.EadItems)
+  := do
+  ead.EadItems.pop_by_label_loop
+    { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self label
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 352:8-356:9
+    Visibility: public -/
+@[rust_loop_body]
+def ead.EadItems.len_loop.body
+  (self : ead.EadItems) (iter : core.ops.range.Range Std.Usize)
+  (count : Std.Usize) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize) Std.Usize)
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done count)
+  | core.option.Option.Some i =>
+    let o1 ← Array.index_usize self.items i
+    let b ← core.option.Option.is_some o1
+    if b
+    then let count1 ← count + 1#usize
+         ok (cont (iter1, count1))
+    else ok (cont (iter1, count))
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len]: loop 0:
+    Source: 'shared/src/ead.rs', lines 352:8-356:9
+    Visibility: public -/
+@[rust_loop]
+def ead.EadItems.len_loop
+  (iter : core.ops.range.Range Std.Usize) (self : ead.EadItems)
+  (count : Std.Usize) :
+  RustM Std.Usize
+  := do
+  loop
+    (fun (iter1, count1) => ead.EadItems.len_loop.body self iter1 count1)
+    (iter, count)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::len]:
+    Source: 'shared/src/ead.rs', lines 350:4-358:5
+    Visibility: public -/
+@[reducible]
+def ead.EadItems.len (self : ead.EadItems) : RustM Std.Usize := do
+  ead.EadItems.len_loop { start := 0#usize, «end» := consts.MAX_EAD_ITEMS }
+    self 0#usize
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::is_empty]:
+    Source: 'shared/src/ead.rs', lines 363:4-365:5
+    Visibility: public -/
+def ead.EadItems.is_empty (self : ead.EadItems) : RustM Bool := do
+  let i ← ead.EadItems.len self
+  ok (i = 0#usize)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}<'_0, '_1, N>}::call_once]:
+    Source: 'shared/src/ead.rs', lines 378:29-378:59 -/
+def
+  ead.EadItems.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  {N : Std.Usize} (c : ead.EadItems.encode.closure N)
+  (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.EadTooLongError
+
+/-- Trait implementation: [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}<'_0, '_1, N>}]
+    Source: 'shared/src/ead.rs', lines 378:29-378:59 -/
+@[reducible]
+def
+  ead.EadItems.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  (N : Std.Usize) : core.ops.function.FnOnce (ead.EadItems.encode.closure N)
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    ead.EadItems.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode]: loop body 0:
+    Source: 'shared/src/ead.rs', lines 373:8-382:5
+    Visibility: public -/
+@[rust_loop_body]
+def ead.EadItems.encode_loop.body
+  {N : Std.Usize} (self : ead.EadItems) (iter : core.ops.range.Range Std.Usize)
+  (output : buffer.LakeBuffer N) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) × (buffer.LakeBuffer
+    N)) ((core.result.Result Unit error.LAKEError) × (buffer.LakeBuffer N)))
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done (core.result.Result.Ok (), output))
+  | core.option.Option.Some i =>
+    let o1 ← Array.index_usize self.items i
+    match o1 with
+    | core.option.Option.None => ok (cont (iter1, output))
+    | core.option.Option.Some ead_item =>
+      let r ← ead.EADItem.encode ead_item
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let s ← buffer.LakeBuffer.as_slice val
+        let (r1, output1) ← buffer.LakeBuffer.extend_from_slice output s
+        let r2 ←
+          core.result.Result.map_err
+            (ead.EadItems.encode.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+            N) r1 ()
+        let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+        match cf1 with
+        | core.ops.control_flow.ControlFlow.Continue _ =>
+          ok (cont (iter1, output1))
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          let r3 ←
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              Unit (core.convert.From.Blanket error.LAKEError) residual
+          ok (done (r3, output1))
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r1 ←
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            Unit (core.convert.From.Blanket error.LAKEError) residual
+        ok (done (r1, output))
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode]: loop 0:
+    Source: 'shared/src/ead.rs', lines 373:8-382:5
+    Visibility: public -/
+@[rust_loop]
+def ead.EadItems.encode_loop
+  {N : Std.Usize} (iter : core.ops.range.Range Std.Usize) (self : ead.EadItems)
+  (output : buffer.LakeBuffer N) :
+  RustM ((core.result.Result Unit error.LAKEError) × (buffer.LakeBuffer N))
+  := do
+  loop
+    (fun (iter1, output1) => ead.EadItems.encode_loop.body self iter1 output1)
+    (iter, output)
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode]:
+    Source: 'shared/src/ead.rs', lines 372:4-382:5
+    Visibility: public -/
+@[reducible]
+def ead.EadItems.encode
+  {N : Std.Usize} (self : ead.EadItems) (output : buffer.LakeBuffer N) :
+  RustM ((core.result.Result Unit error.LAKEError) × (buffer.LakeBuffer N))
+  := do
+  ead.EadItems.encode_loop
+    { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } self output
+
 /-- [lakers_shared::error::{impl core::cmp::PartialEq<lakers_shared::error::LAKEError> for lakers_shared::error::LAKEError}::eq]:
     Source: 'shared/src/error.rs', lines 1:9-1:18
     Visibility: public -/
@@ -1099,6 +2269,13 @@ impl_def error.LAKEError.Insts.CoreCmpPartialEqLAKEError : core.cmp.PartialEq
 @[reducible]
 def error.LAKEError.Insts.CoreMarkerStructuralPartialEq :
   core.marker.StructuralPartialEq error.LAKEError := {
+}
+
+/-- Trait implementation: [lakers_shared::error::{impl core::fmt::Debug for lakers_shared::error::LAKEError}]
+    Source: 'shared/src/error.rs', lines 1:20-1:25 -/
+@[reducible]
+def error.LAKEError.Insts.CoreFmtDebug : core.fmt.Debug error.LAKEError := {
+  fmt := error.LAKEError.Insts.CoreFmtDebug.fmt
 }
 
 /-- [lakers_shared::error::{lakers_shared::error::ErrCode}::ACCESS_DENIED]
@@ -1150,22 +2327,30 @@ def error.LAKEError.err_code
 def error.ErrCode.UNKNOWN_CREDENTIAL : error.ErrCode := 3#i16
 
 /-- [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}::from]:
-    Source: 'shared/src/lib.rs', lines 1059:8-1063:9
+    Source: 'shared/src/lib.rs', lines 781:8-785:9
     Visibility: public -/
 def error.LAKEError.Insts.CoreConvertFromCBORError.from
   (error1 : cbor_decoder.CBORError) : RustM error.LAKEError := do
   ok error.LAKEError.ParsingError
 
 /-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}]
-    Source: 'shared/src/lib.rs', lines 1057:4-1064:5 -/
+    Source: 'shared/src/lib.rs', lines 779:4-786:5 -/
 @[reducible]
 def error.LAKEError.Insts.CoreConvertFromCBORError : core.convert.From
   error.LAKEError cbor_decoder.CBORError := {
   «from» := error.LAKEError.Insts.CoreConvertFromCBORError.from
 }
 
+/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
+    Source: 'shared/src/lib.rs', lines 792:13-792:18 -/
+@[reducible]
+def cbor_decoder.CBORDecoder.Insts.CoreFmtDebug : core.fmt.Debug
+  cbor_decoder.CBORDecoder := {
+  fmt := cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
+}
+
 /-- [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}::clone]:
-    Source: 'shared/src/lib.rs', lines 1070:20-1070:25
+    Source: 'shared/src/lib.rs', lines 792:20-792:25
     Visibility: public -/
 def cbor_decoder.CBORDecoder.Insts.CoreCloneClone.clone
   (self : cbor_decoder.CBORDecoder) : RustM cbor_decoder.CBORDecoder := do
@@ -1174,7 +2359,7 @@ def cbor_decoder.CBORDecoder.Insts.CoreCloneClone.clone
   ok { buf := s, pos := i }
 
 /-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
-    Source: 'shared/src/lib.rs', lines 1070:20-1070:25 -/
+    Source: 'shared/src/lib.rs', lines 792:20-792:25 -/
 @[reducible]
 impl_def cbor_decoder.CBORDecoder.Insts.CoreCloneClone : core.clone.Clone
   cbor_decoder.CBORDecoder := {
@@ -1183,47 +2368,15 @@ impl_def cbor_decoder.CBORDecoder.Insts.CoreCloneClone : core.clone.Clone
     cbor_decoder.CBORDecoder.Insts.CoreCloneClone
 }
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::new]:
-    Source: 'shared/src/lib.rs', lines 1084:8-1086:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.new
-  (bytes : Slice Std.U8) : RustM cbor_decoder.CBORDecoder := do
-  ok { buf := bytes, pos := 0#usize }
-
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read]:
-    Source: 'shared/src/lib.rs', lines 1090:8-1097:9 -/
-def cbor_decoder.CBORDecoder.read
-  (self : cbor_decoder.CBORDecoder) :
-  RustM ((core.result.Result Std.U8 cbor_decoder.CBORError) ×
-    cbor_decoder.CBORDecoder)
-  := do
-  let o ←
-    core.slice.Slice.get (core.Usize.Insts.CoreSliceIndexSliceIndexSliceT
-      Std.U8) self.buf self.pos
-  match o with
-  | core.option.Option.None =>
-    ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self)
-  | core.option.Option.Some b =>
-    let i ← self.pos + 1#usize
-    ok (core.result.Result.Ok b, { self with pos := i })
-
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::position]:
-    Source: 'shared/src/lib.rs', lines 1115:8-1117:9
+    Source: 'shared/src/lib.rs', lines 837:8-839:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.position
   (self : cbor_decoder.CBORDecoder) : RustM Std.Usize := do
   ok self.pos
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::finished]:
-    Source: 'shared/src/lib.rs', lines 1120:8-1122:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.finished
-  (self : cbor_decoder.CBORDecoder) : RustM Bool := do
-  let i ← core.slice.Slice.len self.buf
-  ok (self.pos = i)
-
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::ensure_finished]:
-    Source: 'shared/src/lib.rs', lines 1125:8-1131:9
+    Source: 'shared/src/lib.rs', lines 847:8-853:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.ensure_finished
   (self : cbor_decoder.CBORDecoder) :
@@ -1235,7 +2388,7 @@ def cbor_decoder.CBORDecoder.ensure_finished
   else ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::remaining_buffer]:
-    Source: 'shared/src/lib.rs', lines 1134:8-1140:9
+    Source: 'shared/src/lib.rs', lines 856:8-862:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.remaining_buffer
   (self : cbor_decoder.CBORDecoder) :
@@ -1251,7 +2404,7 @@ def cbor_decoder.CBORDecoder.remaining_buffer
   | core.option.Option.Some buffer1 => ok (core.result.Result.Ok buffer1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::u8]:
-    Source: 'shared/src/lib.rs', lines 1155:8-1165:9
+    Source: 'shared/src/lib.rs', lines 877:8-887:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.u8
   (self : cbor_decoder.CBORDecoder) :
@@ -1281,7 +2434,7 @@ def cbor_decoder.CBORDecoder.u8
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i8]:
-    Source: 'shared/src/lib.rs', lines 1170:8-1193:9
+    Source: 'shared/src/lib.rs', lines 892:8-915:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.i8
   (self : cbor_decoder.CBORDecoder) :
@@ -1363,20 +2516,8 @@ def cbor_decoder.CBORDecoder.i8
         Std.I8 (core.convert.From.Blanket cbor_decoder.CBORError) residual
     ok (r1, self1)
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::info_of]:
-    Source: 'shared/src/lib.rs', lines 1350:8-1352:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.info_of (b : Std.U8) : RustM Std.U8 := do
-  ok (b &&& 31#u8)
-
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::type_of]:
-    Source: 'shared/src/lib.rs', lines 1344:8-1346:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.type_of (b : Std.U8) : RustM Std.U8 := do
-  ok (b &&& 224#u8)
-
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_major_argument16]:
-    Source: 'shared/src/lib.rs', lines 1215:8-1235:9 -/
+    Source: 'shared/src/lib.rs', lines 937:8-957:9 -/
 def cbor_decoder.CBORDecoder.read_major_argument16
   (self : cbor_decoder.CBORDecoder) :
   RustM ((core.result.Result (Std.U8 × Std.U16) cbor_decoder.CBORError) ×
@@ -1569,7 +2710,7 @@ def cbor_decoder.CBORDecoder.read_major_argument16
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i32_limited]:
-    Source: 'shared/src/lib.rs', lines 1198:8-1206:9
+    Source: 'shared/src/lib.rs', lines 920:8-928:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.i32_limited
   (self : cbor_decoder.CBORDecoder) :
@@ -1598,7 +2739,7 @@ def cbor_decoder.CBORDecoder.i32_limited
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::int_raw]:
-    Source: 'shared/src/lib.rs', lines 1240:8-1247:9
+    Source: 'shared/src/lib.rs', lines 962:8-969:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.int_raw
   (self : cbor_decoder.CBORDecoder) :
@@ -1632,74 +2773,8 @@ def cbor_decoder.CBORDecoder.int_raw
         Std.U8 (core.convert.From.Blanket cbor_decoder.CBORError) residual
     ok (r1, self1)
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::as_usize]:
-    Source: 'shared/src/lib.rs', lines 1324:8-1340:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.as_usize
-  (self : cbor_decoder.CBORDecoder) (b : Std.U8) :
-  RustM ((core.result.Result Std.Usize cbor_decoder.CBORError) ×
-    cbor_decoder.CBORDecoder)
-  := do
-  let ri ← core.ops.range.RangeInclusive.new 0#u8 23#u8
-  let b1 ←
-    core.ops.range.RangeInclusive.contains core.U8.Insts.CoreCmpPartialOrdU8
-      core.U8.Insts.CoreCmpPartialOrdU8 core.U8.Insts.CoreCmpPartialOrdU8 ri b
-  if b1
-  then
-    let i ← core.Usize.Insts.CoreConvertFromU8.from b
-    ok (core.result.Result.Ok i, self)
-  else
-    if 24#u8 = b
-    then
-      let (r, self1) ← cbor_decoder.CBORDecoder.read self
-      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-      match cf with
-      | core.ops.control_flow.ControlFlow.Continue val =>
-        let i ← core.Usize.Insts.CoreConvertFromU8.from val
-        ok (core.result.Result.Ok i, self1)
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        let r1 ←
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-            Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError)
-            residual
-        ok (r1, self1)
-    else
-      if 25#u8 = b
-      then
-        let (r, self1) ← cbor_decoder.CBORDecoder.read self
-        let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-        match cf with
-        | core.ops.control_flow.ControlFlow.Continue val =>
-          let (r1, self2) ← cbor_decoder.CBORDecoder.read self1
-          let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
-          match cf1 with
-          | core.ops.control_flow.ControlFlow.Continue val1 =>
-            let i ←
-              core.num.U16.from_be_bytes (Array.make 2#usize [ val, val1 ])
-            let value ← core.Usize.Insts.CoreConvertFromU16.from i
-            let i1 ← lift (UScalar.cast .Usize core.num.U8.MAX)
-            if value <= i1
-            then
-              ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError,
-                self2)
-            else ok (core.result.Result.Ok value, self2)
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            let r2 ←
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-                Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError)
-                residual
-            ok (r2, self2)
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          let r1 ←
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-              Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError)
-              residual
-          ok (r1, self1)
-      else
-        ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self)
-
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::str]:
-    Source: 'shared/src/lib.rs', lines 1252:8-1260:9
+    Source: 'shared/src/lib.rs', lines 974:8-982:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.str
   (self : cbor_decoder.CBORDecoder) :
@@ -1738,48 +2813,8 @@ def cbor_decoder.CBORDecoder.str
         residual
     ok (r1, self1)
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes]:
-    Source: 'shared/src/lib.rs', lines 1265:8-1273:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.bytes
-  (self : cbor_decoder.CBORDecoder) :
-  RustM ((core.result.Result (Slice Std.U8) cbor_decoder.CBORError) ×
-    cbor_decoder.CBORDecoder)
-  := do
-  let (r, self1) ← cbor_decoder.CBORDecoder.read self
-  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let i ← cbor_decoder.CBORDecoder.type_of val
-    if consts.CBOR_MAJOR_BYTE_STRING != i
-    then
-      ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
-    else
-      let i1 ← cbor_decoder.CBORDecoder.info_of val
-      if i1 = 31#u8
-      then
-        ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
-      else
-        let (r1, self2) ← cbor_decoder.CBORDecoder.as_usize self1 i1
-        let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
-        match cf1 with
-        | core.ops.control_flow.ControlFlow.Continue val1 =>
-          cbor_decoder.CBORDecoder.read_slice self2 val1
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          let r2 ←
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-              (Slice Std.U8) (core.convert.From.Blanket cbor_decoder.CBORError)
-              residual
-          ok (r2, self2)
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    let r1 ←
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-        (Slice Std.U8) (core.convert.From.Blanket cbor_decoder.CBORError)
-        residual
-    ok (r1, self1)
-
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes_sized]:
-    Source: 'shared/src/lib.rs', lines 1278:8-1285:9
+    Source: 'shared/src/lib.rs', lines 1000:8-1007:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.bytes_sized
   (self : cbor_decoder.CBORDecoder) (expected_size : Std.Usize) :
@@ -1803,7 +2838,7 @@ def cbor_decoder.CBORDecoder.bytes_sized
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::array]:
-    Source: 'shared/src/lib.rs', lines 1290:8-1300:9
+    Source: 'shared/src/lib.rs', lines 1012:8-1022:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.array
   (self : cbor_decoder.CBORDecoder) :
@@ -1842,7 +2877,7 @@ def cbor_decoder.CBORDecoder.array
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::map]:
-    Source: 'shared/src/lib.rs', lines 1305:8-1315:9
+    Source: 'shared/src/lib.rs', lines 1027:8-1037:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.map
   (self : cbor_decoder.CBORDecoder) :
@@ -1881,7 +2916,7 @@ def cbor_decoder.CBORDecoder.map
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_u8]:
-    Source: 'shared/src/lib.rs', lines 1356:8-1358:9
+    Source: 'shared/src/lib.rs', lines 1078:8-1080:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.is_u8 (byte : Std.U8) : RustM Bool := do
   if byte >= consts.CBOR_UINT_1BYTE_START
@@ -1889,7 +2924,7 @@ def cbor_decoder.CBORDecoder.is_u8 (byte : Std.U8) : RustM Bool := do
   else ok false
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_i8]:
-    Source: 'shared/src/lib.rs', lines 1362:8-1364:9
+    Source: 'shared/src/lib.rs', lines 1084:8-1086:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.is_i8 (byte : Std.U8) : RustM Bool := do
   if byte >= consts.CBOR_NEG_INT_1BYTE_START
@@ -1897,7 +2932,7 @@ def cbor_decoder.CBORDecoder.is_i8 (byte : Std.U8) : RustM Bool := do
   else ok false
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{impl core::ops::function::FnOnce<(u16,), core::option::Option<u16>> for lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}<'a, '_1, '_2>}::call_once]:
-    Source: 'shared/src/lib.rs', lines 1413:42-1413:86 -/
+    Source: 'shared/src/lib.rs', lines 1135:42-1135:86 -/
 def
   cbor_decoder.CBORDecoder.any_as_encoded.closure.Insts.CoreOpsFunctionFnOnceTupleU16OptionU16.call_once
   (c : cbor_decoder.CBORDecoder.any_as_encoded.closure) (tupled_args : Std.U16)
@@ -1907,7 +2942,7 @@ def
   core.num.U16.checked_add c tupled_args
 
 /-- Trait implementation: [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{impl core::ops::function::FnOnce<(u16,), core::option::Option<u16>> for lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}<'a, '_1, '_2>}]
-    Source: 'shared/src/lib.rs', lines 1413:42-1413:86 -/
+    Source: 'shared/src/lib.rs', lines 1135:42-1135:86 -/
 @[reducible]
 def
   cbor_decoder.CBORDecoder.any_as_encoded.closure.Insts.CoreOpsFunctionFnOnceTupleU16OptionU16
@@ -1918,7 +2953,7 @@ def
 }
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded]: loop body 0:
-    Source: 'shared/src/lib.rs', lines 1:0-1422:9
+    Source: 'shared/src/lib.rs', lines 1:0-1144:9
     Visibility: public -/
 @[rust_loop_body]
 def cbor_decoder.CBORDecoder.any_as_encoded_loop.body
@@ -2037,7 +3072,7 @@ def cbor_decoder.CBORDecoder.any_as_encoded_loop.body
     else ok (cont (iter1, self, remaining_items))
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded]: loop 0:
-    Source: 'shared/src/lib.rs', lines 1:0-1422:9
+    Source: 'shared/src/lib.rs', lines 1:0-1144:9
     Visibility: public -/
 @[rust_loop]
 def cbor_decoder.CBORDecoder.any_as_encoded_loop
@@ -2053,7 +3088,7 @@ def cbor_decoder.CBORDecoder.any_as_encoded_loop
     (iter, self, remaining_items)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded]:
-    Source: 'shared/src/lib.rs', lines 1373:8-1422:9
+    Source: 'shared/src/lib.rs', lines 1095:8-1144:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.any_as_encoded
   (self : cbor_decoder.CBORDecoder) :
@@ -2109,5 +3144,12 @@ def psk.BufferPsk.new_from_slice
     Visibility: public -/
 def psk.BufferPsk.as_slice (self : psk.BufferPsk) : RustM (Slice Std.U8) := do
   buffer.LakeBuffer.as_slice self.inner
+
+/-- Trait implementation: [lakers_shared::psk::{impl core::fmt::Debug for lakers_shared::psk::BufferPsk}]
+    Source: 'shared/src/psk.rs', lines 55:0-59:1 -/
+@[reducible]
+def psk.BufferPsk.Insts.CoreFmtDebug : core.fmt.Debug psk.BufferPsk := {
+  fmt := psk.BufferPsk.Insts.CoreFmtDebug.fmt
+}
 
 end lakers_shared

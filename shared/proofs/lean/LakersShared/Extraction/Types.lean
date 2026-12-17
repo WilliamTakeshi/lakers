@@ -55,18 +55,26 @@ inductive conn_id.ConnIdType where
 | ByteString : Std.U8 → conn_id.ConnIdType
 
 /-- [lakers_shared::cbor_decoder::CBORDecoder]
-    Source: 'shared/src/lib.rs', lines 1071:4-1074:5
+    Source: 'shared/src/lib.rs', lines 793:4-796:5
     Visibility: public -/
 structure cbor_decoder.CBORDecoder where
   buf : Slice Std.U8
   pos : Std.Usize
 
 /-- [lakers_shared::cbor_decoder::CBORError]
-    Source: 'shared/src/lib.rs', lines 1052:4-1054:5
+    Source: 'shared/src/lib.rs', lines 774:4-776:5
     Visibility: public -/
 @[discriminant isize]
 inductive cbor_decoder.CBORError where
 | DecodingError : cbor_decoder.CBORError
+
+/-- [lakers_shared::ead::EADItem]
+    Source: 'shared/src/ead.rs', lines 16:0-25:1
+    Visibility: public -/
+structure ead.EADItem where
+  label : Std.U16
+  is_critical : Bool
+  value : buffer.LakeBuffer 64#usize
 
 /-- [lakers_shared::error::LAKEError]
     Source: 'shared/src/error.rs', lines 3:0-38:1
@@ -90,6 +98,69 @@ inductive error.LAKEError where
 | SigningFailed : error.LAKEError
 | SignatureVerificationFailed : error.LAKEError
 
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#5}]
+    Source: 'shared/src/ead.rs', lines 161:21-161:51 -/
+@[reducible]
+def ead.EADItem.encode.closure_5 := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#4}]
+    Source: 'shared/src/ead.rs', lines 154:25-154:55 -/
+@[reducible]
+def ead.EADItem.encode.closure_4 := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#3}]
+    Source: 'shared/src/ead.rs', lines 151:25-151:55 -/
+@[reducible]
+def ead.EADItem.encode.closure_3 := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#2}]
+    Source: 'shared/src/ead.rs', lines 147:25-147:55 -/
+@[reducible]
+def ead.EADItem.encode.closure_2 := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure#1}]
+    Source: 'shared/src/ead.rs', lines 144:25-144:55 -/
+@[reducible]
+def ead.EADItem.encode.closure_1 := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EADItem}::encode::{closure}]
+    Source: 'shared/src/ead.rs', lines 140:25-140:55 -/
+@[reducible]
+def ead.EADItem.encode.closure := Unit
+
+/-- [lakers_shared::ead::EadItems]
+    Source: 'shared/src/ead.rs', lines 234:0-236:1
+    Visibility: public -/
+structure ead.EadItems where
+  items : Array (core.option.Option ead.EADItem) 4#usize
+
+/-- [lakers_shared::ead::EadItemsIter]
+    Source: 'shared/src/ead.rs', lines 240:0-243:1
+    Visibility: public -/
+structure ead.EadItemsIter where
+  items : Array (core.option.Option ead.EADItem) 4#usize
+  pos : Std.Usize
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::new::{closure}]
+    Source: 'shared/src/ead.rs', lines 296:40-296:48 -/
+@[reducible]
+def ead.EadItems.new.closure := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::processed_critical_items::{closure}]
+    Source: 'shared/src/ead.rs', lines 325:50-325:67 -/
+@[reducible]
+def ead.EadItems.processed_critical_items.closure := Unit
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::pop_by_label::{closure}]
+    Source: 'shared/src/ead.rs', lines 340:50-340:70 -/
+@[reducible]
+def ead.EadItems.pop_by_label.closure := Std.U16
+
+/-- [lakers_shared::ead::{lakers_shared::ead::EadItems}::encode::{closure}]
+    Source: 'shared/src/ead.rs', lines 378:29-378:59 -/
+@[reducible]
+def ead.EadItems.encode.closure (N : Std.Usize) := Unit
+
 /-- [lakers_shared::error::ErrCode]
     Source: 'shared/src/error.rs', lines 81:0-81:28
     Visibility: public -/
@@ -97,7 +168,7 @@ inductive error.LAKEError where
 def error.ErrCode := Std.I16
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}]
-    Source: 'shared/src/lib.rs', lines 1413:42-1413:86 -/
+    Source: 'shared/src/lib.rs', lines 1135:42-1135:86 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.closure := Std.U16
 
