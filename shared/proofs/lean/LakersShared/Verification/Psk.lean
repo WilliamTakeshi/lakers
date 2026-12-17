@@ -46,6 +46,6 @@ theorem psk.BufferPsk.as_slice.spec.proof (self : psk.BufferPsk) :
   := by
   unfold psk.BufferPsk.as_slice.spec psk.BufferPsk.as_slice
   hax_mvcgen [psk.BufferPsk.invariant, buffer.LakeBuffer.invariant, core.slice.Slice.len]
-  all_goals grind
+  grind
 
 end lakers_shared

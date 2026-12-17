@@ -40,7 +40,7 @@ theorem conn_id.ConnIdType.length.spec.proof (self : conn_id.ConnIdType) :
   := by
   unfold conn_id.ConnIdType.length.spec conn_id.ConnIdType.length
   hax_mvcgen
-  all_goals scalar_tac
+  scalar_tac
 
 theorem conn_id.ConnId.invariant.spec.proof (self : conn_id.ConnId) :
   conn_id.ConnId.invariant.spec self
@@ -65,7 +65,7 @@ theorem conn_id.ConnId.index_zero_ok (self : conn_id.ConnId) :
     ∃ b, Array.index_usize self 0#usize = ok b := by
   apply Hax.triple_noThrow_exists_ok (Q := fun _ => ⌜True⌝)
   hax_mvcgen
-  all_goals grind
+  grind
 
 theorem conn_id.ConnId.invariant.byte (self : conn_id.ConnId) (b : Std.U8)
     (h : (conn_id.ConnId.invariant self).holds) (hb : Array.index_usize self 0#usize = ok b) :

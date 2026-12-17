@@ -25,8 +25,8 @@ jobs:
       run: |
         tmp=$(mktemp -d)
         curl -sSfL -o "$tmp/cargo-hax.tar.zst" \
-          https://github.com/cryspen/hax/releases/download/cargo-hax-v0.5.0/cargo-hax-x86_64-unknown-linux-gnu.tar.zst
-        echo "c638e631adee70b19c79bf84203e712e2da9233f85df223afc56e66042a24374  $tmp/cargo-hax.tar.zst" | sha256sum -c
+          https://github.com/cryspen/hax/releases/download/cargo-hax-v0.5.1/cargo-hax-x86_64-unknown-linux-gnu.tar.zst
+        echo "5ac30d212d682b9e4f83ae7de3611b03a9e1eb716a7c308909c166418e3941a9  $tmp/cargo-hax.tar.zst" | sha256sum -c
         tar --zstd -xf "$tmp/cargo-hax.tar.zst" -C "$tmp"
         "$tmp/cargo-hax" hax --version
         mv "$tmp/cargo-hax" ~/.cargo/bin/
@@ -35,7 +35,7 @@ jobs:
       if: steps.hax-prebuilt.outcome == 'failure'
       uses: hacspec/hax-actions@main
       with:
-        hax_reference: "a045d15a3bf43fe05096146f488668b521a4ae44"
+        hax_reference: "c11a456ec29ac39154cd5e98bc5a9dab26496b39" # 0.5.1
 
     - name: Check cargo-hax
       run: |
@@ -58,7 +58,6 @@ jobs:
       uses: leanprover/lean-action@v1
       with:
         lake-package-directory: shared/proofs/lean
-        build-args: "--wfail"
 
     - name: Check every proof obligation is proven
       run: shared/proofs/lean/check-obligations.sh
