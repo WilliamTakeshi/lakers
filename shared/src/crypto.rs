@@ -30,6 +30,11 @@ const COSE_ALG_ES256: i128 = -7;
 /// The SUITES_I list will contain:
 /// - the selected suite at the last position
 /// - an ordered list of preferred suites in the first positions
+#[hax_lib::requires(supported_suites.invariant())]
+#[hax_lib::ensures(|r| match r {
+    Ok(b) => b.invariant(),
+    Err(_) => true,
+})]
 pub fn prepare_suites_i(
     supported_suites: &LakeBuffer<MAX_SUITES_LEN>,
     selected_suite: u8,
@@ -46,6 +51,7 @@ pub fn prepare_suites_i(
 }
 
 /// Returns the list of cryptographic suites supported by this crate.
+#[hax_lib::ensures(|r| r.invariant())]
 pub fn supported_suites() -> LakeBuffer<MAX_SUITES_LEN> {
     LakeBuffer::<MAX_SUITES_LEN>::new_from_slice(&[LAKESuite::CipherSuite2 as u8])
         .expect("the slice is of a length that always fits")
@@ -54,6 +60,7 @@ pub fn supported_suites() -> LakeBuffer<MAX_SUITES_LEN> {
 /// Calculates a SHA-256 hash from a slice.
 ///
 /// Use [`Sha256`] when the message is not already available in a single slice.
+#[hax_lib::exclude]
 pub fn sha256_digest(crypto: &mut impl Cal, message: &[u8]) -> BytesHashLen {
     let mut hash = Sha256::new(crypto);
     hash.update(message);
@@ -61,15 +68,14 @@ pub fn sha256_digest(crypto: &mut impl Cal, message: &[u8]) -> BytesHashLen {
 }
 
 /// A SHA-256 hash calculation that is fed incrementally.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub struct Sha256<'a, C: Cal> {
     hash: &'a mut HashProviderOf<C>,
     state: HashStateOf<C>,
 }
 
-#[hax_lib::attributes]
+#[hax_lib::exclude]
 impl<'a, C: Cal> Sha256<'a, C> {
-    #[hax_lib::opaque]
     pub fn new(crypto: &'a mut C) -> Self {
         let alg = HashAlgorithmOf::<C>::from_ni_id(1).expect("cal must support sha-256");
         let hash = crypto.hash();
@@ -77,12 +83,10 @@ impl<'a, C: Cal> Sha256<'a, C> {
         Self { hash, state }
     }
 
-    #[hax_lib::opaque]
     pub fn update(&mut self, data: &[u8]) {
         self.hash.update(&mut self.state, data);
     }
 
-    #[hax_lib::opaque]
     pub fn finalize(self) -> BytesHashLen {
         self.hash
             .finalize(self.state)
@@ -92,11 +96,12 @@ impl<'a, C: Cal> Sha256<'a, C> {
     }
 }
 
+#[hax_lib::exclude]
 fn hmac_sha256_algorithm<C: Cal>() -> HmacAlgorithmOf<C> {
     HmacAlgorithmOf::<C>::from_cose_number(5).expect("cal must support hmac-sha-256")
 }
 
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn hkdf_expand<C: Cal>(crypto: &mut C, prk: &BytesHashLen, info: &[u8], result: &mut [u8]) {
     crypto
         .hmac()
@@ -104,7 +109,7 @@ pub fn hkdf_expand<C: Cal>(crypto: &mut C, prk: &BytesHashLen, info: &[u8], resu
         .expect("output length fits within 255 * hashlen");
 }
 
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn hkdf_extract<C: Cal>(crypto: &mut C, salt: &BytesHashLen, ikm: &[u8]) -> BytesHashLen {
     crypto
         .hmac()
@@ -115,12 +120,13 @@ pub fn hkdf_extract<C: Cal>(crypto: &mut C, salt: &BytesHashLen, ikm: &[u8]) -> 
         .expect("hmac-sha-256 output is exactly 32 bytes")
 }
 
+#[hax_lib::exclude]
 fn aes_ccm_16_64_128_algorithm<C: Cal>() -> AeadAlgorithmOf<C> {
     AeadAlgorithmOf::<C>::from_cose_number(10).expect("cal must support aes-ccm-16-64-128")
 }
 
 /// Encrypts `plaintext` with AES-CCM-16-64-128, and returns it followed by the authentication tag.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
     crypto: &mut C,
     key: &BytesCcmKeyLen,
@@ -149,7 +155,7 @@ pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
 ///
 /// Returns an error if `ciphertext` is shorter than the tag, or if the plaintext exceeds the
 /// output buffer `N`.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn aes_ccm_decrypt<C: Cal, const N: usize>(
     crypto: &mut C,
     key: &BytesCcmKeyLen,
@@ -176,11 +182,12 @@ pub fn aes_ccm_decrypt<C: Cal, const N: usize>(
     Ok(buffer)
 }
 
+#[hax_lib::exclude]
 fn p256_algorithm<C: Cal>() -> DhAlgorithmOf<C> {
     DhAlgorithmOf::<C>::from_cose_ecdh(COSE_CRV_P256).expect("cal must support ecdh p-256")
 }
 
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn p256_ecdh<C: Cal>(
     crypto: &mut C,
     private_key: &BytesP256ElemLen,
@@ -206,7 +213,7 @@ pub fn p256_ecdh<C: Cal>(
 }
 
 /// Generates a P-256 key pair, and returns the private key and the x coordinate of the public key.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn p256_generate_key_pair<C: Cal>(crypto: &mut C) -> (BytesP256ElemLen, BytesP256ElemLen) {
     let dh = crypto.dh();
     let visible_secret = dh.generate_visible(p256_algorithm::<C>());
@@ -225,6 +232,7 @@ pub fn p256_generate_key_pair<C: Cal>(crypto: &mut C) -> (BytesP256ElemLen, Byte
     (private_key, public_key)
 }
 
+#[hax_lib::exclude]
 fn signature_algorithm<C: Cal>(suite: LAKESuite) -> Result<SignAlgorithmOf<C>, LAKEError> {
     let cose_alg = match suite {
         LAKESuite::CipherSuite2 => COSE_ALG_ES256,
@@ -236,7 +244,7 @@ fn signature_algorithm<C: Cal>(suite: LAKESuite) -> Result<SignAlgorithmOf<C>, L
 ///
 /// Returns [`LAKEError::UnsupportedCipherSuite`] if the [`Cal`] does not implement that
 /// algorithm, and [`LAKEError::SigningFailed`] if `private_key` is not a valid key for it.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn import_signing_key<C: Cal>(
     crypto: &mut C,
     suite: LAKESuite,
@@ -253,7 +261,7 @@ pub fn import_signing_key<C: Cal>(
 /// Signs `message` with the algorithm that `private_key` was imported for.
 ///
 /// Returns [`LAKEError::SigningFailed`] if the signature does not fit `N` bytes.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn sign<C: Cal, const N: usize>(
     crypto: &mut C,
     private_key: &SignSecretKeyOf<C>,
@@ -276,7 +284,7 @@ pub fn sign<C: Cal, const N: usize>(
 /// Returns [`LAKEError::UnsupportedCipherSuite`] if the [`Cal`] does not implement that
 /// algorithm, and [`LAKEError::SignatureVerificationFailed`] if the signature does not verify, or
 /// if the signature or the public key are not well formed.
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 pub fn verify_signature<C: Cal>(
     crypto: &mut C,
     suite: LAKESuite,
@@ -296,7 +304,7 @@ pub fn verify_signature<C: Cal>(
     }
 }
 
-#[hax_lib::opaque]
+#[hax_lib::exclude]
 fn verify_ec2_x_only<C: Cal, const COMPRESSED_LEN: usize>(
     sign: &mut SignProviderOf<C>,
     alg: SignAlgorithmOf<C>,
@@ -324,6 +332,7 @@ fn verify_ec2_x_only<C: Cal, const COMPRESSED_LEN: usize>(
     Err(LAKEError::SignatureVerificationFailed)
 }
 
+#[hax_lib::exclude]
 pub fn get_random_byte(crypto: &mut impl TryCryptoRng) -> u8 {
     let mut byte = [0u8; 1];
     crypto
