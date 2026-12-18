@@ -434,23 +434,40 @@ mod helpers {
 mod lake_parser {
     use super::*;
 
+    #[hax_lib::ensures(|r| match r {
+        Ok(eads) => eads.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_eads(buffer: &[u8]) -> Result<EadItems, LAKEError> {
         let mut count = 0;
         let mut cursor = 0;
         let mut eads = EadItems::new();
 
+        let mut error = None;
+
         for _ in 0..MAX_EAD_ITEMS {
-            if !buffer[cursor..].is_empty() {
-                let (item, consumed) = parse_single_ead(&buffer[cursor..])?;
-                eads.items[count] = Some(item);
-                count += 1;
-                cursor += consumed;
+            if error.is_none() && !buffer[cursor..].is_empty() {
+                match parse_single_ead(&buffer[cursor..]) {
+                    Ok((item, consumed)) => {
+                        eads.items[count] = Some(item);
+                        count += 1;
+                        cursor += consumed;
+                    }
+                    Err(e) => error = Some(e),
+                }
             }
         }
 
-        Ok(eads)
+        match error {
+            Some(e) => Err(e),
+            None => Ok(eads),
+        }
     }
 
+    #[hax_lib::ensures(|r| match r {
+        Ok((item, consumed)) => consumed <= input.len() && item.invariant(),
+        Err(_) => true,
+    })]
     fn parse_single_ead(input: &[u8]) -> Result<(EADItem, usize), LAKEError> {
         let mut decoder = CBORDecoder::new(input);
         let label = decoder.i32_limited().map_err(|_| LAKEError::ParsingError)?;
@@ -483,10 +500,18 @@ mod lake_parser {
             is_critical,
             value: ead_value,
         };
+        if !item.invariant() {
+            return Err(LAKEError::ParsingError);
+        }
 
         Ok((item, position))
     }
 
+    #[hax_lib::requires(decoder.invariant())]
+    #[hax_lib::ensures(|r| match r {
+        Ok((suites, decoder)) => suites.invariant() && decoder.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_suites_i(
         mut decoder: CBORDecoder,
     ) -> Result<(LakeBuffer<MAX_SUITES_LEN>, CBORDecoder), LAKEError> {
@@ -506,10 +531,17 @@ mod lake_parser {
                 let write_range = suites_i
                     .extend_reserve(received_suites_i_len)
                     .or(Err(LAKEError::ParsingError))?;
+                let mut result = Ok(());
                 #[allow(deprecated, reason = "hax complains about mutable references in loops")]
                 for i in write_range {
-                    suites_i.content[i] = decoder.u8()?;
+                    if result.is_ok() {
+                        match decoder.u8() {
+                            Ok(b) => suites_i.content[i] = b,
+                            Err(e) => result = Err(e),
+                        }
+                    }
                 }
+                result?;
                 Ok((suites_i, decoder))
             } else {
                 Err(LAKEError::ParsingError)
@@ -519,6 +551,8 @@ mod lake_parser {
         }
     }
 
+    #[hax_lib::requires(rcvd_message_1.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_message_1(
         rcvd_message_1: &BufferMessage1,
     ) -> Result<
@@ -544,11 +578,9 @@ mod lake_parser {
 
             // if there is still more to parse, the rest will be the EADs
             if rcvd_message_1.len() > decoder.position() {
-                let ead_res = parse_eads(decoder.remaining_buffer()?);
-                if let Ok(ead_buffer) = ead_res {
-                    Ok((method, suites_i, g_x, c_i, ead_buffer))
-                } else {
-                    Err(ead_res.unwrap_err())
+                match parse_eads(decoder.remaining_buffer()?) {
+                    Ok(ead_buffer) => Ok((method, suites_i, g_x, c_i, ead_buffer)),
+                    Err(e) => Err(e),
                 }
             } else if decoder.finished() {
                 Ok((method, suites_i, g_x, c_i, EadItems::new()))
@@ -560,6 +592,8 @@ mod lake_parser {
         }
     }
 
+    #[hax_lib::requires(rcvd_message_2.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_message_2(
         rcvd_message_2: &BufferMessage2,
     ) -> Result<(BytesP256ElemLen, BufferCiphertext2), LAKEError> {
@@ -594,6 +628,8 @@ mod lake_parser {
 
     /// Decode a message consisting of a single CBOR byte string (message_3, message_4, or the PSK
     /// inner CIPHERTEXT_3B). Returns `ParsingError` unless `msg` is exactly one definite-length bstr.
+    #[hax_lib::requires(msg.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_bstr_message(msg: &LakeMessageBuffer) -> Result<&[u8], LAKEError> {
         let mut decoder = CBORDecoder::new(msg.as_slice());
         let ciphertext = decoder.bytes()?;
@@ -601,6 +637,8 @@ mod lake_parser {
         Ok(ciphertext)
     }
 
+    #[hax_lib::requires(rcvd_message_3.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn parse_message_3(
         rcvd_message_3: &BufferMessage3,
     ) -> Result<BufferCiphertext3, LAKEError> {
@@ -609,6 +647,8 @@ mod lake_parser {
         BufferCiphertext3::new_from_slice(ciphertext_3a).map_err(|_| LAKEError::ParsingError)
     }
 
+    #[hax_lib::requires(plaintext_2.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_2(
         plaintext_2: &BufferCiphertext2,
     ) -> Result<(ConnId, IdCred, BytesMac2, EadItems), LAKEError> {
@@ -617,6 +657,8 @@ mod lake_parser {
         Ok((c_r, id_cred_r, mac_2, ead_2))
     }
 
+    #[hax_lib::requires(plaintext_2.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_2_sig(
         plaintext_2: &BufferCiphertext2,
         suite: LAKESuite,
@@ -628,6 +670,8 @@ mod lake_parser {
         Ok((c_r, id_cred_r, signature_2, ead_2))
     }
 
+    #[hax_lib::requires(plaintext_2.invariant())]
+    #[hax_lib::ensures(|_| true)]
     fn decode_plaintext_2_sized(
         plaintext_2: &BufferCiphertext2,
         sig_or_mac_len: usize,
@@ -644,11 +688,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_2.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead2_buffer) = ead_res {
-                Ok((c_r, id_cred_r, sig_or_mac_2, ead2_buffer))
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead2_buffer) => Ok((c_r, id_cred_r, sig_or_mac_2, ead2_buffer)),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok((c_r, id_cred_r, sig_or_mac_2, EadItems::new()))
@@ -657,6 +699,8 @@ mod lake_parser {
         }
     }
 
+    #[hax_lib::requires(plaintext_2.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_2_psk(
         plaintext_2: &BufferCiphertext2,
     ) -> Result<(ConnId, EadItems), LAKEError> {
@@ -667,11 +711,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_2.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead2_buffer) = ead_res {
-                Ok((c_r, ead2_buffer))
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead2_buffer) => Ok((c_r, ead2_buffer)),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok((c_r, EadItems::new()))
@@ -680,6 +722,8 @@ mod lake_parser {
         }
     }
 
+    #[hax_lib::requires(plaintext_3.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_3(
         plaintext_3: &BufferPlaintext3,
     ) -> Result<(IdCred, BytesMac3, EadItems), LAKEError> {
@@ -688,6 +732,8 @@ mod lake_parser {
         Ok((id_cred_i, mac_3, ead_3))
     }
 
+    #[hax_lib::requires(plaintext_3.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_3_sig(
         plaintext_3: &BufferPlaintext3,
         suite: LAKESuite,
@@ -699,6 +745,8 @@ mod lake_parser {
         Ok((id_cred_i, signature_3, ead_3))
     }
 
+    #[hax_lib::requires(plaintext_3.invariant())]
+    #[hax_lib::ensures(|_| true)]
     fn decode_plaintext_3_sized(
         plaintext_3: &BufferPlaintext3,
         sig_or_mac_len: usize,
@@ -713,11 +761,9 @@ mod lake_parser {
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_3.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead3_buffer) = ead_res {
-                Ok((id_cred_i, sig_or_mac_3, ead3_buffer))
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead3_buffer) => Ok((id_cred_i, sig_or_mac_3, ead3_buffer)),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok((id_cred_i, sig_or_mac_3, EadItems::new()))
@@ -726,17 +772,17 @@ mod lake_parser {
         }
     }
 
+    #[hax_lib::requires(plaintext_3.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_3_psk(plaintext_3: &BufferPlaintext3) -> Result<EadItems, LAKEError> {
         trace!("Enter decode_plaintext_3");
         let decoder = CBORDecoder::new(plaintext_3.as_slice());
 
         // if there is still more to parse, the rest will be the EADs
         if plaintext_3.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead3_buffer) = ead_res {
-                Ok(ead3_buffer)
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead3_buffer) => Ok(ead3_buffer),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok(EadItems::new())
@@ -744,6 +790,8 @@ mod lake_parser {
             Err(LAKEError::ParsingError)
         }
     }
+    #[hax_lib::requires(plaintext_3.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_3a(plaintext_3: &BufferPlaintext3) -> Result<&[u8], LAKEError> {
         trace!("Enter decode_plaintext_3");
         let mut decoder = CBORDecoder::new(plaintext_3.as_slice());
@@ -752,16 +800,16 @@ mod lake_parser {
         Ok(id_cred)
     }
 
+    #[hax_lib::requires(plaintext_4.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn decode_plaintext_4(plaintext_4: &BufferPlaintext4) -> Result<EadItems, LAKEError> {
         trace!("Enter decode_plaintext_4");
         let decoder = CBORDecoder::new(plaintext_4.as_slice());
 
         if plaintext_4.len() > decoder.position() {
-            let ead_res = parse_eads(decoder.remaining_buffer()?);
-            if let Ok(ead_4_buffer) = ead_res {
-                Ok(ead_4_buffer)
-            } else {
-                Err(ead_res.unwrap_err())
+            match parse_eads(decoder.remaining_buffer()?) {
+                Ok(ead_4_buffer) => Ok(ead_4_buffer),
+                Err(e) => Err(e),
             }
         } else if decoder.finished() {
             Ok(EadItems::new())

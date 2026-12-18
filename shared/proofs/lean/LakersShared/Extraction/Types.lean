@@ -55,14 +55,14 @@ inductive conn_id.ConnIdType where
 | ByteString : Std.U8 → conn_id.ConnIdType
 
 /-- [lakers_shared::cbor_decoder::CBORDecoder]
-    Source: 'shared/src/lib.rs', lines 798:4-801:5
+    Source: 'shared/src/lib.rs', lines 846:4-849:5
     Visibility: public -/
 structure cbor_decoder.CBORDecoder where
   buf : Slice Std.U8
   pos : Std.Usize
 
 /-- [lakers_shared::cbor_decoder::CBORError]
-    Source: 'shared/src/lib.rs', lines 779:4-781:5
+    Source: 'shared/src/lib.rs', lines 827:4-829:5
     Visibility: public -/
 @[discriminant isize]
 inductive cbor_decoder.CBORError where
@@ -282,9 +282,56 @@ def ead.EadItems.encode.closure (N : Std.Usize) := Unit
 @[reducible]
 def error.ErrCode := Std.I16
 
+/-- [lakers_shared::LAKESuite]
+    Source: 'shared/src/lib.rs', lines 132:0-136:1
+    Visibility: public -/
+@[discriminant isize [2]]
+inductive LAKESuite where
+| CipherSuite2 : LAKESuite
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{closure#2}]
+    Source: 'shared/src/lib.rs', lines 499:25-499:52 -/
+@[reducible]
+def lake_parser.parse_single_ead.closure_2 := Unit
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{closure#1}]
+    Source: 'shared/src/lib.rs', lines 484:29-484:56 -/
+@[reducible]
+def lake_parser.parse_single_ead.closure_1 := Unit
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{closure}]
+    Source: 'shared/src/lib.rs', lines 473:50-473:77 -/
+@[reducible]
+def lake_parser.parse_single_ead.closure := Unit
+
+/-- [lakers_shared::lake_parser::parse_message_3::{closure}]
+    Source: 'shared/src/lib.rs', lines 647:65-647:92 -/
+@[reducible]
+def lake_parser.parse_message_3.closure := Unit
+
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}]
-    Source: 'shared/src/lib.rs', lines 1140:42-1140:86 -/
+    Source: 'shared/src/lib.rs', lines 1188:42-1188:86 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.closure := Std.U16
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2::{closure}]
+    Source: 'shared/src/lib.rs', lines 656:45-656:72 -/
+@[reducible]
+def lake_parser.decode_plaintext_2.closure := Unit
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2_sig::{closure}]
+    Source: 'shared/src/lib.rs', lines 669:65-669:92 -/
+@[reducible]
+def lake_parser.decode_plaintext_2_sig.closure := Unit
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3::{closure}]
+    Source: 'shared/src/lib.rs', lines 731:45-731:72 -/
+@[reducible]
+def lake_parser.decode_plaintext_3.closure := Unit
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3_sig::{closure}]
+    Source: 'shared/src/lib.rs', lines 744:65-744:92 -/
+@[reducible]
+def lake_parser.decode_plaintext_3_sig.closure := Unit
 
 end lakers_shared

@@ -583,7 +583,7 @@ def conn_id.ConnId.classify
   | core.option.Option.Some t => ok t
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::invariant]:
-    Source: 'shared/src/lib.rs', lines 806:8-808:9
+    Source: 'shared/src/lib.rs', lines 854:8-856:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.invariant
   (self : cbor_decoder.CBORDecoder) : RustM Bool := do
@@ -591,7 +591,7 @@ def cbor_decoder.CBORDecoder.invariant
   ok (self.pos <= i)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::current]:
-    Source: 'shared/src/lib.rs', lines 871:8-877:9
+    Source: 'shared/src/lib.rs', lines 919:8-925:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.current
   (self : cbor_decoder.CBORDecoder) :
@@ -606,7 +606,7 @@ def cbor_decoder.CBORDecoder.current
   | core.option.Option.Some b => ok (core.result.Result.Ok b)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_slice]:
-    Source: 'shared/src/lib.rs', lines 829:8-839:9
+    Source: 'shared/src/lib.rs', lines 877:8-887:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.read_slice
   (self : cbor_decoder.CBORDecoder) (n : Std.Usize) :
@@ -2041,19 +2041,19 @@ impl_def error.LAKEError.Insts.CoreCmpPartialEqLAKEError : core.cmp.PartialEq
 }
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::info_of]:
-    Source: 'shared/src/lib.rs', lines 1077:8-1079:9
+    Source: 'shared/src/lib.rs', lines 1125:8-1127:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.info_of (b : Std.U8) : RustM Std.U8 := do
   ok (b &&& 31#u8)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::type_of]:
-    Source: 'shared/src/lib.rs', lines 1071:8-1073:9
+    Source: 'shared/src/lib.rs', lines 1119:8-1121:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.type_of (b : Std.U8) : RustM Std.U8 := do
   ok (b &&& 224#u8)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read]:
-    Source: 'shared/src/lib.rs', lines 817:8-824:9 -/
+    Source: 'shared/src/lib.rs', lines 865:8-872:9 -/
 def cbor_decoder.CBORDecoder.read
   (self : cbor_decoder.CBORDecoder) :
   RustM ((core.result.Result Std.U8 cbor_decoder.CBORError) ×
@@ -2070,7 +2070,7 @@ def cbor_decoder.CBORDecoder.read
     ok (core.result.Result.Ok b, { self with pos := i })
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::as_usize]:
-    Source: 'shared/src/lib.rs', lines 1051:8-1067:9
+    Source: 'shared/src/lib.rs', lines 1099:8-1115:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.as_usize
   (self : cbor_decoder.CBORDecoder) (b : Std.U8) :
@@ -2136,7 +2136,7 @@ def cbor_decoder.CBORDecoder.as_usize
         ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::map]:
-    Source: 'shared/src/lib.rs', lines 1032:8-1042:9
+    Source: 'shared/src/lib.rs', lines 1080:8-1090:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.map
   (self : cbor_decoder.CBORDecoder) :
@@ -2175,7 +2175,7 @@ def cbor_decoder.CBORDecoder.map
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::finished]:
-    Source: 'shared/src/lib.rs', lines 847:8-849:9
+    Source: 'shared/src/lib.rs', lines 895:8-897:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.finished
   (self : cbor_decoder.CBORDecoder) : RustM Bool := do
@@ -2183,21 +2183,21 @@ def cbor_decoder.CBORDecoder.finished
   ok (self.pos = i)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::new]:
-    Source: 'shared/src/lib.rs', lines 811:8-813:9
+    Source: 'shared/src/lib.rs', lines 859:8-861:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.new
   (bytes : Slice Std.U8) : RustM cbor_decoder.CBORDecoder := do
   ok { buf := bytes, pos := 0#usize }
 
 /-- [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}::from]:
-    Source: 'shared/src/lib.rs', lines 786:8-790:9
+    Source: 'shared/src/lib.rs', lines 834:8-838:9
     Visibility: public -/
 def error.LAKEError.Insts.CoreConvertFromCBORError.from
   (error1 : cbor_decoder.CBORError) : RustM error.LAKEError := do
   ok error.LAKEError.ParsingError
 
 /-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::convert::From<lakers_shared::cbor_decoder::CBORError> for lakers_shared::error::LAKEError}]
-    Source: 'shared/src/lib.rs', lines 784:4-791:5 -/
+    Source: 'shared/src/lib.rs', lines 832:4-839:5 -/
 @[reducible]
 def error.LAKEError.Insts.CoreConvertFromCBORError : core.convert.From
   error.LAKEError cbor_decoder.CBORError := {
@@ -2205,7 +2205,7 @@ def error.LAKEError.Insts.CoreConvertFromCBORError : core.convert.From
 }
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::str]:
-    Source: 'shared/src/lib.rs', lines 979:8-987:9
+    Source: 'shared/src/lib.rs', lines 1027:8-1035:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.str
   (self : cbor_decoder.CBORDecoder) :
@@ -2245,7 +2245,7 @@ def cbor_decoder.CBORDecoder.str
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::u8]:
-    Source: 'shared/src/lib.rs', lines 882:8-892:9
+    Source: 'shared/src/lib.rs', lines 930:8-940:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.u8
   (self : cbor_decoder.CBORDecoder) :
@@ -2291,7 +2291,7 @@ def psk.BufferPsk.new_from_slice
     | core.result.Result.Err e => ok (core.result.Result.Err e)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes]:
-    Source: 'shared/src/lib.rs', lines 992:8-1000:9
+    Source: 'shared/src/lib.rs', lines 1040:8-1048:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.bytes
   (self : cbor_decoder.CBORDecoder) :
@@ -2331,7 +2331,7 @@ def cbor_decoder.CBORDecoder.bytes
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i8]:
-    Source: 'shared/src/lib.rs', lines 897:8-920:9
+    Source: 'shared/src/lib.rs', lines 945:8-968:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.i8
   (self : cbor_decoder.CBORDecoder) :
@@ -3534,7 +3534,7 @@ def ead.EADItem.new_full
         else ok (core.result.Result.Err buffer.LakeBufferError.SliceTooLong)
 
 /-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}]
-    Source: 'shared/src/lib.rs', lines 778:13-778:18 -/
+    Source: 'shared/src/lib.rs', lines 826:13-826:18 -/
 @[reducible]
 def cbor_decoder.CBORError.Insts.CoreFmtDebug : core.fmt.Debug
   cbor_decoder.CBORError := {
@@ -4438,6 +4438,12 @@ def error.LAKEError.err_code
 @[global_simps, irreducible]
 def error.ErrCode.UNKNOWN_CREDENTIAL : error.ErrCode := 3#i16
 
+/-- [lakers_shared::{lakers_shared::LAKESuite}::signature_length]:
+    Source: 'shared/src/lib.rs', lines 140:4-144:5
+    Visibility: public -/
+def LAKESuite.signature_length (self : LAKESuite) : RustM Std.Usize := do
+  ok 64#usize
+
 /-- [lakers_shared::helpers::encode_info]:
     Source: 'shared/src/lib.rs', lines 393:4-430:5
     Visibility: public -/
@@ -4511,70 +4517,8 @@ def helpers.encode_info
       core.result.Result.unwrap buffer.LakeBufferError.Insts.CoreFmtDebug r3
       ok info5
 
-/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
-    Source: 'shared/src/lib.rs', lines 797:13-797:18 -/
-@[reducible]
-def cbor_decoder.CBORDecoder.Insts.CoreFmtDebug : core.fmt.Debug
-  cbor_decoder.CBORDecoder := {
-  fmt := cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
-}
-
-/-- [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}::clone]:
-    Source: 'shared/src/lib.rs', lines 797:20-797:25
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.Insts.CoreCloneClone.clone
-  (self : cbor_decoder.CBORDecoder) : RustM cbor_decoder.CBORDecoder := do
-  let s ← core.Shared0T.Insts.CoreCloneClone.clone self.buf
-  let i ← core.Usize.Insts.CoreCloneClone.clone self.pos
-  ok { buf := s, pos := i }
-
-/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
-    Source: 'shared/src/lib.rs', lines 797:20-797:25 -/
-@[reducible]
-impl_def cbor_decoder.CBORDecoder.Insts.CoreCloneClone : core.clone.Clone
-  cbor_decoder.CBORDecoder := {
-  clone := cbor_decoder.CBORDecoder.Insts.CoreCloneClone.clone
-  clone_from := core.clone.Clone.clone_from.default
-    cbor_decoder.CBORDecoder.Insts.CoreCloneClone
-}
-
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::position]:
-    Source: 'shared/src/lib.rs', lines 842:8-844:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.position
-  (self : cbor_decoder.CBORDecoder) : RustM Std.Usize := do
-  ok self.pos
-
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::ensure_finished]:
-    Source: 'shared/src/lib.rs', lines 852:8-858:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.ensure_finished
-  (self : cbor_decoder.CBORDecoder) :
-  RustM (core.result.Result Unit cbor_decoder.CBORError)
-  := do
-  let b ← cbor_decoder.CBORDecoder.finished self
-  if b
-  then ok (core.result.Result.Ok ())
-  else ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError)
-
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::remaining_buffer]:
-    Source: 'shared/src/lib.rs', lines 861:8-867:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.remaining_buffer
-  (self : cbor_decoder.CBORDecoder) :
-  RustM (core.result.Result (Slice Std.U8) cbor_decoder.CBORError)
-  := do
-  let o ←
-    core.slice.Slice.get
-      (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
-      Std.U8) self.buf { start := self.pos }
-  match o with
-  | core.option.Option.None =>
-    ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError)
-  | core.option.Option.Some buffer1 => ok (core.result.Result.Ok buffer1)
-
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::read_major_argument16]:
-    Source: 'shared/src/lib.rs', lines 942:8-962:9 -/
+    Source: 'shared/src/lib.rs', lines 990:8-1010:9 -/
 def cbor_decoder.CBORDecoder.read_major_argument16
   (self : cbor_decoder.CBORDecoder) :
   RustM ((core.result.Result (Std.U8 × Std.U16) cbor_decoder.CBORError) ×
@@ -4767,7 +4711,7 @@ def cbor_decoder.CBORDecoder.read_major_argument16
     ok (r1, self1)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::i32_limited]:
-    Source: 'shared/src/lib.rs', lines 925:8-933:9
+    Source: 'shared/src/lib.rs', lines 973:8-981:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.i32_limited
   (self : cbor_decoder.CBORDecoder) :
@@ -4795,67 +4739,240 @@ def cbor_decoder.CBORDecoder.i32_limited
         Std.I32 (core.convert.From.Blanket cbor_decoder.CBORError) residual
     ok (r1, self1)
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::int_raw]:
-    Source: 'shared/src/lib.rs', lines 967:8-974:9
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::position]:
+    Source: 'shared/src/lib.rs', lines 890:8-892:9
     Visibility: public -/
-def cbor_decoder.CBORDecoder.int_raw
-  (self : cbor_decoder.CBORDecoder) :
-  RustM ((core.result.Result Std.U8 cbor_decoder.CBORError) ×
-    cbor_decoder.CBORDecoder)
-  := do
-  let (r, self1) ← cbor_decoder.CBORDecoder.read self
-  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let ri ← core.ops.range.RangeInclusive.new 0#u8 23#u8
-    let b ←
-      core.ops.range.RangeInclusive.contains core.U8.Insts.CoreCmpPartialOrdU8
-        core.U8.Insts.CoreCmpPartialOrdU8 core.U8.Insts.CoreCmpPartialOrdU8 ri
-        val
-    if b
-    then ok (core.result.Result.Ok val, self1)
-    else
-      let ri1 ← core.ops.range.RangeInclusive.new 32#u8 55#u8
-      let b1 ←
-        core.ops.range.RangeInclusive.contains
-          core.U8.Insts.CoreCmpPartialOrdU8 core.U8.Insts.CoreCmpPartialOrdU8
-          core.U8.Insts.CoreCmpPartialOrdU8 ri1 val
-      if b1
-      then ok (core.result.Result.Ok val, self1)
-      else
-        ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    let r1 ←
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-        Std.U8 (core.convert.From.Blanket cbor_decoder.CBORError) residual
-    ok (r1, self1)
+def cbor_decoder.CBORDecoder.position
+  (self : cbor_decoder.CBORDecoder) : RustM Std.Usize := do
+  ok self.pos
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes_sized]:
-    Source: 'shared/src/lib.rs', lines 1005:8-1012:9
-    Visibility: public -/
-def cbor_decoder.CBORDecoder.bytes_sized
-  (self : cbor_decoder.CBORDecoder) (expected_size : Std.Usize) :
-  RustM ((core.result.Result (Slice Std.U8) cbor_decoder.CBORError) ×
-    cbor_decoder.CBORDecoder)
+/-- [lakers_shared::lake_parser::parse_single_ead::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_single_ead::{closure#2}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 499:25-499:52 -/
+def
+  lake_parser.parse_single_ead.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorLAKEError.call_once
+  (c : lake_parser.parse_single_ead.closure_2)
+  (tupled_args : core.num.error.TryFromIntError) :
+  RustM error.LAKEError
   := do
-  let (r, self1) ← cbor_decoder.CBORDecoder.bytes self
-  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::parse_single_ead::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_single_ead::{closure#2}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 499:25-499:52 -/
+@[reducible]
+def
+  lake_parser.parse_single_ead.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.parse_single_ead.closure_2
+  core.num.error.TryFromIntError error.LAKEError := {
+  call_once :=
+    lake_parser.parse_single_ead.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_single_ead::{closure#1}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 484:29-484:56 -/
+def
+  lake_parser.parse_single_ead.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : lake_parser.parse_single_ead.closure_1)
+  (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::parse_single_ead::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_single_ead::{closure#1}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 484:29-484:56 -/
+@[reducible]
+def
+  lake_parser.parse_single_ead.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.parse_single_ead.closure_1
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    lake_parser.parse_single_ead.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::parse_single_ead::{impl core::ops::function::FnOnce<(lakers_shared::cbor_decoder::CBORError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_single_ead::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 473:50-473:77 -/
+def
+  lake_parser.parse_single_ead.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once
+  (c : lake_parser.parse_single_ead.closure)
+  (tupled_args : cbor_decoder.CBORError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::parse_single_ead::{impl core::ops::function::FnOnce<(lakers_shared::cbor_decoder::CBORError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_single_ead::{closure}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 473:50-473:77 -/
+@[reducible]
+def
+  lake_parser.parse_single_ead.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.parse_single_ead.closure
+  cbor_decoder.CBORError error.LAKEError := {
+  call_once :=
+    lake_parser.parse_single_ead.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::parse_single_ead]:
+    Source: 'shared/src/lib.rs', lines 471:4-508:5 -/
+def lake_parser.parse_single_ead
+  (input : Slice Std.U8) :
+  RustM (core.result.Result (ead.EADItem × Std.Usize) error.LAKEError)
+  := do
+  let decoder ← cbor_decoder.CBORDecoder.new input
+  let (r, decoder1) ← cbor_decoder.CBORDecoder.i32_limited decoder
+  let r1 ←
+    core.result.Result.map_err
+      lake_parser.parse_single_ead.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError
+      r ()
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
   match cf with
   | core.ops.control_flow.ControlFlow.Continue val =>
-    let i ← core.slice.Slice.len val
-    if i = expected_size
-    then ok (core.result.Result.Ok val, self1)
-    else
-      ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
+    let label ← core.num.I32.unsigned_abs val
+    let position_after_label ← cbor_decoder.CBORDecoder.position decoder1
+    let (r2, decoder2) ← cbor_decoder.CBORDecoder.bytes decoder1
+    match r2 with
+    | core.result.Result.Ok _ =>
+      let i ← cbor_decoder.CBORDecoder.position decoder2
+      let s ←
+        core.Slice.Insts.CoreOpsIndexIndex.index
+          (core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+          Std.U8) input { start := position_after_label, «end» := i }
+      let r3 ← buffer.LakeBuffer.new_from_slice 64#usize s
+      let r4 ←
+        core.result.Result.map_err
+          lake_parser.parse_single_ead.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+          r3 ()
+      let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r4
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let r5 ←
+          core.U16.Insts.CoreConvertTryFromU32TryFromIntError.try_from label
+        let r6 ←
+          core.result.Result.map_err
+            lake_parser.parse_single_ead.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorLAKEError
+            r5 ()
+        let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r6
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let b ←
+            ead.EADItem.invariant
+              { label := val2, is_critical := (val < 0#i32), value := val1 }
+          if b
+          then
+            ok (core.result.Result.Ok
+              ({ label := val2, is_critical := (val < 0#i32), value := val1 },
+              i))
+          else ok (core.result.Result.Err error.LAKEError.ParsingError)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            (ead.EADItem × Std.Usize) (core.convert.From.Blanket
+            error.LAKEError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (ead.EADItem × Std.Usize) (core.convert.From.Blanket
+          error.LAKEError) residual
+    | core.result.Result.Err _ =>
+      let ead_value ← buffer.LakeBuffer.new 64#usize
+      let r3 ←
+        core.U16.Insts.CoreConvertTryFromU32TryFromIntError.try_from label
+      let r4 ←
+        core.result.Result.map_err
+          lake_parser.parse_single_ead.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorLAKEError
+          r3 ()
+      let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r4
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let b ←
+          ead.EADItem.invariant
+            { label := val1, is_critical := (val < 0#i32), value := ead_value }
+        if b
+        then
+          ok (core.result.Result.Ok
+            ({ label := val1, is_critical := (val < 0#i32), value := ead_value
+             }, position_after_label))
+        else ok (core.result.Result.Err error.LAKEError.ParsingError)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (ead.EADItem × Std.Usize) (core.convert.From.Blanket
+          error.LAKEError) residual
   | core.ops.control_flow.ControlFlow.Break residual =>
-    let r1 ←
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-        (Slice Std.U8) (core.convert.From.Blanket cbor_decoder.CBORError)
-        residual
-    ok (r1, self1)
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (ead.EADItem × Std.Usize) (core.convert.From.Blanket error.LAKEError)
+      residual
+
+/-- [lakers_shared::lake_parser::parse_eads]: loop body 0:
+    Source: 'shared/src/lib.rs', lines 1:0-459:9
+    Visibility: public -/
+@[rust_loop_body]
+def lake_parser.parse_eads_loop.body
+  (buffer1 : Slice Std.U8) (iter : core.ops.range.Range Std.Usize)
+  (count : Std.Usize) (cursor : Std.Usize) (eads : ead.EadItems)
+  (error1 : core.option.Option error.LAKEError) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) × Std.Usize ×
+    Std.Usize × ead.EadItems × (core.option.Option error.LAKEError))
+    (ead.EadItems × (core.option.Option error.LAKEError)))
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done (eads, error1))
+  | core.option.Option.Some _ =>
+    let b ← core.option.Option.is_none error1
+    if b
+    then
+      let s ←
+        core.Slice.Insts.CoreOpsIndexIndex.index
+          (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+          Std.U8) buffer1 { start := cursor }
+      let b1 ← core.slice.Slice.is_empty s
+      if b1
+      then ok (cont (iter1, count, cursor, eads, error1))
+      else
+        let r ← lake_parser.parse_single_ead s
+        match r with
+        | core.result.Result.Ok p =>
+          let (item, consumed) := p
+          let a ←
+            Array.update eads.items count (core.option.Option.Some item)
+          let count1 ← count + 1#usize
+          let cursor1 ← cursor + consumed
+          ok (cont (iter1, count1, cursor1, { items := a }, error1))
+        | core.result.Result.Err e =>
+          ok (cont (iter1, count, cursor, eads, core.option.Option.Some e))
+    else ok (cont (iter1, count, cursor, eads, error1))
+
+/-- [lakers_shared::lake_parser::parse_eads]: loop 0:
+    Source: 'shared/src/lib.rs', lines 1:0-459:9
+    Visibility: public -/
+@[rust_loop]
+def lake_parser.parse_eads_loop
+  (iter : core.ops.range.Range Std.Usize) (buffer1 : Slice Std.U8)
+  (count : Std.Usize) (cursor : Std.Usize) (eads : ead.EadItems)
+  (error1 : core.option.Option error.LAKEError) :
+  RustM (ead.EadItems × (core.option.Option error.LAKEError))
+  := do
+  loop
+    (fun (iter1, count1, cursor1, eads1, error2) =>
+      lake_parser.parse_eads_loop.body buffer1 iter1 count1 cursor1 eads1
+      error2)
+    (iter, count, cursor, eads, error1)
+
+/-- [lakers_shared::lake_parser::parse_eads]:
+    Source: 'shared/src/lib.rs', lines 441:4-465:5
+    Visibility: public -/
+def lake_parser.parse_eads
+  (buffer1 : Slice Std.U8) :
+  RustM (core.result.Result ead.EadItems error.LAKEError)
+  := do
+  let eads ← ead.EadItems.new
+  let (eads1, error1) ←
+    lake_parser.parse_eads_loop
+      { start := 0#usize, «end» := consts.MAX_EAD_ITEMS } buffer1 0#usize
+      0#usize eads core.option.Option.None
+  match error1 with
+  | core.option.Option.None => ok (core.result.Result.Ok eads1)
+  | core.option.Option.Some e => ok (core.result.Result.Err e)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::array]:
-    Source: 'shared/src/lib.rs', lines 1017:8-1027:9
+    Source: 'shared/src/lib.rs', lines 1065:8-1075:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.array
   (self : cbor_decoder.CBORDecoder) :
@@ -4893,24 +5010,377 @@ def cbor_decoder.CBORDecoder.array
         Std.Usize (core.convert.From.Blanket cbor_decoder.CBORError) residual
     ok (r1, self1)
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_u8]:
-    Source: 'shared/src/lib.rs', lines 1083:8-1085:9
+/-- [lakers_shared::lake_parser::parse_suites_i]: loop body 0:
+    Source: 'shared/src/lib.rs', lines 536:16-543:17
     Visibility: public -/
-def cbor_decoder.CBORDecoder.is_u8 (byte : Std.U8) : RustM Bool := do
-  if byte >= consts.CBOR_UINT_1BYTE_START
-  then ok (byte <= consts.CBOR_UINT_1BYTE_END)
-  else ok false
+@[rust_loop_body]
+def lake_parser.parse_suites_i_loop.body
+  (iter : core.ops.range.Range Std.Usize) (decoder : cbor_decoder.CBORDecoder)
+  (suites_i : buffer.LakeBuffer 9#usize)
+  (result : core.result.Result Unit cbor_decoder.CBORError) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) ×
+    cbor_decoder.CBORDecoder × (buffer.LakeBuffer 9#usize) ×
+    (core.result.Result Unit cbor_decoder.CBORError)) ((Slice Std.U8) ×
+    Std.Usize × (buffer.LakeBuffer 9#usize) × (core.result.Result Unit
+    cbor_decoder.CBORError)))
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None =>
+    ok (done (decoder.buf, decoder.pos, suites_i, result))
+  | core.option.Option.Some i =>
+    let b ← core.result.Result.is_ok result
+    if b
+    then
+      let (r, decoder1) ← cbor_decoder.CBORDecoder.u8 decoder
+      match r with
+      | core.result.Result.Ok b1 =>
+        let a ← Array.update suites_i.content i b1
+        ok (cont (iter1, decoder1, { suites_i with content := a }, result))
+      | core.result.Result.Err e =>
+        ok (cont (iter1, decoder1, suites_i, core.result.Result.Err e))
+    else ok (cont (iter1, decoder, suites_i, result))
 
-/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_i8]:
-    Source: 'shared/src/lib.rs', lines 1089:8-1091:9
+/-- [lakers_shared::lake_parser::parse_suites_i]: loop 0:
+    Source: 'shared/src/lib.rs', lines 536:16-543:17
     Visibility: public -/
-def cbor_decoder.CBORDecoder.is_i8 (byte : Std.U8) : RustM Bool := do
-  if byte >= consts.CBOR_NEG_INT_1BYTE_START
-  then ok (byte <= consts.CBOR_NEG_INT_1BYTE_END)
-  else ok false
+@[rust_loop]
+def lake_parser.parse_suites_i_loop
+  (iter : core.ops.range.Range Std.Usize) (decoder : cbor_decoder.CBORDecoder)
+  (suites_i : buffer.LakeBuffer 9#usize)
+  (result : core.result.Result Unit cbor_decoder.CBORError) :
+  RustM ((Slice Std.U8) × Std.Usize × (buffer.LakeBuffer 9#usize) ×
+    (core.result.Result Unit cbor_decoder.CBORError))
+  := do
+  loop
+    (fun (iter1, decoder1, suites_i1, result1) =>
+      lake_parser.parse_suites_i_loop.body iter1 decoder1 suites_i1 result1)
+    (iter, decoder, suites_i, result)
+
+/-- [lakers_shared::lake_parser::parse_suites_i]:
+    Source: 'shared/src/lib.rs', lines 515:4-552:5
+    Visibility: public -/
+def lake_parser.parse_suites_i
+  (decoder : cbor_decoder.CBORDecoder) :
+  RustM (core.result.Result ((buffer.LakeBuffer 9#usize) ×
+    cbor_decoder.CBORDecoder) error.LAKEError)
+  := do
+  let suites_i ← buffer.LakeBuffer.Insts.CoreDefaultDefault.default 9#usize
+  let r ← cbor_decoder.CBORDecoder.current decoder
+  match r with
+  | core.result.Result.Ok curr =>
+    let i ← cbor_decoder.CBORDecoder.type_of curr
+    if consts.CBOR_UINT_1BYTE_START = i
+    then
+      let (r1, decoder1) ← cbor_decoder.CBORDecoder.u8 decoder
+      let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let (r2, suites_i1) ← buffer.LakeBuffer.push suites_i val
+        match r2 with
+        | core.result.Result.Ok _ =>
+          ok (core.result.Result.Ok (suites_i1, decoder1))
+        | core.result.Result.Err _ =>
+          ok (core.result.Result.Err error.LAKEError.ParsingError)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          ((buffer.LakeBuffer 9#usize) × cbor_decoder.CBORDecoder)
+          error.LAKEError.Insts.CoreConvertFromCBORError residual
+    else
+      if consts.CBOR_MAJOR_ARRAY = i
+      then
+        let i1 ← cbor_decoder.CBORDecoder.info_of curr
+        if i1 >= 2#u8
+        then
+          let (r1, decoder1) ← cbor_decoder.CBORDecoder.array decoder
+          let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+          match cf with
+          | core.ops.control_flow.ControlFlow.Continue val =>
+            let (r2, suites_i1) ←
+              buffer.LakeBuffer.extend_reserve suites_i val
+            let r3 ←
+              core.result.Result.or r2 (core.result.Result.Err
+                error.LAKEError.ParsingError)
+            let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+            match cf1 with
+            | core.ops.control_flow.ControlFlow.Continue val1 =>
+              let (s, i2, suites_i2, result) ←
+                lake_parser.parse_suites_i_loop val1 decoder1 suites_i1
+                  (core.result.Result.Ok ())
+              let cf2 ←
+                core.result.Result.Insts.CoreOpsTry_traitTry.branch result
+              match cf2 with
+              | core.ops.control_flow.ControlFlow.Continue _ =>
+                ok (core.result.Result.Ok (suites_i2, { buf := s, pos := i2 }))
+              | core.ops.control_flow.ControlFlow.Break residual =>
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+                  ((buffer.LakeBuffer 9#usize) × cbor_decoder.CBORDecoder)
+                  error.LAKEError.Insts.CoreConvertFromCBORError residual
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+                ((buffer.LakeBuffer 9#usize) × cbor_decoder.CBORDecoder)
+                (core.convert.From.Blanket error.LAKEError) residual
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              ((buffer.LakeBuffer 9#usize) × cbor_decoder.CBORDecoder)
+              error.LAKEError.Insts.CoreConvertFromCBORError residual
+        else ok (core.result.Result.Err error.LAKEError.ParsingError)
+      else ok (core.result.Result.Err error.LAKEError.ParsingError)
+  | core.result.Result.Err _ =>
+    ok (core.result.Result.Err error.LAKEError.ParsingError)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::bytes_sized]:
+    Source: 'shared/src/lib.rs', lines 1053:8-1060:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.bytes_sized
+  (self : cbor_decoder.CBORDecoder) (expected_size : Std.Usize) :
+  RustM ((core.result.Result (Slice Std.U8) cbor_decoder.CBORError) ×
+    cbor_decoder.CBORDecoder)
+  := do
+  let (r, self1) ← cbor_decoder.CBORDecoder.bytes self
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i ← core.slice.Slice.len val
+    if i = expected_size
+    then ok (core.result.Result.Ok val, self1)
+    else
+      ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (Slice Std.U8) (core.convert.From.Blanket cbor_decoder.CBORError)
+        residual
+    ok (r1, self1)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::remaining_buffer]:
+    Source: 'shared/src/lib.rs', lines 909:8-915:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.remaining_buffer
+  (self : cbor_decoder.CBORDecoder) :
+  RustM (core.result.Result (Slice Std.U8) cbor_decoder.CBORError)
+  := do
+  let o ←
+    core.slice.Slice.get
+      (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+      Std.U8) self.buf { start := self.pos }
+  match o with
+  | core.option.Option.None =>
+    ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError)
+  | core.option.Option.Some buffer1 => ok (core.result.Result.Ok buffer1)
+
+/-- [lakers_shared::lake_parser::parse_message_1]:
+    Source: 'shared/src/lib.rs', lines 556:4-593:5
+    Visibility: public -/
+def lake_parser.parse_message_1
+  (rcvd_message_1 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (Std.U8 × (buffer.LakeBuffer 9#usize) × (Array
+    Std.U8 32#usize) × conn_id.ConnId × ead.EadItems) error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice rcvd_message_1
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, decoder1) ← cbor_decoder.CBORDecoder.u8 decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← lake_parser.parse_suites_i decoder1
+    match r1 with
+    | core.result.Result.Ok p =>
+      let (suites_i, c) := p
+      let g_x ← core.array.repeat 32#usize core.U8.Insts.CoreCloneClone 0#u8
+      let (s1, as_mut_slice_back) ← core.array.Array.as_mut_slice g_x
+      let (r2, decoder2) ←
+        cbor_decoder.CBORDecoder.bytes_sized c consts.P256_ELEM_LEN
+      let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let s2 ←
+          core.slice.Slice.copy_from_slice core.U8.Insts.CoreMarkerCopy s1 val1
+        let (r3, decoder3) ← conn_id.ConnId.from_decoder decoder2
+        let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+        match cf2 with
+        | core.ops.control_flow.ControlFlow.Continue val2 =>
+          let i ← buffer.LakeBuffer.impl.len rcvd_message_1
+          let i1 ← cbor_decoder.CBORDecoder.position decoder3
+          if i > i1
+          then
+            let r4 ← cbor_decoder.CBORDecoder.remaining_buffer decoder3
+            let cf3 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r4
+            match cf3 with
+            | core.ops.control_flow.ControlFlow.Continue val3 =>
+              let r5 ← lake_parser.parse_eads val3
+              match r5 with
+              | core.result.Result.Ok ead_buffer =>
+                let g_x1 := as_mut_slice_back s2
+                ok (core.result.Result.Ok (val, suites_i, g_x1, val2,
+                  ead_buffer))
+              | core.result.Result.Err e => ok (core.result.Result.Err e)
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+                (Std.U8 × (buffer.LakeBuffer 9#usize) × (Array Std.U8
+                32#usize) × conn_id.ConnId × ead.EadItems)
+                error.LAKEError.Insts.CoreConvertFromCBORError residual
+          else
+            let b ← cbor_decoder.CBORDecoder.finished decoder3
+            if b
+            then
+              let g_x1 := as_mut_slice_back s2
+              let ei ← ead.EadItems.new
+              ok (core.result.Result.Ok (val, suites_i, g_x1, val2, ei))
+            else ok (core.result.Result.Err error.LAKEError.ParsingError)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            (Std.U8 × (buffer.LakeBuffer 9#usize) × (Array Std.U8 32#usize)
+            × conn_id.ConnId × ead.EadItems)
+            error.LAKEError.Insts.CoreConvertFromCBORError residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (Std.U8 × (buffer.LakeBuffer 9#usize) × (Array Std.U8 32#usize) ×
+          conn_id.ConnId × ead.EadItems)
+          error.LAKEError.Insts.CoreConvertFromCBORError residual
+    | core.result.Result.Err _ =>
+      ok (core.result.Result.Err error.LAKEError.ParsingError)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (Std.U8 × (buffer.LakeBuffer 9#usize) × (Array Std.U8 32#usize) ×
+      conn_id.ConnId × ead.EadItems)
+      error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::lake_parser::parse_message_2]:
+    Source: 'shared/src/lib.rs', lines 597:4-627:5
+    Visibility: public -/
+def lake_parser.parse_message_2
+  (rcvd_message_2 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result ((Array Std.U8 32#usize) × (buffer.LakeBuffer
+    192#usize)) error.LAKEError)
+  := do
+  let ciphertext_2 ← buffer.LakeBuffer.new 192#usize
+  let s ← buffer.LakeBuffer.as_slice rcvd_message_2
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, decoder1) ← cbor_decoder.CBORDecoder.bytes decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let b ← cbor_decoder.CBORDecoder.finished decoder1
+    if b
+    then
+      let o ←
+        core.slice.Slice.get
+          (core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+          Std.U8) val { start := 0#usize, «end» := consts.P256_ELEM_LEN }
+      match o with
+      | core.option.Option.None =>
+        ok (core.result.Result.Err error.LAKEError.ParsingError)
+      | core.option.Option.Some key =>
+        let g_y ←
+          core.array.repeat 32#usize core.U8.Insts.CoreCloneClone 0#u8
+        let (s1, as_mut_slice_back) ← core.array.Array.as_mut_slice g_y
+        let s2 ←
+          core.slice.Slice.copy_from_slice core.U8.Insts.CoreMarkerCopy s1 key
+        let o1 ←
+          core.slice.Slice.get
+            (core.ops.range.RangeFromUsize.Insts.CoreSliceIndexSliceIndexSliceSlice
+            Std.U8) val { start := consts.P256_ELEM_LEN }
+        match o1 with
+        | core.option.Option.None =>
+          ok (core.result.Result.Err error.LAKEError.ParsingError)
+        | core.option.Option.Some c2 =>
+          let (r1, ciphertext_21) ←
+            buffer.LakeBuffer.fill_with_slice ciphertext_2 c2
+          let b1 ← core.result.Result.is_ok r1
+          if b1
+          then
+            let g_y1 := as_mut_slice_back s2
+            ok (core.result.Result.Ok (g_y1, ciphertext_21))
+          else ok (core.result.Result.Err error.LAKEError.ParsingError)
+    else ok (core.result.Result.Err error.LAKEError.ParsingError)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      ((Array Std.U8 32#usize) × (buffer.LakeBuffer 192#usize))
+      error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::ensure_finished]:
+    Source: 'shared/src/lib.rs', lines 900:8-906:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.ensure_finished
+  (self : cbor_decoder.CBORDecoder) :
+  RustM (core.result.Result Unit cbor_decoder.CBORError)
+  := do
+  let b ← cbor_decoder.CBORDecoder.finished self
+  if b
+  then ok (core.result.Result.Ok ())
+  else ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError)
+
+/-- [lakers_shared::lake_parser::parse_bstr_message]:
+    Source: 'shared/src/lib.rs', lines 633:4-638:5
+    Visibility: public -/
+def lake_parser.parse_bstr_message
+  (msg : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (Slice Std.U8) error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice msg
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, decoder1) ← cbor_decoder.CBORDecoder.bytes decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← cbor_decoder.CBORDecoder.ensure_finished decoder1
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue _ =>
+      ok (core.result.Result.Ok val)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (Slice Std.U8) error.LAKEError.Insts.CoreConvertFromCBORError residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (Slice Std.U8) error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::lake_parser::parse_message_3::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_message_3::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 647:65-647:92 -/
+def
+  lake_parser.parse_message_3.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : lake_parser.parse_message_3.closure)
+  (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::parse_message_3::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::parse_message_3::{closure}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 647:65-647:92 -/
+@[reducible]
+def
+  lake_parser.parse_message_3.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.parse_message_3.closure
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    lake_parser.parse_message_3.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::parse_message_3]:
+    Source: 'shared/src/lib.rs', lines 642:4-648:5
+    Visibility: public -/
+def lake_parser.parse_message_3
+  (rcvd_message_3 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (buffer.LakeBuffer 192#usize) error.LAKEError)
+  := do
+  let r ← lake_parser.parse_bstr_message rcvd_message_3
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← buffer.LakeBuffer.new_from_slice 192#usize val
+    core.result.Result.map_err
+      lake_parser.parse_message_3.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+      r1 ()
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (buffer.LakeBuffer 192#usize) (core.convert.From.Blanket error.LAKEError)
+      residual
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{impl core::ops::function::FnOnce<(u16,), core::option::Option<u16>> for lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}<'a, '_1, '_2>}::call_once]:
-    Source: 'shared/src/lib.rs', lines 1140:42-1140:86 -/
+    Source: 'shared/src/lib.rs', lines 1188:42-1188:86 -/
 def
   cbor_decoder.CBORDecoder.any_as_encoded.closure.Insts.CoreOpsFunctionFnOnceTupleU16OptionU16.call_once
   (c : cbor_decoder.CBORDecoder.any_as_encoded.closure) (tupled_args : Std.U16)
@@ -4920,7 +5390,7 @@ def
   core.num.U16.checked_add c tupled_args
 
 /-- Trait implementation: [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{impl core::ops::function::FnOnce<(u16,), core::option::Option<u16>> for lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}<'a, '_1, '_2>}]
-    Source: 'shared/src/lib.rs', lines 1140:42-1140:86 -/
+    Source: 'shared/src/lib.rs', lines 1188:42-1188:86 -/
 @[reducible]
 def
   cbor_decoder.CBORDecoder.any_as_encoded.closure.Insts.CoreOpsFunctionFnOnceTupleU16OptionU16
@@ -4931,7 +5401,7 @@ def
 }
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded]: loop body 0:
-    Source: 'shared/src/lib.rs', lines 1:0-1149:9
+    Source: 'shared/src/lib.rs', lines 1:0-1197:9
     Visibility: public -/
 @[rust_loop_body]
 def cbor_decoder.CBORDecoder.any_as_encoded_loop.body
@@ -5050,7 +5520,7 @@ def cbor_decoder.CBORDecoder.any_as_encoded_loop.body
     else ok (cont (iter1, self, remaining_items))
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded]: loop 0:
-    Source: 'shared/src/lib.rs', lines 1:0-1149:9
+    Source: 'shared/src/lib.rs', lines 1:0-1197:9
     Visibility: public -/
 @[rust_loop]
 def cbor_decoder.CBORDecoder.any_as_encoded_loop
@@ -5066,7 +5536,7 @@ def cbor_decoder.CBORDecoder.any_as_encoded_loop
     (iter, self, remaining_items)
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded]:
-    Source: 'shared/src/lib.rs', lines 1100:8-1149:9
+    Source: 'shared/src/lib.rs', lines 1148:8-1197:9
     Visibility: public -/
 def cbor_decoder.CBORDecoder.any_as_encoded
   (self : cbor_decoder.CBORDecoder) :
@@ -5076,6 +5546,548 @@ def cbor_decoder.CBORDecoder.any_as_encoded
   let start ← cbor_decoder.CBORDecoder.position self
   let iter ← core.slice.Slice.iter self.buf
   cbor_decoder.CBORDecoder.any_as_encoded_loop iter self 1#u16 start
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2_sized]:
+    Source: 'shared/src/lib.rs', lines 675:4-700:5 -/
+def lake_parser.decode_plaintext_2_sized
+  (plaintext_2 : buffer.LakeBuffer 192#usize) (sig_or_mac_len : Std.Usize) :
+  RustM (core.result.Result (conn_id.ConnId × cred.IdCred × (Slice Std.U8) ×
+    ead.EadItems) error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice plaintext_2
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, decoder1) ← conn_id.ConnId.from_decoder decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let (r1, decoder2) ← cbor_decoder.CBORDecoder.any_as_encoded decoder1
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let r2 ← cred.IdCred.from_encoded_value val1
+      let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+      match cf2 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r3, decoder3) ←
+          cbor_decoder.CBORDecoder.bytes_sized decoder2 sig_or_mac_len
+        let cf3 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+        match cf3 with
+        | core.ops.control_flow.ControlFlow.Continue val3 =>
+          let i ← buffer.LakeBuffer.impl.len plaintext_2
+          let i1 ← cbor_decoder.CBORDecoder.position decoder3
+          if i > i1
+          then
+            let r4 ← cbor_decoder.CBORDecoder.remaining_buffer decoder3
+            let cf4 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r4
+            match cf4 with
+            | core.ops.control_flow.ControlFlow.Continue val4 =>
+              let r5 ← lake_parser.parse_eads val4
+              match r5 with
+              | core.result.Result.Ok ead2_buffer =>
+                ok (core.result.Result.Ok (val, val2, val3, ead2_buffer))
+              | core.result.Result.Err e => ok (core.result.Result.Err e)
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+                (conn_id.ConnId × cred.IdCred × (Slice Std.U8) ×
+                ead.EadItems) error.LAKEError.Insts.CoreConvertFromCBORError
+                residual
+          else
+            let b ← cbor_decoder.CBORDecoder.finished decoder3
+            if b
+            then
+              let ei ← ead.EadItems.new
+              ok (core.result.Result.Ok (val, val2, val3, ei))
+            else ok (core.result.Result.Err error.LAKEError.ParsingError)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+            (conn_id.ConnId × cred.IdCred × (Slice Std.U8) × ead.EadItems)
+            error.LAKEError.Insts.CoreConvertFromCBORError residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (conn_id.ConnId × cred.IdCred × (Slice Std.U8) × ead.EadItems)
+          (core.convert.From.Blanket error.LAKEError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (conn_id.ConnId × cred.IdCred × (Slice Std.U8) × ead.EadItems)
+        error.LAKEError.Insts.CoreConvertFromCBORError residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (conn_id.ConnId × cred.IdCred × (Slice Std.U8) × ead.EadItems)
+      error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_2::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 656:45-656:72 -/
+def
+  lake_parser.decode_plaintext_2.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError.call_once
+  (c : lake_parser.decode_plaintext_2.closure)
+  (tupled_args : core.array.TryFromSliceError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::decode_plaintext_2::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_2::{closure}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 656:45-656:72 -/
+@[reducible]
+def
+  lake_parser.decode_plaintext_2.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.decode_plaintext_2.closure
+  core.array.TryFromSliceError error.LAKEError := {
+  call_once :=
+    lake_parser.decode_plaintext_2.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2]:
+    Source: 'shared/src/lib.rs', lines 652:4-658:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_2
+  (plaintext_2 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (conn_id.ConnId × cred.IdCred × (Array Std.U8
+    8#usize) × ead.EadItems) error.LAKEError)
+  := do
+  let r ←
+    lake_parser.decode_plaintext_2_sized plaintext_2 consts.MAC_LENGTH_2
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue t =>
+    let (c_r, id_cred_r, mac_2, ead_2) := t
+    let r1 ←
+      core.Array.Insts.CoreConvertTryFromShared0SliceTryFromSliceError.try_from
+        8#usize core.U8.Insts.CoreMarkerCopy mac_2
+    let r2 ←
+      core.result.Result.map_err
+        lake_parser.decode_plaintext_2.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError
+        r1 ()
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      ok (core.result.Result.Ok (c_r, id_cred_r, val, ead_2))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (conn_id.ConnId × cred.IdCred × (Array Std.U8 8#usize) ×
+        ead.EadItems) (core.convert.From.Blanket error.LAKEError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (conn_id.ConnId × cred.IdCred × (Array Std.U8 8#usize) × ead.EadItems)
+      (core.convert.From.Blanket error.LAKEError) residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2_sig::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_2_sig::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 669:65-669:92 -/
+def
+  lake_parser.decode_plaintext_2_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : lake_parser.decode_plaintext_2_sig.closure)
+  (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::decode_plaintext_2_sig::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_2_sig::{closure}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 669:65-669:92 -/
+@[reducible]
+def
+  lake_parser.decode_plaintext_2_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.decode_plaintext_2_sig.closure
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    lake_parser.decode_plaintext_2_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2_sig]:
+    Source: 'shared/src/lib.rs', lines 662:4-671:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_2_sig
+  (plaintext_2 : buffer.LakeBuffer 192#usize) (suite : LAKESuite) :
+  RustM (core.result.Result (conn_id.ConnId × cred.IdCred ×
+    (buffer.LakeBuffer 64#usize) × ead.EadItems) error.LAKEError)
+  := do
+  let i ← LAKESuite.signature_length suite
+  let r ← lake_parser.decode_plaintext_2_sized plaintext_2 i
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue t =>
+    let (c_r, id_cred_r, signature_2, ead_2) := t
+    let r1 ← buffer.LakeBuffer.new_from_slice 64#usize signature_2
+    let r2 ←
+      core.result.Result.map_err
+        lake_parser.decode_plaintext_2_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+        r1 ()
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      ok (core.result.Result.Ok (c_r, id_cred_r, val, ead_2))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (conn_id.ConnId × cred.IdCred × (buffer.LakeBuffer 64#usize) ×
+        ead.EadItems) (core.convert.From.Blanket error.LAKEError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (conn_id.ConnId × cred.IdCred × (buffer.LakeBuffer 64#usize) ×
+      ead.EadItems) (core.convert.From.Blanket error.LAKEError) residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_2_psk]:
+    Source: 'shared/src/lib.rs', lines 704:4-723:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_2_psk
+  (plaintext_2 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (conn_id.ConnId × ead.EadItems) error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice plaintext_2
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, decoder1) ← conn_id.ConnId.from_decoder decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i ← buffer.LakeBuffer.impl.len plaintext_2
+    let i1 ← cbor_decoder.CBORDecoder.position decoder1
+    if i > i1
+    then
+      let r1 ← cbor_decoder.CBORDecoder.remaining_buffer decoder1
+      let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let r2 ← lake_parser.parse_eads val1
+        match r2 with
+        | core.result.Result.Ok ead2_buffer =>
+          ok (core.result.Result.Ok (val, ead2_buffer))
+        | core.result.Result.Err e => ok (core.result.Result.Err e)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (conn_id.ConnId × ead.EadItems)
+          error.LAKEError.Insts.CoreConvertFromCBORError residual
+    else
+      let b ← cbor_decoder.CBORDecoder.finished decoder1
+      if b
+      then let ei ← ead.EadItems.new
+           ok (core.result.Result.Ok (val, ei))
+      else ok (core.result.Result.Err error.LAKEError.ParsingError)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (conn_id.ConnId × ead.EadItems)
+      error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3_sized]:
+    Source: 'shared/src/lib.rs', lines 750:4-773:5 -/
+def lake_parser.decode_plaintext_3_sized
+  (plaintext_3 : buffer.LakeBuffer 192#usize) (sig_or_mac_len : Std.Usize) :
+  RustM (core.result.Result (cred.IdCred × (Slice Std.U8) × ead.EadItems)
+    error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice plaintext_3
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, decoder1) ← cbor_decoder.CBORDecoder.any_as_encoded decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← cred.IdCred.from_encoded_value val
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let (r2, decoder2) ←
+        cbor_decoder.CBORDecoder.bytes_sized decoder1 sig_or_mac_len
+      let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+      match cf2 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let i ← buffer.LakeBuffer.impl.len plaintext_3
+        let i1 ← cbor_decoder.CBORDecoder.position decoder2
+        if i > i1
+        then
+          let r3 ← cbor_decoder.CBORDecoder.remaining_buffer decoder2
+          let cf3 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r3
+          match cf3 with
+          | core.ops.control_flow.ControlFlow.Continue val3 =>
+            let r4 ← lake_parser.parse_eads val3
+            match r4 with
+            | core.result.Result.Ok ead3_buffer =>
+              ok (core.result.Result.Ok (val1, val2, ead3_buffer))
+            | core.result.Result.Err e => ok (core.result.Result.Err e)
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+              (cred.IdCred × (Slice Std.U8) × ead.EadItems)
+              error.LAKEError.Insts.CoreConvertFromCBORError residual
+        else
+          let b ← cbor_decoder.CBORDecoder.finished decoder2
+          if b
+          then
+            let ei ← ead.EadItems.new
+            ok (core.result.Result.Ok (val1, val2, ei))
+          else ok (core.result.Result.Err error.LAKEError.ParsingError)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+          (cred.IdCred × (Slice Std.U8) × ead.EadItems)
+          error.LAKEError.Insts.CoreConvertFromCBORError residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (cred.IdCred × (Slice Std.U8) × ead.EadItems)
+        (core.convert.From.Blanket error.LAKEError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (cred.IdCred × (Slice Std.U8) × ead.EadItems)
+      error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_3::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 731:45-731:72 -/
+def
+  lake_parser.decode_plaintext_3.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError.call_once
+  (c : lake_parser.decode_plaintext_3.closure)
+  (tupled_args : core.array.TryFromSliceError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::decode_plaintext_3::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_3::{closure}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 731:45-731:72 -/
+@[reducible]
+def
+  lake_parser.decode_plaintext_3.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.decode_plaintext_3.closure
+  core.array.TryFromSliceError error.LAKEError := {
+  call_once :=
+    lake_parser.decode_plaintext_3.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3]:
+    Source: 'shared/src/lib.rs', lines 727:4-733:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_3
+  (plaintext_3 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (cred.IdCred × (Array Std.U8 8#usize) ×
+    ead.EadItems) error.LAKEError)
+  := do
+  let r ←
+    lake_parser.decode_plaintext_3_sized plaintext_3 consts.MAC_LENGTH_3
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue t =>
+    let (id_cred_i, mac_3, ead_3) := t
+    let r1 ←
+      core.Array.Insts.CoreConvertTryFromShared0SliceTryFromSliceError.try_from
+        8#usize core.U8.Insts.CoreMarkerCopy mac_3
+    let r2 ←
+      core.result.Result.map_err
+        lake_parser.decode_plaintext_3.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorLAKEError
+        r1 ()
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      ok (core.result.Result.Ok (id_cred_i, val, ead_3))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (cred.IdCred × (Array Std.U8 8#usize) × ead.EadItems)
+        (core.convert.From.Blanket error.LAKEError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (cred.IdCred × (Array Std.U8 8#usize) × ead.EadItems)
+      (core.convert.From.Blanket error.LAKEError) residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3_sig::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_3_sig::{closure}<'_0>}::call_once]:
+    Source: 'shared/src/lib.rs', lines 744:65-744:92 -/
+def
+  lake_parser.decode_plaintext_3_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+  (c : lake_parser.decode_plaintext_3_sig.closure)
+  (tupled_args : buffer.LakeBufferError) :
+  RustM error.LAKEError
+  := do
+  ok error.LAKEError.ParsingError
+
+/-- Trait implementation: [lakers_shared::lake_parser::decode_plaintext_3_sig::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers_shared::lake_parser::decode_plaintext_3_sig::{closure}<'_0>}]
+    Source: 'shared/src/lib.rs', lines 744:65-744:92 -/
+@[reducible]
+def
+  lake_parser.decode_plaintext_3_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+  : core.ops.function.FnOnce lake_parser.decode_plaintext_3_sig.closure
+  buffer.LakeBufferError error.LAKEError := {
+  call_once :=
+    lake_parser.decode_plaintext_3_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
+}
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3_sig]:
+    Source: 'shared/src/lib.rs', lines 737:4-746:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_3_sig
+  (plaintext_3 : buffer.LakeBuffer 192#usize) (suite : LAKESuite) :
+  RustM (core.result.Result (cred.IdCred × (buffer.LakeBuffer 64#usize) ×
+    ead.EadItems) error.LAKEError)
+  := do
+  let i ← LAKESuite.signature_length suite
+  let r ← lake_parser.decode_plaintext_3_sized plaintext_3 i
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue t =>
+    let (id_cred_i, signature_3, ead_3) := t
+    let r1 ← buffer.LakeBuffer.new_from_slice 64#usize signature_3
+    let r2 ←
+      core.result.Result.map_err
+        lake_parser.decode_plaintext_3_sig.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
+        r1 ()
+    let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      ok (core.result.Result.Ok (id_cred_i, val, ead_3))
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        (cred.IdCred × (buffer.LakeBuffer 64#usize) × ead.EadItems)
+        (core.convert.From.Blanket error.LAKEError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (cred.IdCred × (buffer.LakeBuffer 64#usize) × ead.EadItems)
+      (core.convert.From.Blanket error.LAKEError) residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3_psk]:
+    Source: 'shared/src/lib.rs', lines 777:4-792:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_3_psk
+  (plaintext_3 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result ead.EadItems error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice plaintext_3
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let i ← buffer.LakeBuffer.impl.len plaintext_3
+  let i1 ← cbor_decoder.CBORDecoder.position decoder
+  if i > i1
+  then
+    let r ← cbor_decoder.CBORDecoder.remaining_buffer decoder
+    let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let r1 ← lake_parser.parse_eads val
+      match r1 with
+      | core.result.Result.Ok _ => ok r1
+      | core.result.Result.Err _ => ok r1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        ead.EadItems error.LAKEError.Insts.CoreConvertFromCBORError residual
+  else
+    let b ← cbor_decoder.CBORDecoder.finished decoder
+    if b
+    then let ei ← ead.EadItems.new
+         ok (core.result.Result.Ok ei)
+    else ok (core.result.Result.Err error.LAKEError.ParsingError)
+
+/-- [lakers_shared::lake_parser::decode_plaintext_3a]:
+    Source: 'shared/src/lib.rs', lines 795:4-801:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_3a
+  (plaintext_3 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result (Slice Std.U8) error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice plaintext_3
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let (r, _) ← cbor_decoder.CBORDecoder.bytes decoder
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    ok (core.result.Result.Ok val)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+      (Slice Std.U8) error.LAKEError.Insts.CoreConvertFromCBORError residual
+
+/-- [lakers_shared::lake_parser::decode_plaintext_4]:
+    Source: 'shared/src/lib.rs', lines 805:4-819:5
+    Visibility: public -/
+def lake_parser.decode_plaintext_4
+  (plaintext_4 : buffer.LakeBuffer 192#usize) :
+  RustM (core.result.Result ead.EadItems error.LAKEError)
+  := do
+  let s ← buffer.LakeBuffer.as_slice plaintext_4
+  let decoder ← cbor_decoder.CBORDecoder.new s
+  let i ← buffer.LakeBuffer.impl.len plaintext_4
+  let i1 ← cbor_decoder.CBORDecoder.position decoder
+  if i > i1
+  then
+    let r ← cbor_decoder.CBORDecoder.remaining_buffer decoder
+    let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+    match cf with
+    | core.ops.control_flow.ControlFlow.Continue val =>
+      let r1 ← lake_parser.parse_eads val
+      match r1 with
+      | core.result.Result.Ok _ => ok r1
+      | core.result.Result.Err _ => ok r1
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        ead.EadItems error.LAKEError.Insts.CoreConvertFromCBORError residual
+  else
+    let b ← cbor_decoder.CBORDecoder.finished decoder
+    if b
+    then let ei ← ead.EadItems.new
+         ok (core.result.Result.Ok ei)
+    else ok (core.result.Result.Err error.LAKEError.ParsingError)
+
+/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
+    Source: 'shared/src/lib.rs', lines 845:13-845:18 -/
+@[reducible]
+def cbor_decoder.CBORDecoder.Insts.CoreFmtDebug : core.fmt.Debug
+  cbor_decoder.CBORDecoder := {
+  fmt := cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
+}
+
+/-- [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}::clone]:
+    Source: 'shared/src/lib.rs', lines 845:20-845:25
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.Insts.CoreCloneClone.clone
+  (self : cbor_decoder.CBORDecoder) : RustM cbor_decoder.CBORDecoder := do
+  let s ← core.Shared0T.Insts.CoreCloneClone.clone self.buf
+  let i ← core.Usize.Insts.CoreCloneClone.clone self.pos
+  ok { buf := s, pos := i }
+
+/-- Trait implementation: [lakers_shared::cbor_decoder::{impl core::clone::Clone for lakers_shared::cbor_decoder::CBORDecoder<'a>}]
+    Source: 'shared/src/lib.rs', lines 845:20-845:25 -/
+@[reducible]
+impl_def cbor_decoder.CBORDecoder.Insts.CoreCloneClone : core.clone.Clone
+  cbor_decoder.CBORDecoder := {
+  clone := cbor_decoder.CBORDecoder.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    cbor_decoder.CBORDecoder.Insts.CoreCloneClone
+}
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::int_raw]:
+    Source: 'shared/src/lib.rs', lines 1015:8-1022:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.int_raw
+  (self : cbor_decoder.CBORDecoder) :
+  RustM ((core.result.Result Std.U8 cbor_decoder.CBORError) ×
+    cbor_decoder.CBORDecoder)
+  := do
+  let (r, self1) ← cbor_decoder.CBORDecoder.read self
+  let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let ri ← core.ops.range.RangeInclusive.new 0#u8 23#u8
+    let b ←
+      core.ops.range.RangeInclusive.contains core.U8.Insts.CoreCmpPartialOrdU8
+        core.U8.Insts.CoreCmpPartialOrdU8 core.U8.Insts.CoreCmpPartialOrdU8 ri
+        val
+    if b
+    then ok (core.result.Result.Ok val, self1)
+    else
+      let ri1 ← core.ops.range.RangeInclusive.new 32#u8 55#u8
+      let b1 ←
+        core.ops.range.RangeInclusive.contains
+          core.U8.Insts.CoreCmpPartialOrdU8 core.U8.Insts.CoreCmpPartialOrdU8
+          core.U8.Insts.CoreCmpPartialOrdU8 ri1 val
+      if b1
+      then ok (core.result.Result.Ok val, self1)
+      else
+        ok (core.result.Result.Err cbor_decoder.CBORError.DecodingError, self1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
+        Std.U8 (core.convert.From.Blanket cbor_decoder.CBORError) residual
+    ok (r1, self1)
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_u8]:
+    Source: 'shared/src/lib.rs', lines 1131:8-1133:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.is_u8 (byte : Std.U8) : RustM Bool := do
+  if byte >= consts.CBOR_UINT_1BYTE_START
+  then ok (byte <= consts.CBOR_UINT_1BYTE_END)
+  else ok false
+
+/-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::is_i8]:
+    Source: 'shared/src/lib.rs', lines 1137:8-1139:9
+    Visibility: public -/
+def cbor_decoder.CBORDecoder.is_i8 (byte : Std.U8) : RustM Bool := do
+  if byte >= consts.CBOR_NEG_INT_1BYTE_START
+  then ok (byte <= consts.CBOR_NEG_INT_1BYTE_END)
+  else ok false
 
 /-- Trait implementation: [lakers_shared::psk::{impl core::clone::Clone for lakers_shared::psk::BufferPsk}]
     Source: 'shared/src/psk.rs', lines 23:9-23:14 -/

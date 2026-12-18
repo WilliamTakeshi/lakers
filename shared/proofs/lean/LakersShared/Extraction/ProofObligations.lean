@@ -57,6 +57,105 @@ theorem crypto.supported_suites.spec.proof : crypto.supported_suites.spec
   := by sorry
 
 @[spec]
+theorem lake_parser.parse_eads.spec.proof (buffer1 : Slice Std.U8) :
+  lake_parser.parse_eads.spec buffer1
+  := by sorry
+
+@[spec]
+theorem lake_parser.parse_single_ead.spec.proof (input : Slice Std.U8) :
+  lake_parser.parse_single_ead.spec input
+  := by sorry
+
+@[spec]
+theorem lake_parser.parse_suites_i.spec.proof
+  (decoder : cbor_decoder.CBORDecoder) :
+  lake_parser.parse_suites_i.spec decoder
+  := by sorry
+
+@[spec]
+theorem lake_parser.parse_message_1.spec.proof
+  (rcvd_message_1 : buffer.LakeBuffer 192#usize) :
+  lake_parser.parse_message_1.spec rcvd_message_1
+  := by sorry
+
+@[spec]
+theorem lake_parser.parse_message_2.spec.proof
+  (rcvd_message_2 : buffer.LakeBuffer 192#usize) :
+  lake_parser.parse_message_2.spec rcvd_message_2
+  := by sorry
+
+@[spec]
+theorem lake_parser.parse_bstr_message.spec.proof
+  (msg : buffer.LakeBuffer 192#usize) : lake_parser.parse_bstr_message.spec msg
+  := by sorry
+
+@[spec]
+theorem lake_parser.parse_message_3.spec.proof
+  (rcvd_message_3 : buffer.LakeBuffer 192#usize) :
+  lake_parser.parse_message_3.spec rcvd_message_3
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_2.spec.proof
+  (plaintext_2 : buffer.LakeBuffer 192#usize) :
+  lake_parser.decode_plaintext_2.spec plaintext_2
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_2_sig.spec.proof
+  (plaintext_2 : buffer.LakeBuffer 192#usize) (suite : LAKESuite) :
+  lake_parser.decode_plaintext_2_sig.spec plaintext_2 suite
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_2_sized.spec.proof
+  (plaintext_2 : buffer.LakeBuffer 192#usize) (sig_or_mac_len : Std.Usize) :
+  lake_parser.decode_plaintext_2_sized.spec plaintext_2 sig_or_mac_len
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_2_psk.spec.proof
+  (plaintext_2 : buffer.LakeBuffer 192#usize) :
+  lake_parser.decode_plaintext_2_psk.spec plaintext_2
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_3.spec.proof
+  (plaintext_3 : buffer.LakeBuffer 192#usize) :
+  lake_parser.decode_plaintext_3.spec plaintext_3
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_3_sig.spec.proof
+  (plaintext_3 : buffer.LakeBuffer 192#usize) (suite : LAKESuite) :
+  lake_parser.decode_plaintext_3_sig.spec plaintext_3 suite
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_3_sized.spec.proof
+  (plaintext_3 : buffer.LakeBuffer 192#usize) (sig_or_mac_len : Std.Usize) :
+  lake_parser.decode_plaintext_3_sized.spec plaintext_3 sig_or_mac_len
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_3_psk.spec.proof
+  (plaintext_3 : buffer.LakeBuffer 192#usize) :
+  lake_parser.decode_plaintext_3_psk.spec plaintext_3
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_3a.spec.proof
+  (plaintext_3 : buffer.LakeBuffer 192#usize) :
+  lake_parser.decode_plaintext_3a.spec plaintext_3
+  := by sorry
+
+@[spec]
+theorem lake_parser.decode_plaintext_4.spec.proof
+  (plaintext_4 : buffer.LakeBuffer 192#usize) :
+  lake_parser.decode_plaintext_4.spec plaintext_4
+  := by sorry
+
+@[spec]
 theorem
   buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
   : buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec N
