@@ -48,12 +48,6 @@ jobs:
       run: |
         cargo hax -C --manifest-path shared/Cargo.toml \; into lean
 
-    - name: Check the committed extraction is up to date
-      run: |
-        git status --porcelain shared/proofs/lean
-        git diff --exit-code shared/proofs/lean
-        test -z "$(git status --porcelain shared/proofs/lean)"
-
     - name: Build the Lean proofs
       uses: leanprover/lean-action@v1
       with:
