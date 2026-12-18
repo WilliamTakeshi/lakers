@@ -110,7 +110,7 @@ axiom ead.EADItem.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORError}::fmt]:
-    Source: 'shared/src/lib.rs', lines 826:13-826:18
+    Source: 'shared/src/lib.rs', lines 839:13-839:18
     Visibility: public -/
 axiom cbor_decoder.CBORError.Insts.CoreFmtDebug.fmt
   :
@@ -136,8 +136,161 @@ axiom error.LAKEError.Insts.CoreFmtDebug.fmt
     core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
     core.fmt.Formatter))
 
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::LAKEMethod}::fmt]:
+    Source: 'shared/src/lib.rs', lines 103:20-103:25
+    Visibility: public -/
+axiom LAKEMethod.Insts.CoreFmtDebug.fmt
+  :
+  LAKEMethod → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::LAKESuite}::fmt]:
+    Source: 'shared/src/lib.rs', lines 135:20-135:25
+    Visibility: public -/
+axiom LAKESuite.Insts.CoreFmtDebug.fmt
+  :
+  LAKESuite → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::InitiatorStart}::fmt]:
+    Source: 'shared/src/lib.rs', lines 161:9-161:14
+    Visibility: public -/
+axiom InitiatorStart.Insts.CoreFmtDebug.fmt
+  :
+  InitiatorStart → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ResponderStart}::fmt]:
+    Source: 'shared/src/lib.rs', lines 170:9-170:14
+    Visibility: public -/
+axiom ResponderStart.Insts.CoreFmtDebug.fmt
+  :
+  ResponderStart → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM1}::fmt]:
+    Source: 'shared/src/lib.rs', lines 176:9-176:14
+    Visibility: public -/
+axiom ProcessingM1.Insts.CoreFmtDebug.fmt
+  :
+  ProcessingM1 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM2}::fmt]:
+    Source: 'shared/src/lib.rs', lines 186:16-186:21
+    Visibility: public -/
+axiom WaitM2.Insts.CoreFmtDebug.fmt
+  :
+  WaitM2 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM3MethodSpecifics}::fmt]:
+    Source: 'shared/src/lib.rs', lines 193:9-193:14
+    Visibility: public -/
+axiom WaitM3MethodSpecifics.Insts.CoreFmtDebug.fmt
+  :
+  WaitM3MethodSpecifics → core.fmt.Formatter → RustM ((core.result.Result
+    Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM3}::fmt]:
+    Source: 'shared/src/lib.rs', lines 199:9-199:14
+    Visibility: public -/
+axiom WaitM3.Insts.CoreFmtDebug.fmt
+  :
+  WaitM3 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM2MethodSpecifics}::fmt]:
+    Source: 'shared/src/lib.rs', lines 252:9-252:14
+    Visibility: public -/
+axiom ProcessingM2MethodSpecifics.Insts.CoreFmtDebug.fmt
+  :
+  ProcessingM2MethodSpecifics → core.fmt.Formatter → RustM
+    ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter ×
+    (core.fmt.Formatter → core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM2}::fmt]:
+    Source: 'shared/src/lib.rs', lines 265:9-265:14
+    Visibility: public -/
+axiom ProcessingM2.Insts.CoreFmtDebug.fmt
+  :
+  ProcessingM2 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ParsedMessage2Details}::fmt]:
+    Source: 'shared/src/lib.rs', lines 278:9-278:14
+    Visibility: public -/
+axiom ParsedMessage2Details.Insts.CoreFmtDebug.fmt
+  :
+  ParsedMessage2Details → core.fmt.Formatter → RustM ((core.result.Result
+    Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM3MethodSpecifics}::fmt]:
+    Source: 'shared/src/lib.rs', lines 327:9-327:14
+    Visibility: public -/
+axiom ProcessingM3MethodSpecifics.Insts.CoreFmtDebug.fmt
+  :
+  ProcessingM3MethodSpecifics → core.fmt.Formatter → RustM
+    ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter ×
+    (core.fmt.Formatter → core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessingM3}::fmt]:
+    Source: 'shared/src/lib.rs', lines 342:9-342:14
+    Visibility: public -/
+axiom ProcessingM3.Insts.CoreFmtDebug.fmt
+  :
+  ProcessingM3 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::ProcessedM3}::fmt]:
+    Source: 'shared/src/lib.rs', lines 352:9-352:14
+    Visibility: public -/
+axiom ProcessedM3.Insts.CoreFmtDebug.fmt
+  :
+  ProcessedM3 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::WaitM4}::fmt]:
+    Source: 'shared/src/lib.rs', lines 360:9-360:14
+    Visibility: public -/
+axiom WaitM4.Insts.CoreFmtDebug.fmt
+  :
+  WaitM4 → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::Completed}::fmt]:
+    Source: 'shared/src/lib.rs', lines 369:9-369:14
+    Visibility: public -/
+axiom Completed.Insts.CoreFmtDebug.fmt
+  :
+  Completed → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::{impl core::fmt::Debug for lakers_shared::CredentialTransfer}::fmt]:
+    Source: 'shared/src/lib.rs', lines 378:22-378:27
+    Visibility: public -/
+axiom CredentialTransfer.Insts.CoreFmtDebug.fmt
+  :
+  CredentialTransfer → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
 /-- [lakers_shared::cbor_decoder::{impl core::fmt::Debug for lakers_shared::cbor_decoder::CBORDecoder<'a>}::fmt]:
-    Source: 'shared/src/lib.rs', lines 845:13-845:18
+    Source: 'shared/src/lib.rs', lines 858:13-858:18
     Visibility: public -/
 axiom cbor_decoder.CBORDecoder.Insts.CoreFmtDebug.fmt
   :

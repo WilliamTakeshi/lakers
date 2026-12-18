@@ -31,6 +31,16 @@ noncomputable section
 namespace lakers_shared
 
 @[spec]
+theorem crypto.prepare_suites_i.spec.proof
+  (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8) :
+  crypto.prepare_suites_i.spec supported_suites selected_suite
+  := by sorry
+
+@[spec]
+theorem crypto.supported_suites.spec.proof : crypto.supported_suites.spec
+  := by sorry
+
+@[spec]
 theorem buffer.copy_into_longer.spec.proof (long : Slice Std.U8)
   (short : Slice Std.U8) : buffer.copy_into_longer.spec long short
   := by sorry
@@ -41,19 +51,30 @@ theorem ead.is_valid_ead_value.spec.proof (value : Slice Std.U8) :
   := by sorry
 
 @[spec]
+theorem LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from.spec.proof
+   (value : Std.U8) :
+  LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from.spec value
+  := by sorry
+
+@[spec]
+theorem U8.Insts.CoreConvertFromLAKEMethod.from.spec.proof
+  (method : LAKEMethod) : U8.Insts.CoreConvertFromLAKEMethod.from.spec method
+  := by sorry
+
+@[spec]
+theorem LAKESuite.signature_length.spec.proof (self : LAKESuite) :
+  LAKESuite.signature_length.spec self
+  := by sorry
+
+@[spec]
+theorem U8.Insts.CoreConvertFromLAKESuite.from.spec.proof (suite : LAKESuite) :
+  U8.Insts.CoreConvertFromLAKESuite.from.spec suite
+  := by sorry
+
+@[spec]
 theorem helpers.encode_info.spec.proof (label : Std.U8)
   (context : Slice Std.U8) (length : Std.Usize) :
   helpers.encode_info.spec label context length
-  := by sorry
-
-@[spec]
-theorem crypto.prepare_suites_i.spec.proof
-  (supported_suites : buffer.LakeBuffer 9#usize) (selected_suite : Std.U8) :
-  crypto.prepare_suites_i.spec supported_suites selected_suite
-  := by sorry
-
-@[spec]
-theorem crypto.supported_suites.spec.proof : crypto.supported_suites.spec
   := by sorry
 
 @[spec]
@@ -156,405 +177,14 @@ theorem lake_parser.decode_plaintext_4.spec.proof
   := by sorry
 
 @[spec]
-theorem
-  buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
-  : buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec N
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.new.spec.proof (N : Std.Usize) :
-  buffer.LakeBuffer.new.spec N
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.invariant.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.invariant.spec self
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.impl.len.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.impl.len.spec self
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.capacity.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.capacity.spec self
-  := by sorry
-
-@[spec]
 theorem buffer.LakeBuffer.new_from_slice.spec.proof (N : Std.Usize)
   (slice : Slice Std.U8) : buffer.LakeBuffer.new_from_slice.spec N slice
-  := by sorry
-
-@[spec]
-theorem
-  buffer.LakeBuffer.new_from_array.spec.proof (N : Std.Usize) {AN : Std.Usize}
-  (input : Array Std.U8 AN) : buffer.LakeBuffer.new_from_array.spec N input
   := by sorry
 
 @[spec]
 theorem buffer.LakeBuffer.contains.spec.proof {N : Std.Usize}
   (self : buffer.LakeBuffer N) (item : Std.U8) :
   buffer.LakeBuffer.contains.spec self item
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.push.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) (item : Std.U8) :
-  buffer.LakeBuffer.push.spec self item
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.get_slice.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) (start : Std.Usize) (len : Std.Usize) :
-  buffer.LakeBuffer.get_slice.spec self start len
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.as_slice.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.as_slice.spec self
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.fill_with_slice.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) (slice : Slice Std.U8) :
-  buffer.LakeBuffer.fill_with_slice.spec self slice
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.extend_from_slice.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) (slice : Slice Std.U8) :
-  buffer.LakeBuffer.extend_from_slice.spec self slice
-  := by sorry
-
-@[spec]
-theorem buffer.LakeBuffer.extend_reserve.spec.proof {N : Std.Usize}
-  (self : buffer.LakeBuffer N) (length : Std.Usize) :
-  buffer.LakeBuffer.extend_reserve.spec self length
-  := by sorry
-
-@[spec]
-theorem
-  buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index.spec.proof {N :
-                                                                   Std.Usize}
-  (self : buffer.LakeBuffer N) (item : Std.Usize) :
-  buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index.spec self item
-  := by sorry
-
-@[spec]
-theorem
-  buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from.spec.proof
-   (N : Std.Usize) (input : Slice Std.U8) :
-  buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from.spec N
-  input
-  := by sorry
-
-@[spec]
-theorem psk.BufferPsk.invariant.spec.proof (self : psk.BufferPsk) :
-  psk.BufferPsk.invariant.spec self
-  := by sorry
-
-@[spec]
-theorem psk.BufferPsk.new_from_slice.spec.proof (slice : Slice Std.U8) :
-  psk.BufferPsk.new_from_slice.spec slice
-  := by sorry
-
-@[spec]
-theorem psk.BufferPsk.as_slice.spec.proof (self : psk.BufferPsk) :
-  psk.BufferPsk.as_slice.spec self
-  := by sorry
-
-@[spec]
-theorem error.LAKEError.err_code.spec.proof (self : error.LAKEError) :
-  error.LAKEError.err_code.spec self
-  := by sorry
-
-@[spec]
-theorem error.LAKEError.Insts.CoreConvertFromCBORError.from.spec.proof
-   (error1 : cbor_decoder.CBORError) :
-  error.LAKEError.Insts.CoreConvertFromCBORError.from.spec error1
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.invariant.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.invariant.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.new.spec.proof (bytes : Slice Std.U8) :
-  cbor_decoder.CBORDecoder.new.spec bytes
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.read.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.read.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.read_slice.spec.proof
-  (self : cbor_decoder.CBORDecoder) (n : Std.Usize) :
-  cbor_decoder.CBORDecoder.read_slice.spec self n
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.position.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.position.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.finished.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.finished.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.ensure_finished.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.ensure_finished.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.remaining_buffer.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.remaining_buffer.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.current.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.current.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.u8.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.u8.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.i8.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.i8.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.i32_limited.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.i32_limited.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.read_major_argument16.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.read_major_argument16.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.int_raw.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.int_raw.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.str.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.str.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.bytes.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.bytes.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.bytes_sized.spec.proof
-  (self : cbor_decoder.CBORDecoder) (expected_size : Std.Usize) :
-  cbor_decoder.CBORDecoder.bytes_sized.spec self expected_size
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.array.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.array.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.map.spec.proof
-  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.map.spec self
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.as_usize.spec.proof
-  (self : cbor_decoder.CBORDecoder) (b : Std.U8) :
-  cbor_decoder.CBORDecoder.as_usize.spec self b
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.type_of.spec.proof (b : Std.U8) :
-  cbor_decoder.CBORDecoder.type_of.spec b
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.info_of.spec.proof (b : Std.U8) :
-  cbor_decoder.CBORDecoder.info_of.spec b
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.is_u8.spec.proof (byte : Std.U8) :
-  cbor_decoder.CBORDecoder.is_u8.spec byte
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.is_i8.spec.proof (byte : Std.U8) :
-  cbor_decoder.CBORDecoder.is_i8.spec byte
-  := by sorry
-
-@[spec]
-theorem cbor_decoder.CBORDecoder.any_as_encoded.spec.proof
-  (self : cbor_decoder.CBORDecoder) :
-  cbor_decoder.CBORDecoder.any_as_encoded.spec self
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnIdType.classify.spec.proof (byte : Std.U8) :
-  conn_id.ConnIdType.classify.spec byte
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnIdType.length.spec.proof (self : conn_id.ConnIdType) :
-  conn_id.ConnIdType.length.spec self
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.invariant.spec.proof (self : conn_id.ConnId) :
-  conn_id.ConnId.invariant.spec self
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.from_int_raw.spec.proof (raw : Std.U8) :
-  conn_id.ConnId.from_int_raw.spec raw
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.classify.spec.proof (self : conn_id.ConnId) :
-  conn_id.ConnId.classify.spec self
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.from_decoder.spec.proof
-  (decoder : cbor_decoder.CBORDecoder) :
-  conn_id.ConnId.from_decoder.spec decoder
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.as_slice.spec.proof (self : conn_id.ConnId) :
-  conn_id.ConnId.as_slice.spec self
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.as_cbor.spec.proof (self : conn_id.ConnId) :
-  conn_id.ConnId.as_cbor.spec self
-  := by sorry
-
-@[spec]
-theorem conn_id.ConnId.from_slice.spec.proof (input : Slice Std.U8) :
-  conn_id.ConnId.from_slice.spec input
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.invariant.spec.proof (self : ead.EADItem) :
-  ead.EADItem.invariant.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.new.spec.proof : ead.EADItem.new.spec := by sorry
-
-@[spec]
-theorem ead.EADItem.new_full.spec.proof (label : Std.U16) (is_critical : Bool)
-  (value_bytes : core.option.Option (Slice Std.U8)) :
-  ead.EADItem.new_full.spec label is_critical value_bytes
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.value_bytes.spec.proof (self : ead.EADItem) :
-  ead.EADItem.value_bytes.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.value_encoded.spec.proof (self : ead.EADItem) :
-  ead.EADItem.value_encoded.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.encode.spec.proof (self : ead.EADItem) :
-  ead.EADItem.encode.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.impl.label.spec.proof (self : ead.EADItem) :
-  ead.EADItem.impl.label.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EADItem.impl.is_critical.spec.proof (self : ead.EADItem) :
-  ead.EADItem.impl.is_critical.spec self
-  := by sorry
-
-@[spec]
-theorem
-  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec.proof
-   (self : ead.EadItemsIter) :
-  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec
-  self
-  := by sorry
-
-@[spec]
-theorem
-  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec.proof
-   (self : ead.EadItems) :
-  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec
-  self
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.invariant.spec.proof (self : ead.EadItems) :
-  ead.EadItems.invariant.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.new.spec.proof : ead.EadItems.new.spec := by sorry
-
-@[spec]
-theorem ead.EadItems.try_push.spec.proof (self : ead.EadItems)
-  (item : ead.EADItem) : ead.EadItems.try_push.spec self item
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.iter.spec.proof (self : ead.EadItems) :
-  ead.EadItems.iter.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.processed_critical_items.spec.proof (self : ead.EadItems)
-  : ead.EadItems.processed_critical_items.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.pop_by_label.spec.proof (self : ead.EadItems)
-  (label : Std.U16) : ead.EadItems.pop_by_label.spec self label
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.len.spec.proof (self : ead.EadItems) :
-  ead.EadItems.len.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.is_empty.spec.proof (self : ead.EadItems) :
-  ead.EadItems.is_empty.spec self
-  := by sorry
-
-@[spec]
-theorem ead.EadItems.encode.spec.proof {N : Std.Usize} (self : ead.EadItems)
-  (output : buffer.LakeBuffer N) : ead.EadItems.encode.spec self output
   := by sorry
 
 @[spec]
@@ -685,6 +315,397 @@ theorem cred.Credential.by_value.spec.proof (self : cred.Credential) :
 @[spec]
 theorem cred.Credential.by_kid.spec.proof (self : cred.Credential) :
   cred.Credential.by_kid.spec self
+  := by sorry
+
+@[spec]
+theorem
+  buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec.proof (N : Std.Usize)
+  : buffer.LakeBuffer.Insts.CoreDefaultDefault.default.spec N
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.new.spec.proof (N : Std.Usize) :
+  buffer.LakeBuffer.new.spec N
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.invariant.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.impl.len.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.impl.len.spec self
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.capacity.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.capacity.spec self
+  := by sorry
+
+@[spec]
+theorem
+  buffer.LakeBuffer.new_from_array.spec.proof (N : Std.Usize) {AN : Std.Usize}
+  (input : Array Std.U8 AN) : buffer.LakeBuffer.new_from_array.spec N input
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.push.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) (item : Std.U8) :
+  buffer.LakeBuffer.push.spec self item
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.get_slice.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) (start : Std.Usize) (len : Std.Usize) :
+  buffer.LakeBuffer.get_slice.spec self start len
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.as_slice.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) : buffer.LakeBuffer.as_slice.spec self
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.fill_with_slice.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) (slice : Slice Std.U8) :
+  buffer.LakeBuffer.fill_with_slice.spec self slice
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.extend_from_slice.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) (slice : Slice Std.U8) :
+  buffer.LakeBuffer.extend_from_slice.spec self slice
+  := by sorry
+
+@[spec]
+theorem buffer.LakeBuffer.extend_reserve.spec.proof {N : Std.Usize}
+  (self : buffer.LakeBuffer N) (length : Std.Usize) :
+  buffer.LakeBuffer.extend_reserve.spec self length
+  := by sorry
+
+@[spec]
+theorem
+  buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index.spec.proof {N :
+                                                                   Std.Usize}
+  (self : buffer.LakeBuffer N) (item : Std.Usize) :
+  buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index.spec self item
+  := by sorry
+
+@[spec]
+theorem
+  buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from.spec.proof
+   (N : Std.Usize) (input : Slice Std.U8) :
+  buffer.LakeBuffer.Insts.CoreConvertTryFromShared0SliceU8Tuple.try_from.spec N
+  input
+  := by sorry
+
+@[spec]
+theorem error.LAKEError.err_code.spec.proof (self : error.LAKEError) :
+  error.LAKEError.err_code.spec self
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnIdType.classify.spec.proof (byte : Std.U8) :
+  conn_id.ConnIdType.classify.spec byte
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnIdType.length.spec.proof (self : conn_id.ConnIdType) :
+  conn_id.ConnIdType.length.spec self
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.invariant.spec.proof (self : conn_id.ConnId) :
+  conn_id.ConnId.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.from_int_raw.spec.proof (raw : Std.U8) :
+  conn_id.ConnId.from_int_raw.spec raw
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.classify.spec.proof (self : conn_id.ConnId) :
+  conn_id.ConnId.classify.spec self
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.from_decoder.spec.proof
+  (decoder : cbor_decoder.CBORDecoder) :
+  conn_id.ConnId.from_decoder.spec decoder
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.as_slice.spec.proof (self : conn_id.ConnId) :
+  conn_id.ConnId.as_slice.spec self
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.as_cbor.spec.proof (self : conn_id.ConnId) :
+  conn_id.ConnId.as_cbor.spec self
+  := by sorry
+
+@[spec]
+theorem conn_id.ConnId.from_slice.spec.proof (input : Slice Std.U8) :
+  conn_id.ConnId.from_slice.spec input
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.new.spec.proof (bytes : Slice Std.U8) :
+  cbor_decoder.CBORDecoder.new.spec bytes
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.bytes.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.bytes.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.finished.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.finished.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.invariant.spec.proof (self : ead.EADItem) :
+  ead.EADItem.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.new.spec.proof : ead.EADItem.new.spec := by sorry
+
+@[spec]
+theorem ead.EADItem.new_full.spec.proof (label : Std.U16) (is_critical : Bool)
+  (value_bytes : core.option.Option (Slice Std.U8)) :
+  ead.EADItem.new_full.spec label is_critical value_bytes
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.value_bytes.spec.proof (self : ead.EADItem) :
+  ead.EADItem.value_bytes.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.value_encoded.spec.proof (self : ead.EADItem) :
+  ead.EADItem.value_encoded.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.encode.spec.proof (self : ead.EADItem) :
+  ead.EADItem.encode.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.impl.label.spec.proof (self : ead.EADItem) :
+  ead.EADItem.impl.label.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EADItem.impl.is_critical.spec.proof (self : ead.EADItem) :
+  ead.EADItem.impl.is_critical.spec self
+  := by sorry
+
+@[spec]
+theorem
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec.proof
+   (self : ead.EadItemsIter) :
+  ead.EadItemsIter.Insts.CoreIterTraitsIteratorIteratorSharedAEADItem.next.spec
+  self
+  := by sorry
+
+@[spec]
+theorem
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec.proof
+   (self : ead.EadItems) :
+  SharedAEadItems.Insts.CoreIterTraitsCollectIntoIteratorSharedAEADItemEadItemsIter.into_iter.spec
+  self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.invariant.spec.proof (self : ead.EadItems) :
+  ead.EadItems.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.new.spec.proof : ead.EadItems.new.spec := by sorry
+
+@[spec]
+theorem ead.EadItems.try_push.spec.proof (self : ead.EadItems)
+  (item : ead.EADItem) : ead.EadItems.try_push.spec self item
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.iter.spec.proof (self : ead.EadItems) :
+  ead.EadItems.iter.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.processed_critical_items.spec.proof (self : ead.EadItems)
+  : ead.EadItems.processed_critical_items.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.pop_by_label.spec.proof (self : ead.EadItems)
+  (label : Std.U16) : ead.EadItems.pop_by_label.spec self label
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.len.spec.proof (self : ead.EadItems) :
+  ead.EadItems.len.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.is_empty.spec.proof (self : ead.EadItems) :
+  ead.EadItems.is_empty.spec self
+  := by sorry
+
+@[spec]
+theorem ead.EadItems.encode.spec.proof {N : Std.Usize} (self : ead.EadItems)
+  (output : buffer.LakeBuffer N) : ead.EadItems.encode.spec self output
+  := by sorry
+
+@[spec]
+theorem psk.BufferPsk.invariant.spec.proof (self : psk.BufferPsk) :
+  psk.BufferPsk.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem psk.BufferPsk.new_from_slice.spec.proof (slice : Slice Std.U8) :
+  psk.BufferPsk.new_from_slice.spec slice
+  := by sorry
+
+@[spec]
+theorem psk.BufferPsk.as_slice.spec.proof (self : psk.BufferPsk) :
+  psk.BufferPsk.as_slice.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.i32_limited.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.i32_limited.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.position.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.position.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.type_of.spec.proof (b : Std.U8) :
+  cbor_decoder.CBORDecoder.type_of.spec b
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.info_of.spec.proof (b : Std.U8) :
+  cbor_decoder.CBORDecoder.info_of.spec b
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.current.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.current.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.u8.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.u8.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.array.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.array.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.bytes_sized.spec.proof
+  (self : cbor_decoder.CBORDecoder) (expected_size : Std.Usize) :
+  cbor_decoder.CBORDecoder.bytes_sized.spec self expected_size
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.remaining_buffer.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.remaining_buffer.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.ensure_finished.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.ensure_finished.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.any_as_encoded.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.any_as_encoded.spec self
+  := by sorry
+
+@[spec]
+theorem error.LAKEError.Insts.CoreConvertFromCBORError.from.spec.proof
+   (error1 : cbor_decoder.CBORError) :
+  error.LAKEError.Insts.CoreConvertFromCBORError.from.spec error1
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.invariant.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.read.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.read.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.read_slice.spec.proof
+  (self : cbor_decoder.CBORDecoder) (n : Std.Usize) :
+  cbor_decoder.CBORDecoder.read_slice.spec self n
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.i8.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.i8.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.read_major_argument16.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.read_major_argument16.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.int_raw.spec.proof
+  (self : cbor_decoder.CBORDecoder) :
+  cbor_decoder.CBORDecoder.int_raw.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.str.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.str.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.map.spec.proof
+  (self : cbor_decoder.CBORDecoder) : cbor_decoder.CBORDecoder.map.spec self
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.as_usize.spec.proof
+  (self : cbor_decoder.CBORDecoder) (b : Std.U8) :
+  cbor_decoder.CBORDecoder.as_usize.spec self b
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.is_u8.spec.proof (byte : Std.U8) :
+  cbor_decoder.CBORDecoder.is_u8.spec byte
+  := by sorry
+
+@[spec]
+theorem cbor_decoder.CBORDecoder.is_i8.spec.proof (byte : Std.U8) :
+  cbor_decoder.CBORDecoder.is_i8.spec byte
   := by sorry
 
 end lakers_shared

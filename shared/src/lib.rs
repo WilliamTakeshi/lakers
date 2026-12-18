@@ -109,9 +109,11 @@ pub enum LAKEMethod {
     PSK = 4,
 }
 
+#[hax_lib::attributes]
 impl TryFrom<u8> for LAKEMethod {
     type Error = LAKEError;
 
+    #[hax_lib::ensures(|_| true)]
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
             0 => Ok(LAKEMethod::SigSig),
@@ -122,7 +124,9 @@ impl TryFrom<u8> for LAKEMethod {
     }
 }
 
+#[hax_lib::attributes]
 impl From<LAKEMethod> for u8 {
+    #[hax_lib::ensures(|_| true)]
     fn from(method: LAKEMethod) -> u8 {
         method as u8
     }
@@ -135,8 +139,10 @@ pub enum LAKESuite {
     // CiherSuite3 = 3,
 }
 
+#[hax_lib::attributes]
 impl LAKESuite {
     /// Length of the signatures of the suite's EDHOC signature algorithm
+    #[hax_lib::ensures(|_| true)]
     pub const fn signature_length(self) -> usize {
         match self {
             LAKESuite::CipherSuite2 => 64,
@@ -144,7 +150,9 @@ impl LAKESuite {
     }
 }
 
+#[hax_lib::attributes]
 impl From<LAKESuite> for u8 {
+    #[hax_lib::ensures(|_| true)]
     fn from(suite: LAKESuite) -> u8 {
         suite as u8
     }
@@ -197,6 +205,7 @@ pub struct WaitM3 {
 }
 
 /// Method-specific details required to prepare LAKE message_2.
+#[hax_lib::exclude]
 pub enum PrepareMessage2Details<'a, Crypto: Cal> {
     StatStat {
         r: &'a BytesP256ElemLen,
@@ -212,12 +221,14 @@ pub enum PrepareMessage2Details<'a, Crypto: Cal> {
 // Can't be derived: #[derive] would require `Crypto: Clone`/`Crypto: Copy`, although the variants
 // only hold references and are always `Copy`.
 // Replace with a derive once minimal derives land.
+#[hax_lib::exclude]
 impl<Crypto: Cal> Clone for PrepareMessage2Details<'_, Crypto> {
     fn clone(&self) -> Self {
         *self
     }
 }
 
+#[hax_lib::exclude]
 impl<Crypto: Cal> Copy for PrepareMessage2Details<'_, Crypto> {}
 
 // Hand-written so that the private key `r` is not printed.
@@ -271,6 +282,7 @@ pub enum ParsedMessage2Details {
     Psk {},
 }
 
+#[hax_lib::exclude]
 #[repr(C)]
 pub enum ProcessedM2MethodSpecifics<Crypto: Cal> {
     StatStat {},
@@ -290,6 +302,7 @@ impl<Crypto: Cal> core::fmt::Debug for ProcessedM2MethodSpecifics<Crypto> {
     }
 }
 
+#[hax_lib::exclude]
 #[repr(C)]
 pub struct ProcessedM2<Crypto: Cal> {
     pub method_specifics: ProcessedM2MethodSpecifics<Crypto>,

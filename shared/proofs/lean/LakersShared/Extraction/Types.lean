@@ -55,14 +55,14 @@ inductive conn_id.ConnIdType where
 | ByteString : Std.U8 → conn_id.ConnIdType
 
 /-- [lakers_shared::cbor_decoder::CBORDecoder]
-    Source: 'shared/src/lib.rs', lines 846:4-849:5
+    Source: 'shared/src/lib.rs', lines 859:4-862:5
     Visibility: public -/
 structure cbor_decoder.CBORDecoder where
   buf : Slice Std.U8
   pos : Std.Usize
 
 /-- [lakers_shared::cbor_decoder::CBORError]
-    Source: 'shared/src/lib.rs', lines 827:4-829:5
+    Source: 'shared/src/lib.rs', lines 840:4-842:5
     Visibility: public -/
 @[discriminant isize]
 inductive cbor_decoder.CBORError where
@@ -282,55 +282,213 @@ def ead.EadItems.encode.closure (N : Std.Usize) := Unit
 @[reducible]
 def error.ErrCode := Std.I16
 
+/-- [lakers_shared::LAKEMethod]
+    Source: 'shared/src/lib.rs', lines 106:0-110:1
+    Visibility: public -/
+@[discriminant isize [0,3,4]]
+inductive LAKEMethod where
+| SigSig : LAKEMethod
+| StatStat : LAKEMethod
+| PSK : LAKEMethod
+
 /-- [lakers_shared::LAKESuite]
-    Source: 'shared/src/lib.rs', lines 132:0-136:1
+    Source: 'shared/src/lib.rs', lines 136:0-140:1
     Visibility: public -/
 @[discriminant isize [2]]
 inductive LAKESuite where
 | CipherSuite2 : LAKESuite
 
+/-- [lakers_shared::InitiatorStart]
+    Source: 'shared/src/lib.rs', lines 163:0-168:1
+    Visibility: public -/
+structure InitiatorStart where
+  suites_i : buffer.LakeBuffer 9#usize
+  method : LAKEMethod
+  x : Array Std.U8 32#usize
+  g_x : Array Std.U8 32#usize
+
+/-- [lakers_shared::ResponderStart]
+    Source: 'shared/src/lib.rs', lines 171:0-174:1
+    Visibility: public -/
+structure ResponderStart where
+  y : Array Std.U8 32#usize
+  g_y : Array Std.U8 32#usize
+
+/-- [lakers_shared::ProcessingM1]
+    Source: 'shared/src/lib.rs', lines 177:0-184:1
+    Visibility: public -/
+structure ProcessingM1 where
+  method : LAKEMethod
+  y : Array Std.U8 32#usize
+  g_y : Array Std.U8 32#usize
+  c_i : conn_id.ConnId
+  g_x : Array Std.U8 32#usize
+  h_message_1 : Array Std.U8 32#usize
+
+/-- [lakers_shared::WaitM2]
+    Source: 'shared/src/lib.rs', lines 188:0-192:1
+    Visibility: public -/
+structure WaitM2 where
+  method : LAKEMethod
+  x : Array Std.U8 32#usize
+  h_message_1 : Array Std.U8 32#usize
+
+/-- [lakers_shared::WaitM3MethodSpecifics]
+    Source: 'shared/src/lib.rs', lines 194:0-198:1
+    Visibility: public -/
+@[discriminant isize]
+inductive WaitM3MethodSpecifics where
+| StatStat : WaitM3MethodSpecifics
+| SigSig : WaitM3MethodSpecifics
+| Psk : cred.Credential → WaitM3MethodSpecifics
+
+/-- [lakers_shared::WaitM3]
+    Source: 'shared/src/lib.rs', lines 200:0-205:1
+    Visibility: public -/
+structure WaitM3 where
+  method_specifics : WaitM3MethodSpecifics
+  y : Array Std.U8 32#usize
+  prk_3e2m : Array Std.U8 32#usize
+  th_3 : Array Std.U8 32#usize
+
+/-- [lakers_shared::ProcessingM2MethodSpecifics]
+    Source: 'shared/src/lib.rs', lines 254:0-264:1
+    Visibility: public -/
+@[discriminant isize]
+inductive ProcessingM2MethodSpecifics where
+| StatStat :
+  Array Std.U8 8#usize →
+  cred.IdCred →
+  ProcessingM2MethodSpecifics
+| SigSig :
+  buffer.LakeBuffer 64#usize →
+  cred.IdCred →
+  ProcessingM2MethodSpecifics
+| Psk : ProcessingM2MethodSpecifics
+
+/-- [lakers_shared::ProcessingM2]
+    Source: 'shared/src/lib.rs', lines 267:0-276:1
+    Visibility: public -/
+structure ProcessingM2 where
+  method_specifics : ProcessingM2MethodSpecifics
+  prk_2e : Array Std.U8 32#usize
+  th_2 : Array Std.U8 32#usize
+  x : Array Std.U8 32#usize
+  g_y : Array Std.U8 32#usize
+  plaintext_2 : buffer.LakeBuffer 192#usize
+  c_r : conn_id.ConnId
+  ead_2 : ead.EadItems
+
+/-- [lakers_shared::ParsedMessage2Details]
+    Source: 'shared/src/lib.rs', lines 279:0-283:1
+    Visibility: public -/
+@[discriminant isize]
+inductive ParsedMessage2Details where
+| StatStat : cred.IdCred → ParsedMessage2Details
+| SigSig : cred.IdCred → ParsedMessage2Details
+| Psk : ParsedMessage2Details
+
+/-- [lakers_shared::ProcessingM3MethodSpecifics]
+    Source: 'shared/src/lib.rs', lines 328:0-341:1
+    Visibility: public -/
+@[discriminant isize]
+inductive ProcessingM3MethodSpecifics where
+| StatStat :
+  Array Std.U8 8#usize →
+  cred.IdCred →
+  ProcessingM3MethodSpecifics
+| SigSig :
+  buffer.LakeBuffer 64#usize →
+  cred.IdCred →
+  ProcessingM3MethodSpecifics
+| Psk : cred.IdCred → cred.Credential → ProcessingM3MethodSpecifics
+
+/-- [lakers_shared::ProcessingM3]
+    Source: 'shared/src/lib.rs', lines 343:0-350:1
+    Visibility: public -/
+structure ProcessingM3 where
+  method_specifics : ProcessingM3MethodSpecifics
+  y : Array Std.U8 32#usize
+  prk_3e2m : Array Std.U8 32#usize
+  th_3 : Array Std.U8 32#usize
+  plaintext_3 : buffer.LakeBuffer 192#usize
+  ead_3 : ead.EadItems
+
+/-- [lakers_shared::ProcessedM3]
+    Source: 'shared/src/lib.rs', lines 353:0-358:1
+    Visibility: public -/
+structure ProcessedM3 where
+  prk_4e3m : Array Std.U8 32#usize
+  th_4 : Array Std.U8 32#usize
+  prk_out : Array Std.U8 32#usize
+  prk_exporter : Array Std.U8 32#usize
+
+/-- [lakers_shared::WaitM4]
+    Source: 'shared/src/lib.rs', lines 362:0-367:1
+    Visibility: public -/
+structure WaitM4 where
+  prk_4e3m : Array Std.U8 32#usize
+  th_4 : Array Std.U8 32#usize
+  prk_out : Array Std.U8 32#usize
+  prk_exporter : Array Std.U8 32#usize
+
+/-- [lakers_shared::Completed]
+    Source: 'shared/src/lib.rs', lines 371:0-374:1
+    Visibility: public -/
+structure Completed where
+  prk_out : Array Std.U8 32#usize
+  prk_exporter : Array Std.U8 32#usize
+
+/-- [lakers_shared::CredentialTransfer]
+    Source: 'shared/src/lib.rs', lines 380:0-392:1
+    Visibility: public -/
+@[discriminant isize]
+inductive CredentialTransfer where
+| ByReference : CredentialTransfer
+| ByValue : CredentialTransfer
+
 /-- [lakers_shared::lake_parser::parse_single_ead::{closure#2}]
-    Source: 'shared/src/lib.rs', lines 499:25-499:52 -/
+    Source: 'shared/src/lib.rs', lines 512:25-512:52 -/
 @[reducible]
 def lake_parser.parse_single_ead.closure_2 := Unit
 
 /-- [lakers_shared::lake_parser::parse_single_ead::{closure#1}]
-    Source: 'shared/src/lib.rs', lines 484:29-484:56 -/
+    Source: 'shared/src/lib.rs', lines 497:29-497:56 -/
 @[reducible]
 def lake_parser.parse_single_ead.closure_1 := Unit
 
 /-- [lakers_shared::lake_parser::parse_single_ead::{closure}]
-    Source: 'shared/src/lib.rs', lines 473:50-473:77 -/
+    Source: 'shared/src/lib.rs', lines 486:50-486:77 -/
 @[reducible]
 def lake_parser.parse_single_ead.closure := Unit
 
 /-- [lakers_shared::lake_parser::parse_message_3::{closure}]
-    Source: 'shared/src/lib.rs', lines 647:65-647:92 -/
+    Source: 'shared/src/lib.rs', lines 660:65-660:92 -/
 @[reducible]
 def lake_parser.parse_message_3.closure := Unit
 
 /-- [lakers_shared::cbor_decoder::{lakers_shared::cbor_decoder::CBORDecoder<'a>}::any_as_encoded::{closure}]
-    Source: 'shared/src/lib.rs', lines 1188:42-1188:86 -/
+    Source: 'shared/src/lib.rs', lines 1201:42-1201:86 -/
 @[reducible]
 def cbor_decoder.CBORDecoder.any_as_encoded.closure := Std.U16
 
 /-- [lakers_shared::lake_parser::decode_plaintext_2::{closure}]
-    Source: 'shared/src/lib.rs', lines 656:45-656:72 -/
+    Source: 'shared/src/lib.rs', lines 669:45-669:72 -/
 @[reducible]
 def lake_parser.decode_plaintext_2.closure := Unit
 
 /-- [lakers_shared::lake_parser::decode_plaintext_2_sig::{closure}]
-    Source: 'shared/src/lib.rs', lines 669:65-669:92 -/
+    Source: 'shared/src/lib.rs', lines 682:65-682:92 -/
 @[reducible]
 def lake_parser.decode_plaintext_2_sig.closure := Unit
 
 /-- [lakers_shared::lake_parser::decode_plaintext_3::{closure}]
-    Source: 'shared/src/lib.rs', lines 731:45-731:72 -/
+    Source: 'shared/src/lib.rs', lines 744:45-744:72 -/
 @[reducible]
 def lake_parser.decode_plaintext_3.closure := Unit
 
 /-- [lakers_shared::lake_parser::decode_plaintext_3_sig::{closure}]
-    Source: 'shared/src/lib.rs', lines 744:65-744:92 -/
+    Source: 'shared/src/lib.rs', lines 757:65-757:92 -/
 @[reducible]
 def lake_parser.decode_plaintext_3_sig.closure := Unit
 
