@@ -48,10 +48,17 @@ jobs:
       run: |
         cargo hax -C --manifest-path shared/Cargo.toml \; into lean
 
-    - name: Build the Lean proofs
+    - name: Install Lean
       uses: leanprover/lean-action@v1
       with:
         lake-package-directory: shared/proofs/lean
+        build: "false"
+
+    - name: Install bubblewrap for lake comparator
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y bubblewrap
+        sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
     - name: Check every proof obligation is proven
-      run: shared/proofs/lean/check-obligations.sh
+      run: shared/proofs/lean/check-comparator.sh

@@ -38,12 +38,13 @@ first build.
 
 ```
 cd shared/proofs/lean
-lake build --wfail
-./check-obligations.sh
+./check-comparator.sh
 ```
 
-`check-obligations.sh` checks that every theorem in
-`Extraction/ProofObligations.lean` is proven in `Verification/` with the same statement.
+`check-comparator.sh` runs `lake comparator` (needs `bubblewrap` and `jq`). It builds
+`Extraction/ProofObligations.lean` and `Verification/ProofObligations.lean`, then checks that each
+theorem of the first is proven in the second with the same statement, uses no axiom other than
+`propext`, `Quot.sound` and `Classical.choice` (so no `sorry`), and is accepted by the kernel.
 
 After re-extracting, compare `Assumptions/*` against the regenerated
 `Extraction/*_Template.lean` for new holes to fill.
