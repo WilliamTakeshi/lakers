@@ -1763,4 +1763,553 @@ def ead.EadItems.encode.spec {N : Std.Usize} (self : ead.EadItems)
   ead.EadItems.encode self output
   ⦃ ⇓ res => ⌜ (ead.EadItems.encode.post self output res).holds ⌝ ⦄
 
+
+/-- [lakers_shared::cred::{impl core::convert::TryFrom<u8, lakers_shared::error::LAKEError> for lakers_shared::cred::IdCredType}::try_from::post]:
+    Source: 'shared/src/cred.rs', lines 34:4-34:33 -/
+@[reducible]
+def cred.TryFromIdCredTypeU8LAKEError.try_from.post
+  (value : Std.U8) (r : core.result.Result cred.IdCredType error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from.spec
+   (value : Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from value
+  ⦃ ⇓ res =>
+  ⌜ (cred.TryFromIdCredTypeU8LAKEError.try_from.post value res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::invariant::post]:
+    Source: 'shared/src/cred.rs', lines 67:4-67:33 -/
+@[reducible]
+def cred.IdCred.invariant.post
+  (self_ : cred.IdCred) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def cred.IdCred.invariant.spec (self : cred.IdCred) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.invariant self
+  ⦃ ⇓ res => ⌜ (cred.IdCred.invariant.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::new::post]:
+    Source: 'shared/src/cred.rs', lines 72:4-72:42 -/
+@[reducible]
+def cred.IdCred.new.post (r : cred.IdCred) : RustM Bool := do
+  cred.IdCred.invariant r
+
+@[reducible]
+def cred.IdCred.new.spec : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.new
+  ⦃ ⇓ res => ⌜ (cred.IdCred.new.post res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_full_value::post]:
+    Source: 'shared/src/cred.rs', lines 79:4-82:7 -/
+@[reducible]
+def cred.IdCred.from_full_value.post
+  (value : Slice Std.U8) (r : core.result.Result cred.IdCred error.LAKEError) :
+  RustM Bool
+  := do
+  match r with
+  | core.result.Result.Ok c => cred.IdCred.invariant c
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def cred.IdCred.from_full_value.spec (value : Slice Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.from_full_value value
+  ⦃ ⇓ res => ⌜ (cred.IdCred.from_full_value.post value res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::from_encoded_value::post]:
+    Source: 'shared/src/cred.rs', lines 91:4-94:7 -/
+@[reducible]
+def cred.IdCred.from_encoded_value.post
+  (value : Slice Std.U8) (r : core.result.Result cred.IdCred error.LAKEError) :
+  RustM Bool
+  := do
+  match r with
+  | core.result.Result.Ok c => cred.IdCred.invariant c
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def cred.IdCred.from_encoded_value.spec (value : Slice Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.from_encoded_value value
+  ⦃ ⇓ res => ⌜ (cred.IdCred.from_encoded_value.post value res).holds ⌝
+  ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::as_full_value::pre]:
+    Source: 'shared/src/cred.rs', lines 135:4-135:42 -/
+@[reducible]
+def cred.IdCred.as_full_value.pre (self_ : cred.IdCred) : RustM Bool := do
+  cred.IdCred.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::as_full_value::post]:
+    Source: 'shared/src/cred.rs', lines 136:4-136:33 -/
+@[reducible]
+def cred.IdCred.as_full_value.post
+  (self_ : cred.IdCred) (s : Slice Std.U8) : RustM Bool := do
+  ok true
+
+@[reducible]
+def cred.IdCred.as_full_value.spec (self : cred.IdCred) : Prop :=
+  (cred.IdCred.as_full_value.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.as_full_value self
+  ⦃ ⇓ res => ⌜ (cred.IdCred.as_full_value.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::as_encoded_value::pre]:
+    Source: 'shared/src/cred.rs', lines 146:4-146:42 -/
+@[reducible]
+def cred.IdCred.as_encoded_value.pre (self_ : cred.IdCred) : RustM Bool := do
+  cred.IdCred.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::as_encoded_value::post]:
+    Source: 'shared/src/cred.rs', lines 147:4-147:33 -/
+@[reducible]
+def cred.IdCred.as_encoded_value.post
+  (self_ : cred.IdCred) (s : Slice Std.U8) : RustM Bool := do
+  ok true
+
+@[reducible]
+def cred.IdCred.as_encoded_value.spec (self : cred.IdCred) : Prop :=
+  (cred.IdCred.as_encoded_value.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.as_encoded_value self
+  ⦃ ⇓ res => ⌜ (cred.IdCred.as_encoded_value.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::reference_only::pre]:
+    Source: 'shared/src/cred.rs', lines 164:4-164:42 -/
+@[reducible]
+def cred.IdCred.reference_only.pre (self_ : cred.IdCred) : RustM Bool := do
+  cred.IdCred.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::reference_only::post]:
+    Source: 'shared/src/cred.rs', lines 165:4-165:33 -/
+@[reducible]
+def cred.IdCred.reference_only.post
+  (self_ : cred.IdCred) (r : core.result.Result Bool error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.IdCred.reference_only.spec (self : cred.IdCred) : Prop :=
+  (cred.IdCred.reference_only.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.reference_only self
+  ⦃ ⇓ res => ⌜ (cred.IdCred.reference_only.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::item_type::pre]:
+    Source: 'shared/src/cred.rs', lines 170:4-170:42 -/
+@[reducible]
+def cred.IdCred.item_type.pre (self_ : cred.IdCred) : RustM Bool := do
+  cred.IdCred.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::item_type::post]:
+    Source: 'shared/src/cred.rs', lines 171:4-171:33 -/
+@[reducible]
+def cred.IdCred.item_type.post
+  (self_ : cred.IdCred)
+  (r : core.result.Result cred.IdCredType error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.IdCred.item_type.spec (self : cred.IdCred) : Prop :=
+  (cred.IdCred.item_type.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.item_type self
+  ⦃ ⇓ res => ⌜ (cred.IdCred.item_type.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::get_ccs::pre]:
+    Source: 'shared/src/cred.rs', lines 195:4-195:42 -/
+@[reducible]
+def cred.IdCred.get_ccs.pre (self_ : cred.IdCred) : RustM Bool := do
+  cred.IdCred.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::get_ccs::post]:
+    Source: 'shared/src/cred.rs', lines 196:4-196:33 -/
+@[reducible]
+def cred.IdCred.get_ccs.post
+  (self_ : cred.IdCred)
+  (r : core.result.Result cred.Credential error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.IdCred.get_ccs.spec (self : cred.IdCred) : Prop :=
+  (cred.IdCred.get_ccs.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.get_ccs self
+  ⦃ ⇓ res => ⌜ (cred.IdCred.get_ccs.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::IdCred}::bstr_representable_as_int::post]:
+    Source: 'shared/src/cred.rs', lines 209:4-209:33 -/
+@[reducible]
+def cred.IdCred.bstr_representable_as_int.post
+  (value : Std.U8) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def cred.IdCred.bstr_representable_as_int.spec (value : Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.IdCred.bstr_representable_as_int value
+  ⦃ ⇓ res =>
+  ⌜ (cred.IdCred.bstr_representable_as_int.post value res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::invariant::post]:
+    Source: 'shared/src/cred.rs', lines 236:4-236:33 -/
+@[reducible]
+def cred.Credential.invariant.post
+  (self_ : cred.Credential) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def cred.Credential.invariant.spec (self : cred.Credential) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.invariant self
+  ⦃ ⇓ res => ⌜ (cred.Credential.invariant.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::new_ccs::pre]:
+    Source: 'shared/src/cred.rs', lines 246:4-246:43 -/
+@[reducible]
+def cred.Credential.new_ccs.pre
+  (bytes : buffer.LakeBuffer 192#usize) (public_key : Array Std.U8 32#usize) :
+  RustM Bool
+  := do
+  buffer.LakeBuffer.invariant bytes
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::new_ccs::post]:
+    Source: 'shared/src/cred.rs', lines 247:4-247:42 -/
+@[reducible]
+def cred.Credential.new_ccs.post
+  (bytes : buffer.LakeBuffer 192#usize) (public_key : Array Std.U8 32#usize)
+  (r : cred.Credential) :
+  RustM Bool
+  := do
+  cred.Credential.invariant r
+
+@[reducible]
+def cred.Credential.new_ccs.spec (bytes : buffer.LakeBuffer 192#usize)
+  (public_key : Array Std.U8 32#usize) : Prop :=
+  (cred.Credential.new_ccs.pre bytes public_key).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.new_ccs bytes public_key
+  ⦃ ⇓ res =>
+  ⌜ (cred.Credential.new_ccs.post bytes public_key res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::new_ccs_symmetric::pre]:
+    Source: 'shared/src/cred.rs', lines 260:4-260:43 -/
+@[reducible]
+def cred.Credential.new_ccs_symmetric.pre
+  (bytes : buffer.LakeBuffer 192#usize) (symmetric_key : psk.BufferPsk) :
+  RustM Bool
+  := do
+  buffer.LakeBuffer.invariant bytes
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::new_ccs_symmetric::post]:
+    Source: 'shared/src/cred.rs', lines 261:4-261:42 -/
+@[reducible]
+def cred.Credential.new_ccs_symmetric.post
+  (bytes : buffer.LakeBuffer 192#usize) (symmetric_key : psk.BufferPsk)
+  (r : cred.Credential) :
+  RustM Bool
+  := do
+  cred.Credential.invariant r
+
+@[reducible]
+def cred.Credential.new_ccs_symmetric.spec
+  (bytes : buffer.LakeBuffer 192#usize) (symmetric_key : psk.BufferPsk)
+  : Prop :=
+  (cred.Credential.new_ccs_symmetric.pre bytes symmetric_key).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.new_ccs_symmetric bytes symmetric_key
+  ⦃ ⇓ res =>
+  ⌜ (cred.Credential.new_ccs_symmetric.post bytes symmetric_key res).holds
+  ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::with_kid::pre]:
+    Source: 'shared/src/cred.rs', lines 271:4-271:61 -/
+@[reducible]
+def cred.Credential.with_kid.pre
+  (self_ : cred.Credential) (kid : buffer.LakeBuffer 16#usize) :
+  RustM Bool
+  := do
+  let b ← cred.Credential.invariant self_
+  if b
+  then buffer.LakeBuffer.invariant kid
+  else ok false
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::with_kid::post]:
+    Source: 'shared/src/cred.rs', lines 272:4-272:42 -/
+@[reducible]
+def cred.Credential.with_kid.post
+  (self_ : cred.Credential) (kid : buffer.LakeBuffer 16#usize)
+  (r : cred.Credential) :
+  RustM Bool
+  := do
+  cred.Credential.invariant r
+
+@[reducible]
+def cred.Credential.with_kid.spec (self : cred.Credential)
+  (kid : buffer.LakeBuffer 16#usize) : Prop :=
+  (cred.Credential.with_kid.pre self kid).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.with_kid self kid
+  ⦃ ⇓ res => ⌜ (cred.Credential.with_kid.post self kid res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::public_key::post]:
+    Source: 'shared/src/cred.rs', lines 280:4-280:33 -/
+@[reducible]
+def cred.Credential.public_key.post
+  (self_ : cred.Credential) (o : core.option.Option (Array Std.U8 32#usize)) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.Credential.public_key.spec (self : cred.Credential) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.public_key self
+  ⦃ ⇓ res => ⌜ (cred.Credential.public_key.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs::post]:
+    Source: 'shared/src/cred.rs', lines 292:4-292:33 -/
+@[reducible]
+def cred.Credential.parse_ccs.post
+  (value : Slice Std.U8)
+  (r : core.result.Result cred.Credential error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.Credential.parse_ccs.spec (value : Slice Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.parse_ccs value
+  ⦃ ⇓ res => ⌜ (cred.Credential.parse_ccs.post value res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs_entry::pre]:
+    Source: 'shared/src/cred.rs', lines 327:4-327:45 -/
+@[reducible]
+def cred.Credential.parse_ccs_entry.pre
+  (decoder : cbor_decoder.CBORDecoder)
+  (x_kid : core.option.Option (cred.CredentialKey × (core.option.Option
+  (buffer.LakeBuffer 16#usize)))) :
+  RustM Bool
+  := do
+  cbor_decoder.CBORDecoder.invariant decoder
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs_entry::post]:
+    Source: 'shared/src/cred.rs', lines 328:4-328:56 -/
+@[reducible]
+def cred.Credential.parse_ccs_entry.post
+  (decoder : cbor_decoder.CBORDecoder)
+  (x_kid : core.option.Option (cred.CredentialKey × (core.option.Option
+  (buffer.LakeBuffer 16#usize))))
+  (t : ((core.result.Result Unit error.LAKEError) × cbor_decoder.CBORDecoder
+  × (core.option.Option (cred.CredentialKey × (core.option.Option
+  (buffer.LakeBuffer 16#usize)))))) :
+  RustM Bool
+  := do
+  let (_, c, _) := t
+  cbor_decoder.CBORDecoder.invariant c
+
+@[reducible]
+def cred.Credential.parse_ccs_entry.spec (decoder : cbor_decoder.CBORDecoder)
+  (x_kid : core.option.Option (cred.CredentialKey × (core.option.Option
+  (buffer.LakeBuffer 16#usize)))) : Prop :=
+  (cred.Credential.parse_ccs_entry.pre decoder x_kid).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.parse_ccs_entry decoder x_kid
+  ⦃ ⇓ res =>
+  ⌜ (cred.Credential.parse_ccs_entry.post decoder x_kid res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_ccs_symmetric::post]:
+    Source: 'shared/src/cred.rs', lines 360:4-360:33 -/
+@[reducible]
+def cred.Credential.parse_ccs_symmetric.post
+  (value : Slice Std.U8)
+  (r : core.result.Result cred.Credential error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.Credential.parse_ccs_symmetric.spec (value : Slice Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.parse_ccs_symmetric value
+  ⦃ ⇓ res =>
+  ⌜ (cred.Credential.parse_ccs_symmetric.post value res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey::pre]:
+    Source: 'shared/src/cred.rs', lines 378:4-378:45 -/
+@[reducible]
+def cred.Credential.parse_cosekey.pre
+  (decoder : cbor_decoder.CBORDecoder) : RustM Bool := do
+  cbor_decoder.CBORDecoder.invariant decoder
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey::post]:
+    Source: 'shared/src/cred.rs', lines 379:4-379:56 -/
+@[reducible]
+def cred.Credential.parse_cosekey.post
+  (decoder : cbor_decoder.CBORDecoder)
+  (p : ((core.result.Result (cred.CredentialKey × (core.option.Option
+  (buffer.LakeBuffer 16#usize))) error.LAKEError) × cbor_decoder.CBORDecoder))
+  :
+  RustM Bool
+  := do
+  let (_, c) := p
+  cbor_decoder.CBORDecoder.invariant c
+
+@[reducible]
+def cred.Credential.parse_cosekey.spec (decoder : cbor_decoder.CBORDecoder)
+  : Prop :=
+  (cred.Credential.parse_cosekey.pre decoder).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.parse_cosekey decoder
+  ⦃ ⇓ res => ⌜ (cred.Credential.parse_cosekey.post decoder res).holds ⌝
+  ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::pre]:
+    Source: 'shared/src/cred.rs', lines 402:4-402:45 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.pre
+  (decoder : cbor_decoder.CBORDecoder)
+  (x : core.option.Option cred.CredentialKey)
+  (kid : core.option.Option (buffer.LakeBuffer 16#usize))
+  (kty : core.option.Option Std.U8) (k : core.option.Option psk.BufferPsk) :
+  RustM Bool
+  := do
+  cbor_decoder.CBORDecoder.invariant decoder
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_cosekey_entry::post]:
+    Source: 'shared/src/cred.rs', lines 403:4-403:56 -/
+@[reducible]
+def cred.Credential.parse_cosekey_entry.post
+  (decoder : cbor_decoder.CBORDecoder)
+  (x : core.option.Option cred.CredentialKey)
+  (kid : core.option.Option (buffer.LakeBuffer 16#usize))
+  (kty : core.option.Option Std.U8) (k : core.option.Option psk.BufferPsk)
+  (t : ((core.result.Result Unit error.LAKEError) × cbor_decoder.CBORDecoder
+  × (core.option.Option cred.CredentialKey) × (core.option.Option
+  (buffer.LakeBuffer 16#usize)) × (core.option.Option Std.U8) ×
+  (core.option.Option psk.BufferPsk))) :
+  RustM Bool
+  := do
+  let (_, c, _, _, _, _) := t
+  cbor_decoder.CBORDecoder.invariant c
+
+@[reducible]
+def cred.Credential.parse_cosekey_entry.spec
+  (decoder : cbor_decoder.CBORDecoder)
+  (x : core.option.Option cred.CredentialKey)
+  (kid : core.option.Option (buffer.LakeBuffer 16#usize))
+  (kty : core.option.Option Std.U8) (k : core.option.Option psk.BufferPsk)
+  : Prop :=
+  (cred.Credential.parse_cosekey_entry.pre decoder x kid kty k).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.parse_cosekey_entry decoder x kid kty k
+  ⦃ ⇓ res =>
+  ⌜ (cred.Credential.parse_cosekey_entry.post decoder x kid kty k res).holds
+  ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::parse_and_dress_naked_cosekey::post]:
+    Source: 'shared/src/cred.rs', lines 480:4-480:33 -/
+@[reducible]
+def cred.Credential.parse_and_dress_naked_cosekey.post
+  (cosekey : Slice Std.U8)
+  (r : core.result.Result cred.Credential error.LAKEError) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def cred.Credential.parse_and_dress_naked_cosekey.spec (cosekey : Slice Std.U8)
+  : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.parse_and_dress_naked_cosekey cosekey
+  ⦃ ⇓ res =>
+  ⌜ (cred.Credential.parse_and_dress_naked_cosekey.post cosekey res).holds
+  ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::pre]:
+    Source: 'shared/src/cred.rs', lines 510:4-510:42 -/
+@[reducible]
+def cred.Credential.by_value.pre (self_ : cred.Credential) : RustM Bool := do
+  cred.Credential.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_value::post]:
+    Source: 'shared/src/cred.rs', lines 511:4-514:7 -/
+@[reducible]
+def cred.Credential.by_value.post
+  (self_ : cred.Credential)
+  (r : core.result.Result cred.IdCred error.LAKEError) :
+  RustM Bool
+  := do
+  match r with
+  | core.result.Result.Ok c => cred.IdCred.invariant c
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def cred.Credential.by_value.spec (self : cred.Credential) : Prop :=
+  (cred.Credential.by_value.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.by_value self
+  ⦃ ⇓ res => ⌜ (cred.Credential.by_value.post self res).holds ⌝ ⦄
+
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::pre]:
+    Source: 'shared/src/cred.rs', lines 541:4-541:42 -/
+@[reducible]
+def cred.Credential.by_kid.pre (self_ : cred.Credential) : RustM Bool := do
+  cred.Credential.invariant self_
+
+/-- [lakers_shared::cred::{lakers_shared::cred::Credential}::by_kid::post]:
+    Source: 'shared/src/cred.rs', lines 542:4-545:7 -/
+@[reducible]
+def cred.Credential.by_kid.post
+  (self_ : cred.Credential)
+  (r : core.result.Result cred.IdCred error.LAKEError) :
+  RustM Bool
+  := do
+  match r with
+  | core.result.Result.Ok c => cred.IdCred.invariant c
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def cred.Credential.by_kid.spec (self : cred.Credential) : Prop :=
+  (cred.Credential.by_kid.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  cred.Credential.by_kid self
+  ⦃ ⇓ res => ⌜ (cred.Credential.by_kid.post self res).holds ⌝ ⦄
+
 end lakers_shared

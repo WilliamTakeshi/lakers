@@ -55,6 +55,51 @@ axiom conn_id.ConnId.Insts.CoreFmtDebug.fmt
     core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
     core.fmt.Formatter))
 
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::CredentialKey}::fmt]:
+    Source: 'shared/src/cred.rs', lines 8:16-8:21
+    Visibility: public -/
+axiom cred.CredentialKey.Insts.CoreFmtDebug.fmt
+  :
+  cred.CredentialKey → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::CredentialType}::fmt]:
+    Source: 'shared/src/cred.rs', lines 16:22-16:27
+    Visibility: public -/
+axiom cred.CredentialType.Insts.CoreFmtDebug.fmt
+  :
+  cred.CredentialType → core.fmt.Formatter → RustM ((core.result.Result
+    Unit core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::IdCredType}::fmt]:
+    Source: 'shared/src/cred.rs', lines 25:22-25:27
+    Visibility: public -/
+axiom cred.IdCredType.Insts.CoreFmtDebug.fmt
+  :
+  cred.IdCredType → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::IdCred}::fmt]:
+    Source: 'shared/src/cred.rs', lines 56:16-56:21
+    Visibility: public -/
+axiom cred.IdCred.Insts.CoreFmtDebug.fmt
+  :
+  cred.IdCred → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
+/-- [lakers_shared::cred::{impl core::fmt::Debug for lakers_shared::cred::Credential}::fmt]:
+    Source: 'shared/src/cred.rs', lines 221:16-221:21
+    Visibility: public -/
+axiom cred.Credential.Insts.CoreFmtDebug.fmt
+  :
+  cred.Credential → core.fmt.Formatter → RustM ((core.result.Result Unit
+    core.fmt.Error) × core.fmt.Formatter × (core.fmt.Formatter →
+    core.fmt.Formatter))
+
 /-- [lakers_shared::ead::{impl core::fmt::Debug for lakers_shared::ead::EADItem}::fmt]:
     Source: 'shared/src/ead.rs', lines 15:16-15:21
     Visibility: public -/

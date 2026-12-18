@@ -458,4 +458,134 @@ theorem ead.EadItems.encode.spec.proof {N : Std.Usize} (self : ead.EadItems)
   (output : buffer.LakeBuffer N) : ead.EadItems.encode.spec self output
   := by sorry
 
+@[spec]
+theorem cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from.spec.proof
+   (value : Std.U8) :
+  cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from.spec value
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.invariant.spec.proof (self : cred.IdCred) :
+  cred.IdCred.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.new.spec.proof : cred.IdCred.new.spec := by sorry
+
+@[spec]
+theorem cred.IdCred.from_full_value.spec.proof (value : Slice Std.U8) :
+  cred.IdCred.from_full_value.spec value
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.from_encoded_value.spec.proof (value : Slice Std.U8) :
+  cred.IdCred.from_encoded_value.spec value
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.as_full_value.spec.proof (self : cred.IdCred) :
+  cred.IdCred.as_full_value.spec self
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.as_encoded_value.spec.proof (self : cred.IdCred) :
+  cred.IdCred.as_encoded_value.spec self
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.reference_only.spec.proof (self : cred.IdCred) :
+  cred.IdCred.reference_only.spec self
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.item_type.spec.proof (self : cred.IdCred) :
+  cred.IdCred.item_type.spec self
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.get_ccs.spec.proof (self : cred.IdCred) :
+  cred.IdCred.get_ccs.spec self
+  := by sorry
+
+@[spec]
+theorem cred.IdCred.bstr_representable_as_int.spec.proof (value : Std.U8) :
+  cred.IdCred.bstr_representable_as_int.spec value
+  := by sorry
+
+@[spec]
+theorem cred.Credential.invariant.spec.proof (self : cred.Credential) :
+  cred.Credential.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem cred.Credential.new_ccs.spec.proof
+  (bytes : buffer.LakeBuffer 192#usize) (public_key : Array Std.U8 32#usize) :
+  cred.Credential.new_ccs.spec bytes public_key
+  := by sorry
+
+@[spec]
+theorem cred.Credential.new_ccs_symmetric.spec.proof
+  (bytes : buffer.LakeBuffer 192#usize) (symmetric_key : psk.BufferPsk) :
+  cred.Credential.new_ccs_symmetric.spec bytes symmetric_key
+  := by sorry
+
+@[spec]
+theorem cred.Credential.with_kid.spec.proof (self : cred.Credential)
+  (kid : buffer.LakeBuffer 16#usize) : cred.Credential.with_kid.spec self kid
+  := by sorry
+
+@[spec]
+theorem cred.Credential.public_key.spec.proof (self : cred.Credential) :
+  cred.Credential.public_key.spec self
+  := by sorry
+
+@[spec]
+theorem cred.Credential.parse_ccs.spec.proof (value : Slice Std.U8) :
+  cred.Credential.parse_ccs.spec value
+  := by sorry
+
+@[spec]
+theorem cred.Credential.parse_ccs_entry.spec.proof
+  (decoder : cbor_decoder.CBORDecoder)
+  (x_kid : core.option.Option (cred.CredentialKey × (core.option.Option
+  (buffer.LakeBuffer 16#usize)))) :
+  cred.Credential.parse_ccs_entry.spec decoder x_kid
+  := by sorry
+
+@[spec]
+theorem cred.Credential.parse_ccs_symmetric.spec.proof (value : Slice Std.U8) :
+  cred.Credential.parse_ccs_symmetric.spec value
+  := by sorry
+
+@[spec]
+theorem cred.Credential.parse_cosekey.spec.proof
+  (decoder : cbor_decoder.CBORDecoder) :
+  cred.Credential.parse_cosekey.spec decoder
+  := by sorry
+
+@[spec]
+theorem cred.Credential.parse_cosekey_entry.spec.proof
+  (decoder : cbor_decoder.CBORDecoder)
+  (x : core.option.Option cred.CredentialKey)
+  (kid : core.option.Option (buffer.LakeBuffer 16#usize))
+  (kty : core.option.Option Std.U8) (k : core.option.Option psk.BufferPsk) :
+  cred.Credential.parse_cosekey_entry.spec decoder x kid kty k
+  := by sorry
+
+@[spec]
+theorem cred.Credential.parse_and_dress_naked_cosekey.spec.proof
+  (cosekey : Slice Std.U8) :
+  cred.Credential.parse_and_dress_naked_cosekey.spec cosekey
+  := by sorry
+
+@[spec]
+theorem cred.Credential.by_value.spec.proof (self : cred.Credential) :
+  cred.Credential.by_value.spec self
+  := by sorry
+
+@[spec]
+theorem cred.Credential.by_kid.spec.proof (self : cred.Credential) :
+  cred.Credential.by_kid.spec self
+  := by sorry
+
 end lakers_shared
