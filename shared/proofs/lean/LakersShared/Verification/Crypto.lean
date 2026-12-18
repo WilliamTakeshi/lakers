@@ -35,7 +35,7 @@ theorem crypto.supported_suites.spec.proof : crypto.supported_suites.spec
   hax_mvcgen [buffer.LakeBuffer.new_from_slice, buffer.LakeBuffer.fill_with_slice,
     core.slice.Slice.len, buffer.LakeBuffer.new, core.array.Array.as_mut_slice,
     buffer.copy_into_longer, core.result.Result.is_ok, buffer.LakeBuffer.invariant,
-    core.array.Array.as_slice, error.unwrap_ok]
+    core.array.Array.as_slice, core.result.Result.unwrap, core.result.Result.expect]
   all_goals grind
 
 theorem crypto.prepare_suites_i.spec.proof
@@ -51,6 +51,6 @@ theorem crypto.prepare_suites_i.spec.proof
     buffer.LakeBuffer.invariant, core.array.Array.as_slice, core.result.Result.map_err,
     core.convert.Into.Blanket.into, core.convert.From.Blanket.from,
     crypto.prepare_suites_i.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once]
-  all_goals grind
+  grind
 
 end lakers_shared

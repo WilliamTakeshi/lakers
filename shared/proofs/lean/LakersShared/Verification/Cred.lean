@@ -115,7 +115,7 @@ theorem core.Array.Insts.CoreConvertTryFromShared0SliceTryFromSliceError.try_fro
     ⦃ ⇓ _ => ⌜ True ⌝ ⦄ := by
   unfold core.Array.Insts.CoreConvertTryFromShared0SliceTryFromSliceError.try_from
   hax_mvcgen [rust_primitives.slice.slice_length]
-  all_goals first
+  first
     | grind
     | (rename_i hlen k hk
        simp only [core.convert.TryFromArrayShared0SliceTryFromSliceError.try_from.closure.Insts.CoreOpsFunctionFnMutTupleUsizeT.call_mut,
@@ -184,8 +184,8 @@ theorem cred.IdCred.from_full_value.spec.proof (value : Slice Std.U8) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
-  all_goals grind [Array.to_slice]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
+  grind [Array.to_slice]
 
 theorem cred.IdCred.as_full_value.spec.proof (self : cred.IdCred) :
   cred.IdCred.as_full_value.spec self
@@ -211,8 +211,8 @@ theorem cred.IdCred.as_full_value.spec.proof (self : cred.IdCred) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
-  all_goals grind [Array.to_slice]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
+  grind [Array.to_slice]
 
 theorem cred.IdCred.as_encoded_value.spec.proof (self : cred.IdCred) :
   cred.IdCred.as_encoded_value.spec self
@@ -238,7 +238,7 @@ theorem cred.IdCred.as_encoded_value.spec.proof (self : cred.IdCred) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
   all_goals grind [Array.to_slice]
 
 theorem cred.IdCred.item_type.spec.proof (self : cred.IdCred) :
@@ -265,7 +265,7 @@ theorem cred.IdCred.item_type.spec.proof (self : cred.IdCred) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
   all_goals grind [Array.to_slice]
 
 theorem cred.Credential.new_ccs.spec.proof
@@ -293,7 +293,7 @@ theorem cred.Credential.new_ccs.spec.proof
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
 
 theorem cred.Credential.new_ccs_symmetric.spec.proof
   (bytes : buffer.LakeBuffer 192#usize) (symmetric_key : psk.BufferPsk) :
@@ -320,7 +320,7 @@ theorem cred.Credential.new_ccs_symmetric.spec.proof
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
 
 theorem cred.Credential.with_kid.spec.proof (self : cred.Credential)
   (kid : buffer.LakeBuffer 16#usize) : cred.Credential.with_kid.spec self kid
@@ -346,7 +346,7 @@ theorem cred.Credential.with_kid.spec.proof (self : cred.Credential)
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
 
 theorem cred.Credential.public_key.spec.proof (self : cred.Credential) :
   cred.Credential.public_key.spec self
@@ -371,7 +371,7 @@ theorem cred.Credential.public_key.spec.proof (self : cred.Credential) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
 
 theorem cred.Credential.by_value.spec.proof (self : cred.Credential) :
   cred.Credential.by_value.spec self
@@ -398,7 +398,7 @@ theorem cred.Credential.by_value.spec.proof (self : cred.Credential) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
   all_goals grind [Array.to_slice]
 
 theorem cred.Credential.by_kid.spec.proof (self : cred.Credential) :
@@ -426,7 +426,7 @@ theorem cred.Credential.by_kid.spec.proof (self : cred.Credential) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX]
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
   all_goals grind [Array.to_slice]
 
 theorem cred.IdCred.from_encoded_value.spec.proof (value : Slice Std.U8) :
@@ -457,7 +457,7 @@ theorem cred.IdCred.from_encoded_value.spec.proof (value : Slice Std.U8) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -506,7 +506,7 @@ theorem cred.Credential.parse_cosekey_entry.pos_triple (decoder : cbor_decoder.C
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -541,7 +541,7 @@ theorem cred.Credential.parse_cosekey_entry.spec.proof (decoder : cbor_decoder.C
   rw [hr]
   hax_mvcgen [cred.Credential.parse_cosekey_entry.post, cbor_decoder.CBORDecoder.invariant,
     core.slice.Slice.len]
-  all_goals grind
+  grind
 
 @[spec]
 theorem cred.Credential.parse_cosekey_loop.pos_triple (k0 e : Std.Usize)
@@ -598,7 +598,7 @@ theorem cred.Credential.parse_cosekey.pos_triple (decoder : cbor_decoder.CBORDec
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -615,7 +615,7 @@ theorem cred.Credential.parse_cosekey.pos_triple (decoder : cbor_decoder.CBORDec
     core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from]
-  all_goals grind
+  grind
 
 theorem cred.Credential.parse_cosekey.spec.proof (decoder : cbor_decoder.CBORDecoder) :
   cred.Credential.parse_cosekey.spec decoder
@@ -630,7 +630,7 @@ theorem cred.Credential.parse_cosekey.spec.proof (decoder : cbor_decoder.CBORDec
   rw [hr]
   hax_mvcgen [cred.Credential.parse_cosekey.post, cbor_decoder.CBORDecoder.invariant,
     core.slice.Slice.len]
-  all_goals grind
+  grind
 
 @[spec]
 theorem cred.Credential.parse_ccs_entry.pos_triple (decoder : cbor_decoder.CBORDecoder)
@@ -658,7 +658,7 @@ theorem cred.Credential.parse_ccs_entry.pos_triple (decoder : cbor_decoder.CBORD
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -692,7 +692,7 @@ theorem cred.Credential.parse_ccs_entry.spec.proof
   rw [hr]
   hax_mvcgen [cred.Credential.parse_ccs_entry.post, cbor_decoder.CBORDecoder.invariant,
     core.slice.Slice.len]
-  all_goals grind
+  grind
 
 @[spec]
 theorem cred.Credential.parse_ccs_loop.pos_triple (k0 e : Std.Usize)
@@ -742,7 +742,7 @@ theorem cred.Credential.parse_ccs.spec.proof (value : Slice Std.U8) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -794,7 +794,7 @@ theorem cred.Credential.parse_ccs_symmetric.spec.proof (value : Slice Std.U8) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -836,7 +836,7 @@ theorem cred.IdCred.reference_only.spec.proof (self : cred.IdCred) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -880,7 +880,7 @@ theorem cred.IdCred.get_ccs.spec.proof (self : cred.IdCred) :
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
@@ -924,7 +924,7 @@ theorem cred.Credential.parse_and_dress_naked_cosekey.spec.proof (cosekey : Slic
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
-    consts.CBOR_MAJOR_BYTE_STRING, error.unwrap_ok, core.num.Usize.MAX,
+    consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX,
     cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
