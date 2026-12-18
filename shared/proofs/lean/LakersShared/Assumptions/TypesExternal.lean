@@ -24,3 +24,6 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
+-- TODO: fix aeneas upstream and remove this part
+macro_rules
+  | `($x:term#usize) => `(Usize.ofNat $x (of_decide_eq_true rfl))

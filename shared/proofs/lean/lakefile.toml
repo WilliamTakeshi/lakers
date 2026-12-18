@@ -4,7 +4,6 @@ defaultTargets = ["LakersShared"]
 
 [[lean_lib]]
 name = "LakersShared"
-leanOptions = { backward.proofsInPublic = true }
 
 [[require]]
 name = "aeneas"
