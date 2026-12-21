@@ -246,13 +246,14 @@ impl PyLakeInitiator {
     ) -> PyResult<Bound<'a, PyBytes>> {
         let completed = self.as_mut_completed()?;
         PyBytes::new_with(py, length, |output| {
-            Ok(lake_exporter(
+            lake_exporter(
                 completed,
                 &mut default_crypto(),
                 label,
                 context.as_slice(),
                 output,
-            ))
+            )?;
+            Ok(())
         })
     }
 

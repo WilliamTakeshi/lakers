@@ -363,8 +363,13 @@ impl<Crypto: Cal> LakeResponderProcessedM3<Crypto> {
 }
 
 impl<Crypto: Cal> LakeResponderDone<Crypto> {
-    pub fn lake_exporter(&mut self, label: u8, context: &[u8], result: &mut [u8]) {
-        lake_exporter(&self.state, &mut self.crypto, label, context, result);
+    pub fn lake_exporter(
+        &mut self,
+        label: u8,
+        context: &[u8],
+        result: &mut [u8],
+    ) -> Result<(), LAKEError> {
+        lake_exporter(&self.state, &mut self.crypto, label, context, result)
     }
 
     pub fn lake_key_update(&mut self, context: &[u8]) -> [u8; SHA256_DIGEST_LEN] {
@@ -574,8 +579,13 @@ impl<'a, Crypto: Cal> LakeInitiatorWaitM4<Crypto> {
 }
 
 impl<Crypto: Cal> LakeInitiatorDone<Crypto> {
-    pub fn lake_exporter(&mut self, label: u8, context: &[u8], result: &mut [u8]) {
-        lake_exporter(&self.state, &mut self.crypto, label, context, result);
+    pub fn lake_exporter(
+        &mut self,
+        label: u8,
+        context: &[u8],
+        result: &mut [u8],
+    ) -> Result<(), LAKEError> {
+        lake_exporter(&self.state, &mut self.crypto, label, context, result)
     }
 
     pub fn lake_key_update(&mut self, context: &[u8]) -> [u8; SHA256_DIGEST_LEN] {
@@ -912,14 +922,22 @@ mod test {
 
         // derive OSCORE secret and salt at both sides and compare
         let mut i_oscore_secret = [0; 16];
-        initiator.lake_exporter(0u8, &[], &mut i_oscore_secret); // label is 0
+        initiator
+            .lake_exporter(0u8, &[], &mut i_oscore_secret)
+            .unwrap(); // label is 0
         let mut i_oscore_salt = [0; 8];
-        initiator.lake_exporter(1u8, &[], &mut i_oscore_salt); // label is 1
+        initiator
+            .lake_exporter(1u8, &[], &mut i_oscore_salt)
+            .unwrap(); // label is 1
 
         let mut r_oscore_secret = [0; 16];
-        responder.lake_exporter(0u8, &[], &mut r_oscore_secret); // label is 0
+        responder
+            .lake_exporter(0u8, &[], &mut r_oscore_secret)
+            .unwrap(); // label is 0
         let mut r_oscore_salt = [0; 8];
-        responder.lake_exporter(1u8, &[], &mut r_oscore_salt); // label is 1
+        responder
+            .lake_exporter(1u8, &[], &mut r_oscore_salt)
+            .unwrap(); // label is 1
 
         assert_eq!(i_oscore_secret, r_oscore_secret);
         assert_eq!(i_oscore_salt, r_oscore_salt);
@@ -978,14 +996,22 @@ mod test {
         assert_eq!(i_prk_out, r_prk_out);
 
         let mut i_oscore_secret = [0; 16];
-        initiator.lake_exporter(0u8, &[], &mut i_oscore_secret);
+        initiator
+            .lake_exporter(0u8, &[], &mut i_oscore_secret)
+            .unwrap();
         let mut i_oscore_salt = [0; 8];
-        initiator.lake_exporter(1u8, &[], &mut i_oscore_salt);
+        initiator
+            .lake_exporter(1u8, &[], &mut i_oscore_salt)
+            .unwrap();
 
         let mut r_oscore_secret = [0; 16];
-        responder.lake_exporter(0u8, &[], &mut r_oscore_secret);
+        responder
+            .lake_exporter(0u8, &[], &mut r_oscore_secret)
+            .unwrap();
         let mut r_oscore_salt = [0; 8];
-        responder.lake_exporter(1u8, &[], &mut r_oscore_salt);
+        responder
+            .lake_exporter(1u8, &[], &mut r_oscore_salt)
+            .unwrap();
 
         assert_eq!(i_oscore_secret, r_oscore_secret);
         assert_eq!(i_oscore_salt, r_oscore_salt);

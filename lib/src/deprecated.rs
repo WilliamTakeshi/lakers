@@ -44,7 +44,7 @@ pub fn edhoc_exporter(
     label: u8,
     context: &[u8],
     result: &mut [u8],
-) {
+) -> Result<(), LAKEError> {
     lake_exporter(state, crypto, label, context, result)
 }
 
@@ -59,7 +59,12 @@ pub fn edhoc_key_update(
 
 impl<Crypto: Cal> LakeInitiatorDone<Crypto> {
     #[deprecated(since = "0.9.0", note = "renamed to `lake_exporter`")]
-    pub fn edhoc_exporter(&mut self, label: u8, context: &[u8], result: &mut [u8]) {
+    pub fn edhoc_exporter(
+        &mut self,
+        label: u8,
+        context: &[u8],
+        result: &mut [u8],
+    ) -> Result<(), LAKEError> {
         self.lake_exporter(label, context, result)
     }
 
@@ -71,7 +76,12 @@ impl<Crypto: Cal> LakeInitiatorDone<Crypto> {
 
 impl<Crypto: Cal> LakeResponderDone<Crypto> {
     #[deprecated(since = "0.9.0", note = "renamed to `lake_exporter`")]
-    pub fn edhoc_exporter(&mut self, label: u8, context: &[u8], result: &mut [u8]) {
+    pub fn edhoc_exporter(
+        &mut self,
+        label: u8,
+        context: &[u8],
+        result: &mut [u8],
+    ) -> Result<(), LAKEError> {
         self.lake_exporter(label, context, result)
     }
 

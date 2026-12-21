@@ -89,9 +89,11 @@ async fn client_handshake() -> Result<(), LAKEError> {
     println!("PRK_out: {:02x?}", prk_out);
 
     let mut oscore_secret = [0; 16];
-    initiator.lake_exporter(0u8, &[], &mut oscore_secret); // label is 0
+    initiator
+        .lake_exporter(0u8, &[], &mut oscore_secret)
+        .unwrap(); // label is 0
     let mut oscore_salt = [0; 8];
-    initiator.lake_exporter(1u8, &[], &mut oscore_salt); // label is 1
+    initiator.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
 
     println!("OSCORE secret: {:02x?}", oscore_secret);
     println!("OSCORE salt: {:02x?}", oscore_salt);
@@ -105,8 +107,10 @@ async fn client_handshake() -> Result<(), LAKEError> {
     println!("PRK_out after key update: {:02x?}?", prk_out_new);
 
     // compute OSCORE secret and salt after key update
-    initiator.lake_exporter(0u8, &[], &mut oscore_secret); // label is 0
-    initiator.lake_exporter(1u8, &[], &mut oscore_salt); // label is 1
+    initiator
+        .lake_exporter(0u8, &[], &mut oscore_secret)
+        .unwrap(); // label is 0
+    initiator.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
 
     println!("OSCORE secret after key update: {:02x?}", oscore_secret);
     println!("OSCORE salt after key update: {:02x?}", oscore_salt);

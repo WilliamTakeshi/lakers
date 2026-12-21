@@ -120,10 +120,12 @@ fn main() {
                         println!("PRK_out: {:02x?}", prk_out);
 
                         let mut oscore_secret = [0; 16];
-                        responder.lake_exporter(0u8, &[], &mut oscore_secret); // label is 0
+                        responder
+                            .lake_exporter(0u8, &[], &mut oscore_secret)
+                            .unwrap(); // label is 0
                         println!("OSCORE secret: {:02x?}", oscore_secret);
                         let mut oscore_salt = [0; 8];
-                        responder.lake_exporter(1u8, &[], &mut oscore_salt); // label is 1
+                        responder.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
                         println!("OSCORE salt: {:02x?}", oscore_salt);
 
                         // context of key update is a test vector from draft-ietf-lake-traces
@@ -133,9 +135,11 @@ fn main() {
                         ]);
                         println!("PRK_out after key update: {:02x?}?", prk_out_new);
 
-                        responder.lake_exporter(0u8, &[], &mut oscore_secret); // label is 0
+                        responder
+                            .lake_exporter(0u8, &[], &mut oscore_secret)
+                            .unwrap(); // label is 0
                         println!("OSCORE secret after key update: {:02x?}", oscore_secret);
-                        responder.lake_exporter(1u8, &[], &mut oscore_salt); // label is 1
+                        responder.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
                         println!("OSCORE salt after key update: {:02x?}", oscore_salt);
                     }
                     Err(e) => {

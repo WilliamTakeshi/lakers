@@ -102,14 +102,26 @@ impl From<BufferSignature> for SignatureOrMac {
     }
 }
 
+/// The most key material that a single HKDF-Expand can produce (RFC 5869).
+const MAX_KDF_OUTPUT_LEN: usize = 255 * SHA256_DIGEST_LEN;
+
+/// Fills `result` with key material exported from the session.
+///
+/// Returns [`LAKEError::EncodingError`] if `context` is longer than [`MAX_KDF_CONTEXT_LEN`], or if
+/// `result` is longer than the 255 * [`SHA256_DIGEST_LEN`] bytes that can be exported at once.
+/// `result` is left unchanged then.
 pub fn lake_exporter(
     state: &Completed,
     crypto: &mut impl Cal,
     label: u8,
     context: &[u8],
     result: &mut [u8],
-) {
+) -> Result<(), LAKEError> {
+    if context.len() > MAX_KDF_CONTEXT_LEN || result.len() > MAX_KDF_OUTPUT_LEN {
+        return Err(LAKEError::EncodingError);
+    }
     lake_kdf(crypto, &state.prk_exporter, label, context, result);
+    Ok(())
 }
 
 pub fn lake_key_update(
@@ -1962,6 +1974,35 @@ mod tests {
         .unwrap();
 
         assert_eq!(rcvd_mac_2, MAC_2_TV);
+    }
+
+    #[test]
+    fn test_lake_exporter_limits() {
+        let state = Completed {
+            prk_out: PRK_OUT_TV,
+            prk_exporter: PRK_EXPORTER_TV,
+        };
+        let context = [0xaa; MAX_KDF_CONTEXT_LEN + 1];
+        let mut output = [0; MAX_KDF_OUTPUT_LEN + 1];
+        let mut export = |context_len: usize, output_len: usize| {
+            lake_exporter(
+                &state,
+                &mut default_crypto(),
+                0u8,
+                &context[..context_len],
+                &mut output[..output_len],
+            )
+        };
+
+        assert_eq!(export(MAX_KDF_CONTEXT_LEN, MAX_KDF_OUTPUT_LEN), Ok(()));
+        assert_eq!(
+            export(MAX_KDF_CONTEXT_LEN + 1, 16),
+            Err(LAKEError::EncodingError)
+        );
+        assert_eq!(
+            export(0, MAX_KDF_OUTPUT_LEN + 1),
+            Err(LAKEError::EncodingError)
+        );
     }
 
     #[test]
