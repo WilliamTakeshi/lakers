@@ -339,8 +339,7 @@ theorem
   lake.Completed.lake_key_update.spec lakers_sharedcryptocalCalInst self crypto
   context := by
   unfold lake.Completed.lake_key_update.spec lake.Completed.lake_key_update
-  intro hpre
   protection_mvcgen []
-  grind
+  all_goals grind
 
 end lakers

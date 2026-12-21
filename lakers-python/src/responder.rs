@@ -231,7 +231,7 @@ impl PyLakeResponder {
     ) -> PyResult<Bound<'a, PyBytes>> {
         let res = self
             .as_mut_completed()?
-            .lake_key_update(&mut default_crypto(), context.as_slice());
+            .lake_key_update(&mut default_crypto(), context.as_slice())?;
         Ok(PyBytes::new(py, &res[..SHA256_DIGEST_LEN]))
     }
 

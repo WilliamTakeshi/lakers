@@ -502,8 +502,8 @@ mod test {
             0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96, 0x02, 0xb8,
             0xbc, 0xea,
         ];
-        let i_prk_out_new = initiator.lake_key_update(&mut crypto, context);
-        let r_prk_out_new = responder.lake_key_update(&mut crypto, context);
+        let i_prk_out_new = initiator.lake_key_update(&mut crypto, context).unwrap();
+        let r_prk_out_new = responder.lake_key_update(&mut crypto, context).unwrap();
 
         assert_eq!(i_prk_out_new, r_prk_out_new);
     }

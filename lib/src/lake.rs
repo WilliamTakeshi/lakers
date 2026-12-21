@@ -178,16 +178,28 @@ impl Completed {
         Ok(())
     }
 
-    #[hax_lib::requires(context.len() <= MAX_KDF_CONTEXT_LEN)]
+    /// Replaces the session's PRK_out and PRK_exporter with ones derived from `context`, and returns
+    /// the new PRK_out.
+    ///
+    /// Returns [`LAKEError::EncodingError`] if `context` is longer than [`MAX_KDF_CONTEXT_LEN`]. The
+    /// session's keys are left unchanged then.
     #[hax_lib::ensures(|_| true)]
-    pub fn lake_key_update<C: Cal>(&mut self, crypto: &mut C, context: &[u8]) -> BytesHashLen {
+    pub fn lake_key_update<C: Cal>(
+        &mut self,
+        crypto: &mut C,
+        context: &[u8],
+    ) -> Result<BytesHashLen, LAKEError> {
+        if context.len() > MAX_KDF_CONTEXT_LEN {
+            return Err(LAKEError::EncodingError);
+        }
+
         // new PRK_out
         self.prk_out = lake_kdf_owned(crypto, &self.prk_out, 11u8, context);
 
         // new PRK_exporter
         self.prk_exporter = lake_kdf_owned(crypto, &self.prk_out, 10u8, &[]);
 
-        self.prk_out
+        Ok(self.prk_out)
     }
 }
 
@@ -1803,6 +1815,29 @@ mod tests {
             export(0, MAX_KDF_OUTPUT_LEN + 1),
             Err(LAKEError::EncodingError)
         );
+    }
+
+    #[test]
+    fn test_lake_key_update_limits() {
+        let mut state = Completed {
+            prk_out: PRK_OUT_TV,
+            prk_exporter: PRK_EXPORTER_TV,
+        };
+        let context = [0xaa; MAX_KDF_CONTEXT_LEN + 1];
+
+        assert_eq!(
+            state.lake_key_update(&mut default_crypto(), &context),
+            Err(LAKEError::EncodingError)
+        );
+        assert_eq!(state.prk_out, PRK_OUT_TV);
+        assert_eq!(state.prk_exporter, PRK_EXPORTER_TV);
+
+        let prk_out = state
+            .lake_key_update(&mut default_crypto(), &context[..MAX_KDF_CONTEXT_LEN])
+            .unwrap();
+        assert_eq!(state.prk_out, prk_out);
+        assert_ne!(state.prk_out, PRK_OUT_TV);
+        assert_ne!(state.prk_exporter, PRK_EXPORTER_TV);
     }
 
     #[test]

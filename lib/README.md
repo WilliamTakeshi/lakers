@@ -74,7 +74,7 @@ initiator.lake_exporter(&mut crypto, 0u8, &[], &mut oscore_secret)?; // label is
 
 // update the prk_out key (context taken from draft-ietf-lake-traces)
 let context = &[0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96, 0x02, 0xb8, 0xbc, 0xea];
-let prk_out_new = initiator.lake_key_update(&mut crypto, context);
+let prk_out_new = initiator.lake_key_update(&mut crypto, context)?;
 ```
 
 ### C API

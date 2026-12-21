@@ -128,87 +128,87 @@ structure lake.VerifiedMessage2 (C : Type) (Clause0_SignKey : Type) where
   th_3 : Array Std.U8 32#usize
 
 /-- [lakers::lake::encode_kdf_context::{closure#5}]
-    Source: 'lib/src/lake.rs', lines 756:17-756:45 -/
+    Source: 'lib/src/lake.rs', lines 768:17-768:45 -/
 @[reducible]
 def lake.encode_kdf_context.closure_5 := Unit
 
 /-- [lakers::lake::encode_kdf_context::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 753:17-753:45 -/
+    Source: 'lib/src/lake.rs', lines 765:17-765:45 -/
 @[reducible]
 def lake.encode_kdf_context.closure_4 := Unit
 
 /-- [lakers::lake::encode_kdf_context::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 750:17-750:45 -/
+    Source: 'lib/src/lake.rs', lines 762:17-762:45 -/
 @[reducible]
 def lake.encode_kdf_context.closure_3 := Unit
 
 /-- [lakers::lake::encode_kdf_context::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 747:17-747:45 -/
+    Source: 'lib/src/lake.rs', lines 759:17-759:45 -/
 @[reducible]
 def lake.encode_kdf_context.closure_2 := Unit
 
 /-- [lakers::lake::encode_kdf_context::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 744:17-744:45 -/
+    Source: 'lib/src/lake.rs', lines 756:17-756:45 -/
 @[reducible]
 def lake.encode_kdf_context.closure_1 := Unit
 
 /-- [lakers::lake::encode_kdf_context::{closure}]
-    Source: 'lib/src/lake.rs', lines 740:21-740:49 -/
+    Source: 'lib/src/lake.rs', lines 752:21-752:49 -/
 @[reducible]
 def lake.encode_kdf_context.closure := Unit
 
 /-- [lakers::lake::encode_bstr_header::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 569:21-569:49 -/
+    Source: 'lib/src/lake.rs', lines 581:21-581:49 -/
 @[reducible]
 def lake.encode_bstr_header.closure_4 (N : Std.Usize) := Unit
 
 /-- [lakers::lake::encode_bstr_header::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 567:31-567:59 -/
+    Source: 'lib/src/lake.rs', lines 579:31-579:59 -/
 @[reducible]
 def lake.encode_bstr_header.closure_3 (N : Std.Usize) := Unit
 
 /-- [lakers::lake::encode_bstr_header::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 565:36-565:64 -/
+    Source: 'lib/src/lake.rs', lines 577:36-577:64 -/
 @[reducible]
 def lake.encode_bstr_header.closure_2 (N : Std.Usize) := Unit
 
 /-- [lakers::lake::encode_bstr_header::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 564:31-564:59 -/
+    Source: 'lib/src/lake.rs', lines 576:31-576:59 -/
 @[reducible]
 def lake.encode_bstr_header.closure_1 (N : Std.Usize) := Unit
 
 /-- [lakers::lake::encode_bstr_header::{closure}]
-    Source: 'lib/src/lake.rs', lines 562:21-562:49 -/
+    Source: 'lib/src/lake.rs', lines 574:21-574:49 -/
 @[reducible]
 def lake.encode_bstr_header.closure (N : Std.Usize) := Unit
 
 /-- [lakers::lake::encode_sig_structure::{closure#5}]
-    Source: 'lib/src/lake.rs', lines 549:17-549:45 -/
+    Source: 'lib/src/lake.rs', lines 561:17-561:45 -/
 @[reducible]
 def lake.encode_sig_structure.closure_5 := Unit
 
 /-- [lakers::lake::encode_sig_structure::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 544:17-544:45 -/
+    Source: 'lib/src/lake.rs', lines 556:17-556:45 -/
 @[reducible]
 def lake.encode_sig_structure.closure_4 := Unit
 
 /-- [lakers::lake::encode_sig_structure::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 538:17-538:45 -/
+    Source: 'lib/src/lake.rs', lines 550:17-550:45 -/
 @[reducible]
 def lake.encode_sig_structure.closure_3 := Unit
 
 /-- [lakers::lake::encode_sig_structure::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 533:17-533:45 -/
+    Source: 'lib/src/lake.rs', lines 545:17-545:45 -/
 @[reducible]
 def lake.encode_sig_structure.closure_2 := Unit
 
 /-- [lakers::lake::encode_sig_structure::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 530:17-530:45 -/
+    Source: 'lib/src/lake.rs', lines 542:17-542:45 -/
 @[reducible]
 def lake.encode_sig_structure.closure_1 := Unit
 
 /-- [lakers::lake::encode_sig_structure::{closure}]
-    Source: 'lib/src/lake.rs', lines 526:17-526:45 -/
+    Source: 'lib/src/lake.rs', lines 538:17-538:45 -/
 @[reducible]
 def lake.encode_sig_structure.closure := Unit
 
@@ -228,58 +228,58 @@ structure lake.PreparedMessage3 where
   th_4 : Array Std.U8 32#usize
 
 /-- [lakers::lake::encrypt_message_3::{closure}]
-    Source: 'lib/src/lake.rs', lines 636:17-636:45 -/
+    Source: 'lib/src/lake.rs', lines 648:17-648:45 -/
 @[reducible]
 def lake.encrypt_message_3.closure (C : Type) (Clause0_SignKey : Type) :=
 Unit
 
 /-- [lakers::lake::encode_enc_structure::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 501:17-501:45 -/
+    Source: 'lib/src/lake.rs', lines 513:17-513:45 -/
 @[reducible]
 def lake.encode_enc_structure.closure_4 := Unit
 
 /-- [lakers::lake::encode_enc_structure::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 495:17-495:45 -/
+    Source: 'lib/src/lake.rs', lines 507:17-507:45 -/
 @[reducible]
 def lake.encode_enc_structure.closure_3 := Unit
 
 /-- [lakers::lake::encode_enc_structure::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 490:17-490:45 -/
+    Source: 'lib/src/lake.rs', lines 502:17-502:45 -/
 @[reducible]
 def lake.encode_enc_structure.closure_2 := Unit
 
 /-- [lakers::lake::encode_enc_structure::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 487:17-487:45 -/
+    Source: 'lib/src/lake.rs', lines 499:17-499:45 -/
 @[reducible]
 def lake.encode_enc_structure.closure_1 := Unit
 
 /-- [lakers::lake::encode_enc_structure::{closure}]
-    Source: 'lib/src/lake.rs', lines 482:17-482:45 -/
+    Source: 'lib/src/lake.rs', lines 494:17-494:45 -/
 @[reducible]
 def lake.encode_enc_structure.closure := Unit
 
 /-- [lakers::lake::build_external_aad::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 462:25-462:53 -/
+    Source: 'lib/src/lake.rs', lines 474:25-474:53 -/
 @[reducible]
 def lake.build_external_aad.closure_4 := Unit
 
 /-- [lakers::lake::build_external_aad::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 460:25-460:53 -/
+    Source: 'lib/src/lake.rs', lines 472:25-472:53 -/
 @[reducible]
 def lake.build_external_aad.closure_3 := Unit
 
 /-- [lakers::lake::build_external_aad::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 457:25-457:53 -/
+    Source: 'lib/src/lake.rs', lines 469:25-469:53 -/
 @[reducible]
 def lake.build_external_aad.closure_2 := Unit
 
 /-- [lakers::lake::build_external_aad::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 453:25-453:53 -/
+    Source: 'lib/src/lake.rs', lines 465:25-465:53 -/
 @[reducible]
 def lake.build_external_aad.closure_1 := Unit
 
 /-- [lakers::lake::build_external_aad::{closure}]
-    Source: 'lib/src/lake.rs', lines 446:25-446:53 -/
+    Source: 'lib/src/lake.rs', lines 458:25-458:53 -/
 @[reducible]
 def lake.build_external_aad.closure := Unit
 
@@ -291,7 +291,7 @@ inductive lake.SignatureOrMac where
 | Signature : lakers_shared.buffer.LakeBuffer 64#usize → lake.SignatureOrMac
 
 /-- [lakers::lake::Th4Input]
-    Source: 'lib/src/lake.rs', lines 311:0-320:1 -/
+    Source: 'lib/src/lake.rs', lines 323:0-332:1 -/
 @[discriminant isize]
 inductive lake.Th4Input where
 | Stat : lakers_shared.buffer.LakeBuffer 192#usize → lake.Th4Input
@@ -302,7 +302,7 @@ inductive lake.Th4Input where
   lake.Th4Input
 
 /-- [lakers::lake::encode_ciphertext_3a::{closure}]
-    Source: 'lib/src/lake.rs', lines 865:17-865:45 -/
+    Source: 'lib/src/lake.rs', lines 877:17-877:45 -/
 @[reducible]
 def lake.encode_ciphertext_3a.closure := Unit
 
@@ -463,12 +463,12 @@ inductive ResponderIdentity (Crypto : Type) (Clause0_SignKey : Type) where
 | Psk : ResponderIdentity Crypto Clause0_SignKey
 
 /-- [lakers::lake::encode_message_2::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 260:17-260:45 -/
+    Source: 'lib/src/lake.rs', lines 272:17-272:45 -/
 @[reducible]
 def lake.encode_message_2.closure_1 := Unit
 
 /-- [lakers::lake::encode_message_2::{closure}]
-    Source: 'lib/src/lake.rs', lines 257:17-257:45 -/
+    Source: 'lib/src/lake.rs', lines 269:17-269:45 -/
 @[reducible]
 def lake.encode_message_2.closure := Unit
 
@@ -482,7 +482,7 @@ structure state.ProcessedM3 where
   prk_exporter : Array Std.U8 32#usize
 
 /-- [lakers::lake::encrypt_message_4::{closure}]
-    Source: 'lib/src/lake.rs', lines 690:17-690:45 -/
+    Source: 'lib/src/lake.rs', lines 702:17-702:45 -/
 @[reducible]
 def lake.encrypt_message_4.closure (C : Type) (Clause0_SignKey : Type) :=
 Unit

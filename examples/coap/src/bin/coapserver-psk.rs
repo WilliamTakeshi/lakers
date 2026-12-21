@@ -139,13 +139,15 @@ fn main() {
                         println!("OSCORE salt: {:02x?}", oscore_salt);
 
                         // context of key update is a test vector from draft-ietf-lake-traces
-                        let prk_out_new = responder.lake_key_update(
-                            &mut crypto,
-                            &[
-                                0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16,
-                                0x96, 0x02, 0xb8, 0xbc, 0xea,
-                            ],
-                        );
+                        let prk_out_new = responder
+                            .lake_key_update(
+                                &mut crypto,
+                                &[
+                                    0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe,
+                                    0x16, 0x96, 0x02, 0xb8, 0xbc, 0xea,
+                                ],
+                            )
+                            .unwrap();
                         println!("PRK_out after key update: {:02x?}?", prk_out_new);
 
                         responder
