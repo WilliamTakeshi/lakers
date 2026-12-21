@@ -101,6 +101,12 @@ fn hmac_sha256_algorithm<C: Cal>() -> HmacAlgorithmOf<C> {
     HmacAlgorithmOf::<C>::from_cose_number(5).expect("cal must support hmac-sha-256")
 }
 
+/// Fills `result` with key material derived from `prk` and `info`.
+///
+/// # Panics
+///
+/// … if `result` is longer than 255 * [`SHA256_DIGEST_LEN`](crate::SHA256_DIGEST_LEN) bytes, the
+/// most that HKDF can produce.
 #[hax_lib::exclude]
 pub fn hkdf_expand<C: Cal>(crypto: &mut C, prk: &BytesHashLen, info: &[u8], result: &mut [u8]) {
     crypto
@@ -126,6 +132,9 @@ fn aes_ccm_16_64_128_algorithm<C: Cal>() -> AeadAlgorithmOf<C> {
 }
 
 /// Encrypts `plaintext` with AES-CCM-16-64-128, and returns it followed by the authentication tag.
+///
+/// Returns [`LAKEError::EncodingError`] if `plaintext` and the [`AES_CCM_TAG_LEN`] byte tag do not
+/// fit the output buffer `N`.
 #[hax_lib::exclude]
 pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
     crypto: &mut C,
@@ -133,9 +142,9 @@ pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
     iv: &BytesCcmIvLen,
     ad: &[u8],
     plaintext: &[u8],
-) -> LakeBuffer<N> {
+) -> Result<LakeBuffer<N>, LAKEError> {
     let mut outbuffer =
-        LakeBuffer::<N>::new_from_slice(plaintext).expect("plaintext fits the output buffer");
+        LakeBuffer::<N>::new_from_slice(plaintext).map_err(|_| LAKEError::EncodingError)?;
     let aead = crypto.aead();
     let key = aead.load_from_keydata(aes_ccm_16_64_128_algorithm::<C>(), key);
 
@@ -146,8 +155,8 @@ pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
     let tag = aead.encrypt_in_place(&key, iv, &mut outbuffer.content[..plaintext.len()], ad);
     outbuffer
         .extend_from_slice(tag.as_ref())
-        .expect("tag fits the output buffer");
-    outbuffer
+        .map_err(|_| LAKEError::EncodingError)?;
+    Ok(outbuffer)
 }
 
 /// Decrypts `ciphertext`, which carries the trailing [`AES_CCM_TAG_LEN`] byte authentication tag,
@@ -191,7 +200,8 @@ fn p256_algorithm<C: Cal>() -> DhAlgorithmOf<C> {
 /// public key.
 ///
 /// Returns [`LAKEError::ParsingError`] if no point of the curve has that x coordinate: the key
-/// usually comes from the peer, so that is not a programming error.
+/// usually comes from the peer, so that is not a programming error. The same error is returned if
+/// `private_key` is not a valid P-256 scalar.
 #[hax_lib::exclude]
 pub fn p256_ecdh<C: Cal>(
     crypto: &mut C,
@@ -201,7 +211,7 @@ pub fn p256_ecdh<C: Cal>(
     let dh = crypto.dh();
     let secret: DhSecretKeyOf<C> = dh
         .import_secretkey_bytes(p256_algorithm::<C>(), private_key)
-        .expect("private key is a valid p-256 scalar")
+        .map_err(|_| LAKEError::ParsingError)?
         .into();
     let public = dh
         .import_publickey_bytes(p256_algorithm::<C>(), public_key)
@@ -410,7 +420,8 @@ mod tests {
         ];
 
         let mut crypto = Standalone::standalone();
-        let ciphertext: LakeBuffer<64> = aes_ccm_encrypt(&mut crypto, &key, &iv, &ad, &plaintext);
+        let ciphertext: LakeBuffer<64> =
+            aes_ccm_encrypt(&mut crypto, &key, &iv, &ad, &plaintext).unwrap();
         assert_eq!(ciphertext.len(), plaintext.len() + AES_CCM_TAG_LEN);
 
         let decrypted: LakeBuffer<64> =
@@ -448,7 +459,8 @@ mod tests {
         ];
 
         let mut crypto = Standalone::standalone();
-        let ciphertext: LakeBuffer<64> = aes_ccm_encrypt(&mut crypto, &key, &iv, &ad, &plaintext);
+        let ciphertext: LakeBuffer<64> =
+            aes_ccm_encrypt(&mut crypto, &key, &iv, &ad, &plaintext).unwrap();
         assert_eq!(ciphertext.as_slice(), &expected_ct);
 
         let decrypted: LakeBuffer<64> =
@@ -464,7 +476,8 @@ mod tests {
         let key = [0; AES_CCM_KEY_LEN];
         let iv = [0; AES_CCM_IV_LEN];
 
-        let ciphertext: LakeBuffer<64> = aes_ccm_encrypt(&mut crypto, &key, &iv, &[], b"plaintext");
+        let ciphertext: LakeBuffer<64> =
+            aes_ccm_encrypt(&mut crypto, &key, &iv, &[], b"plaintext").unwrap();
         assert_eq!(
             aes_ccm_decrypt::<_, 4>(&mut crypto, &key, &iv, &[], ciphertext.as_slice()),
             Err(LAKEError::ParsingError)
@@ -476,6 +489,34 @@ mod tests {
         assert_eq!(
             aes_ccm_decrypt::<_, 64>(&mut crypto, &key, &iv, b"other", ciphertext.as_slice()),
             Err(LAKEError::MacVerificationFailed)
+        );
+    }
+
+    #[test]
+    fn test_aes_ccm_encrypt_rejects_too_small_output() {
+        let mut crypto = Standalone::standalone();
+        let key = [0; AES_CCM_KEY_LEN];
+        let iv = [0; AES_CCM_IV_LEN];
+
+        assert!(aes_ccm_encrypt::<_, 12>(&mut crypto, &key, &iv, &[], &[0; 4]).is_ok());
+        for too_long in [5, 12, 13] {
+            assert_eq!(
+                aes_ccm_encrypt::<_, 12>(&mut crypto, &key, &iv, &[], &[0; 13][..too_long]),
+                Err(LAKEError::EncodingError)
+            );
+        }
+    }
+
+    #[rstest]
+    #[case::zero([0; P256_ELEM_LEN])]
+    #[case::not_below_n([0xff; P256_ELEM_LEN])]
+    fn test_p256_ecdh_rejects_invalid_private_key(#[case] private_key: BytesP256ElemLen) {
+        let mut crypto = Standalone::standalone();
+        let (_, public_key) = p256_generate_key_pair(&mut crypto);
+
+        assert_eq!(
+            p256_ecdh(&mut crypto, &private_key, &public_key),
+            Err(LAKEError::ParsingError)
         );
     }
 

@@ -15,8 +15,8 @@ use lakers_shared::{
     ProcessingM3MethodSpecifics, ResponderStart, WaitM2, WaitM3, WaitM3MethodSpecifics, WaitM4,
     AES_CCM_TAG_LEN, CBOR_BYTE_STRING, CBOR_MAJOR_ARRAY, CBOR_MAJOR_BYTE_STRING,
     CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE, LAKE_SUPPORTED_SUITES, MAC_LENGTH_2, MAC_LENGTH_3,
-    MAC_LENGTH_SIG, MAX_BUFFER_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN, MAX_SUITES_LEN,
-    P256_ELEM_LEN, SHA256_DIGEST_LEN,
+    MAC_LENGTH_SIG, MAX_BUFFER_LEN, MAX_KDF_CONTEXT_LEN, MAX_SUITES_LEN, P256_ELEM_LEN,
+    SHA256_DIGEST_LEN,
 };
 mod psk;
 mod sig;
@@ -887,12 +887,6 @@ fn encrypt_message_3(
             .map_err(|_| LAKEError::EncodingError)?;
     };
 
-    // FIXME: Make the function fallible, especially with the prospect of algorithm agility
-    assert!(
-        output.len() + bytestring_length <= MAX_MESSAGE_SIZE_LEN,
-        "Tried to encode a message that is too large."
-    );
-
     let external_aad = build_external_aad(th_3, psk_fields)?;
     let enc_structure = encode_enc_structure(external_aad.as_slice())?;
     let (k_3, iv_3) = compute_k_3_iv_3(crypto, prk_3e2m, th_3);
@@ -903,7 +897,7 @@ fn encrypt_message_3(
         &iv_3,
         &enc_structure.as_slice()[..enc_structure.len()],
         plaintext_3.as_slice(),
-    );
+    )?;
 
     output
         .extend_from_slice(ciphertext_3.as_slice())
@@ -962,7 +956,6 @@ fn encrypt_message_4(
             .push(bytestring_length as _)
             .map_err(|_| LAKEError::EncodingError)?;
     };
-    // FIXME: Make the function fallible, especially with the prospect of algorithm agility
 
     let enc_structure = encode_enc_structure(th_4)?;
 
@@ -974,7 +967,7 @@ fn encrypt_message_4(
         &iv_4,
         &enc_structure.as_slice()[..enc_structure.len()],
         plaintext_4.as_slice(),
-    );
+    )?;
 
     output
         .extend_from_slice(ciphertext_4.as_slice())
@@ -1255,6 +1248,7 @@ mod tests {
     use lakers_shared::{
         decode_plaintext_2, decode_plaintext_3, parse_eads, parse_message_3, parse_suites_i,
         BytesMac2, BytesMac3, CBORDecoder, EADItem, MAX_EAD_LEN, MAX_KDF_CONTEXT_LEN,
+        MAX_MESSAGE_SIZE_LEN,
     };
     // test vectors (TV)
 
@@ -2177,6 +2171,26 @@ mod tests {
         let (k_4, iv_4) = compute_k_4_iv_4(&mut default_crypto(), &PRK_4E3M_PSK_TV, &TH_4_PSK_TV);
         assert_eq!(k_4, K_4_PSK_TV);
         assert_eq!(iv_4, IV_4_PSK_TV);
+    }
+
+    #[test]
+    fn test_encrypt_message_3_too_long() {
+        let plaintext_3 = BufferPlaintext3::new_from_slice(&[0; MAX_MESSAGE_SIZE_LEN]).unwrap();
+        let result = encrypt_message_3(
+            &mut default_crypto(),
+            &PRK_3E2M_TV,
+            &TH_3_TV,
+            &plaintext_3,
+            None,
+        );
+        assert_eq!(result.unwrap_err(), LAKEError::EncodingError);
+    }
+
+    #[test]
+    fn test_encrypt_message_4_too_long() {
+        let plaintext_4 = BufferPlaintext4::new_from_slice(&[0; MAX_MESSAGE_SIZE_LEN]).unwrap();
+        let result = encrypt_message_4(&mut default_crypto(), &PRK_4E3M_TV, &TH_4_TV, &plaintext_4);
+        assert_eq!(result.unwrap_err(), LAKEError::EncodingError);
     }
 
     #[test]

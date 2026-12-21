@@ -118,6 +118,7 @@ fn encrypt_enc_id<Crypto: Cal>(
         &enc_structure[..],
         plaintext.as_slice(),
     )
+    .unwrap()
 }
 
 fn encode_ead_1_value(loc_w: &LakeMessageBuffer, enc_id: &LakeMessageBuffer) -> EADBuffer {
