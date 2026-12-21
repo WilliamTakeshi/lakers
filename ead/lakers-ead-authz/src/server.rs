@@ -41,7 +41,7 @@ impl ZeroTouchServer {
         trace!("Enter handle_voucher_request");
         let (message_1, opaque_state) = parse_voucher_request(vreq)?;
         let (_method, _suites_i, g_x, _c_i, mut ead_1) = parse_message_1(&message_1)?;
-        let prk = compute_prk(crypto, &self.w, &g_x);
+        let prk = compute_prk(crypto, &self.w, &g_x)?;
 
         // Not so much "EAD Unprocessable" but more "we really would have needed that EAD"
         let ead_item = ead_1
@@ -88,7 +88,7 @@ impl ZeroTouchServerUserAcl {
         trace!("Enter decode_voucher_request");
         let (message_1, _opaque_state) = parse_voucher_request(vreq)?;
         let (_method, _suites_i, g_x, _c_i, ead_1) = parse_message_1(&message_1)?;
-        let prk = compute_prk(crypto, &self.w, &g_x);
+        let prk = compute_prk(crypto, &self.w, &g_x)?;
 
         let ead_item = ead_1.iter().next().ok_or(LAKEError::EADUnprocessable)?;
         let value = ead_item.value_bytes().ok_or(LAKEError::EADUnprocessable)?;
@@ -106,7 +106,7 @@ impl ZeroTouchServerUserAcl {
         trace!("Enter prepare_voucher");
         let (message_1, opaque_state) = parse_voucher_request(vreq)?;
         let (_method, _suites_i, g_x, _c_i, _ead_1) = parse_message_1(&message_1)?;
-        let prk = compute_prk(crypto, &self.w, &g_x);
+        let prk = compute_prk(crypto, &self.w, &g_x)?;
 
         let h_message_1 = sha256_digest(crypto, message_1.as_slice());
 

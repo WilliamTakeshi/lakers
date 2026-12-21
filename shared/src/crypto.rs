@@ -187,12 +187,17 @@ fn p256_algorithm<C: Cal>() -> DhAlgorithmOf<C> {
     DhAlgorithmOf::<C>::from_cose_ecdh(COSE_CRV_P256).expect("cal must support ecdh p-256")
 }
 
+/// Computes the ECDH shared secret of `private_key` and `public_key`, the x coordinate of a P-256
+/// public key.
+///
+/// Returns [`LAKEError::ParsingError`] if no point of the curve has that x coordinate: the key
+/// usually comes from the peer, so that is not a programming error.
 #[hax_lib::exclude]
 pub fn p256_ecdh<C: Cal>(
     crypto: &mut C,
     private_key: &BytesP256ElemLen,
     public_key: &BytesP256ElemLen,
-) -> BytesP256ElemLen {
+) -> Result<BytesP256ElemLen, LAKEError> {
     let dh = crypto.dh();
     let secret: DhSecretKeyOf<C> = dh
         .import_secretkey_bytes(p256_algorithm::<C>(), private_key)
@@ -200,7 +205,7 @@ pub fn p256_ecdh<C: Cal>(
         .into();
     let public = dh
         .import_publickey_bytes(p256_algorithm::<C>(), public_key)
-        .expect("public key is a valid compact p-256 point");
+        .map_err(|_| LAKEError::ParsingError)?;
     let shared = dh
         .shared_secret(&secret, &public)
         .expect("both keys are for p-256");
@@ -209,7 +214,7 @@ pub fn p256_ecdh<C: Cal>(
         .as_ref()
         .try_into()
         .expect("p-256 shared secret is exactly 32 bytes");
-    secret_bytes
+    Ok(secret_bytes)
 }
 
 /// Generates a P-256 key pair, and returns the private key and the x coordinate of the public key.
@@ -358,7 +363,7 @@ pub trait Crypto: Cal + TryCryptoRng + Sized {
         &mut self,
         private_key: &BytesP256ElemLen,
         public_key: &BytesP256ElemLen,
-    ) -> BytesP256ElemLen {
+    ) -> Result<BytesP256ElemLen, LAKEError> {
         p256_ecdh(self, private_key, public_key)
     }
 
@@ -481,8 +486,21 @@ mod tests {
         let (y, g_y) = p256_generate_key_pair(&mut crypto);
 
         assert_eq!(
-            p256_ecdh(&mut crypto, &x, &g_y),
-            p256_ecdh(&mut crypto, &y, &g_x)
+            p256_ecdh(&mut crypto, &x, &g_y).unwrap(),
+            p256_ecdh(&mut crypto, &y, &g_x).unwrap()
+        );
+    }
+
+    #[rstest]
+    #[case::not_on_curve(hex!("0000000000000000000000000000000000000000000000000000000000000001"))]
+    #[case::not_a_field_element([0xff; P256_ELEM_LEN])]
+    fn test_p256_ecdh_rejects_invalid_public_key(#[case] public_key: BytesP256ElemLen) {
+        let mut crypto = Standalone::standalone();
+        let (private_key, _) = p256_generate_key_pair(&mut crypto);
+
+        assert_eq!(
+            p256_ecdh(&mut crypto, &private_key, &public_key),
+            Err(LAKEError::ParsingError)
         );
     }
 

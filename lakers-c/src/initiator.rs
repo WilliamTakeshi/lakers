@@ -335,7 +335,10 @@ pub unsafe extern "C" fn initiator_compute_ephemeral_secret(
 
     let state = core::ptr::read(&(*initiator_c).start);
 
-    let secret = default_crypto().p256_ecdh(&state.x, &(*g_a));
+    let secret = match default_crypto().p256_ecdh(&state.x, &(*g_a)) {
+        Ok(secret) => secret,
+        Err(err) => return err as i8,
+    };
     core::ptr::copy_nonoverlapping(secret.as_ptr(), secret_c_out as *mut u8, secret.len());
 
     0

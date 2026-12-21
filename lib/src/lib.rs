@@ -432,7 +432,10 @@ impl<'a, Crypto: Cal> LakeInitiator<Crypto> {
         }
     }
 
-    pub fn compute_ephemeral_secret(&mut self, g_a: &BytesP256ElemLen) -> BytesP256ElemLen {
+    pub fn compute_ephemeral_secret(
+        &mut self,
+        g_a: &BytesP256ElemLen,
+    ) -> Result<BytesP256ElemLen, LAKEError> {
         p256_ecdh(&mut self.crypto, &self.state.x, g_a)
     }
 
@@ -771,6 +774,67 @@ mod test {
         // process message_1 second time
         let error = responder.process_message_1(&MESSAGE_1_TV);
         assert!(error.is_ok());
+    }
+
+    #[test]
+    fn test_invalid_g_x_is_rejected() {
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::StatStat,
+            LAKESuite::CipherSuite2,
+        );
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::StatStat {
+                r: R.try_into().expect("Wrong length of responder private key"),
+            },
+            Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap(),
+        );
+
+        let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        // message_1 = (METHOD, SUITES_I, G_X : bstr, C_I)
+        let message_1 = with_invalid_key(message_1.as_slice(), 4);
+
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let result =
+            responder.prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new());
+        assert_eq!(result.unwrap_err(), LAKEError::ParsingError);
+    }
+
+    #[test]
+    fn test_invalid_g_y_is_rejected() {
+        let initiator = LakeInitiator::new(
+            default_crypto(),
+            LAKEMethod::StatStat,
+            LAKESuite::CipherSuite2,
+        );
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::StatStat {
+                r: R.try_into().expect("Wrong length of responder private key"),
+            },
+            Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap(),
+        );
+
+        let (initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let (_responder, message_2) = responder
+            .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+            .unwrap();
+        // message_2 = (G_Y_CIPHERTEXT_2 : bstr)
+        let message_2 = with_invalid_key(message_2.as_slice(), 2);
+
+        let result = initiator.parse_message_2(&message_2);
+        assert_eq!(result.unwrap_err(), LAKEError::ParsingError);
+    }
+
+    fn with_invalid_key(message: &[u8], key_offset: usize) -> BufferMessage1 {
+        let mut tampered = BufferMessage1::new_from_slice(&message[..key_offset]).unwrap();
+        tampered.extend_from_slice(&[0xff; P256_ELEM_LEN]).unwrap();
+        tampered
+            .extend_from_slice(&message[key_offset + P256_ELEM_LEN..])
+            .unwrap();
+        tampered
     }
 
     #[test]
@@ -1457,7 +1521,7 @@ mod test_authz {
 
         let (mut device, ead_item) = device.prepare_ead_1(
             &mut default_crypto(),
-            initiator.compute_ephemeral_secret(&device.g_w),
+            initiator.compute_ephemeral_secret(&device.g_w).unwrap(),
             initiator.selected_cipher_suite(),
         );
         let mut ead_1 = EadItems::new();

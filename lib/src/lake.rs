@@ -176,7 +176,7 @@ pub fn r_prepare_message_2<C: Cal>(
     ead_2: &EadItems,
 ) -> Result<(WaitM3, BufferMessage2), LAKEError> {
     let th_2 = compute_th_2(crypto, &state.g_y, &state.h_message_1);
-    let prk_2e = compute_prk_2e(crypto, &state.y, &state.g_x, &th_2);
+    let prk_2e = compute_prk_2e(crypto, &state.y, &state.g_x, &th_2)?;
 
     let prepared = match (state.method, method_details) {
         (LAKEMethod::StatStat, PrepareMessage2Details::StatStat { r, cred_transfer }) => {
@@ -379,7 +379,7 @@ pub fn i_parse_message_2<'a>(
 ) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
     let (g_y, ciphertext_2) = parse_message_2(message_2)?;
     let th_2 = compute_th_2(crypto, &g_y, &state.h_message_1);
-    let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2);
+    let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2)?;
     let plaintext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ciphertext_2);
 
     let decoded = match state.method {
@@ -1199,11 +1199,11 @@ fn compute_prk_4e3m(
     salt_4e3m: &BytesHashLen,
     i: &BytesP256ElemLen,
     g_y: &BytesP256ElemLen,
-) -> BytesHashLen {
+) -> Result<BytesHashLen, LAKEError> {
     // compute g_rx from static R's public key and private ephemeral key
-    let g_iy = p256_ecdh(crypto, i, g_y);
+    let g_iy = p256_ecdh(crypto, i, g_y)?;
 
-    hkdf_extract(crypto, salt_4e3m, &g_iy)
+    Ok(hkdf_extract(crypto, salt_4e3m, &g_iy))
 }
 
 fn compute_prk_4e3m_psk(
@@ -1227,11 +1227,11 @@ fn compute_prk_3e2m(
     salt_3e2m: &BytesHashLen,
     x: &BytesP256ElemLen,
     g_r: &BytesP256ElemLen,
-) -> BytesHashLen {
+) -> Result<BytesHashLen, LAKEError> {
     // compute g_rx from static R's public key and private ephemeral key
-    let g_rx = p256_ecdh(crypto, x, g_r);
+    let g_rx = p256_ecdh(crypto, x, g_r)?;
 
-    hkdf_extract(crypto, salt_3e2m, &g_rx)
+    Ok(hkdf_extract(crypto, salt_3e2m, &g_rx))
 }
 
 fn compute_prk_2e(
@@ -1239,12 +1239,12 @@ fn compute_prk_2e(
     x: &BytesP256ElemLen,
     g_y: &BytesP256ElemLen,
     th_2: &BytesHashLen,
-) -> BytesHashLen {
+) -> Result<BytesHashLen, LAKEError> {
     // compute the shared secret
-    let g_xy = p256_ecdh(crypto, x, g_y);
+    let g_xy = p256_ecdh(crypto, x, g_y)?;
     // compute prk_2e as PRK_2e = HMAC-SHA-256( salt, G_XY )
 
-    hkdf_extract(crypto, th_2, &g_xy)
+    Ok(hkdf_extract(crypto, th_2, &g_xy))
 }
 
 #[cfg(test)]
@@ -1508,14 +1508,14 @@ mod tests {
 
     #[test]
     fn test_ecdh() {
-        let g_xy = p256_ecdh(&mut default_crypto(), &X_TV, &G_Y_TV);
+        let g_xy = p256_ecdh(&mut default_crypto(), &X_TV, &G_Y_TV).unwrap();
 
         assert_eq!(g_xy, G_XY_TV);
     }
     #[test]
     fn test_ecdh_psk() {
-        let g_xy = p256_ecdh(&mut default_crypto(), &X_PSK_TV, &G_Y_PSK_TV);
-        let g_yx = p256_ecdh(&mut default_crypto(), &Y_PSK_TV, &G_X_PSK_TV);
+        let g_xy = p256_ecdh(&mut default_crypto(), &X_PSK_TV, &G_Y_PSK_TV).unwrap();
+        let g_yx = p256_ecdh(&mut default_crypto(), &Y_PSK_TV, &G_X_PSK_TV).unwrap();
 
         assert_eq!(g_xy, G_XY_PSK_TV);
         assert_eq!(g_yx, G_XY_PSK_TV);
@@ -2181,7 +2181,8 @@ mod tests {
 
     #[test]
     fn test_compute_prk_4e3m() {
-        let prk_4e3m = compute_prk_4e3m(&mut default_crypto(), &SALT_4E3M_TV, &SK_I_TV, &G_Y_TV);
+        let prk_4e3m =
+            compute_prk_4e3m(&mut default_crypto(), &SALT_4E3M_TV, &SK_I_TV, &G_Y_TV).unwrap();
         assert_eq!(prk_4e3m, PRK_4E3M_TV);
     }
 
@@ -2210,13 +2211,14 @@ mod tests {
 
     #[test]
     fn test_compute_prk_3e2m() {
-        let prk_3e2m = compute_prk_3e2m(&mut default_crypto(), &SALT_3E2M_TV, &X_TV, &G_R_TV);
+        let prk_3e2m =
+            compute_prk_3e2m(&mut default_crypto(), &SALT_3E2M_TV, &X_TV, &G_R_TV).unwrap();
         assert_eq!(prk_3e2m, PRK_3E2M_TV);
     }
 
     #[test]
     fn test_compute_prk_2e() {
-        let prk_2e = compute_prk_2e(&mut default_crypto(), &X_TV, &G_Y_TV, &TH_2_TV);
+        let prk_2e = compute_prk_2e(&mut default_crypto(), &X_TV, &G_Y_TV, &TH_2_TV).unwrap();
         assert_eq!(prk_2e, PRK_2E_TV);
     }
 

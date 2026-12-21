@@ -62,8 +62,8 @@ fn main() -> ! {
         let (x, g_x) = crypto.p256_generate_key_pair();
         let (y, g_y) = crypto.p256_generate_key_pair();
 
-        let g_xy = crypto.p256_ecdh(&x, &g_y);
-        let g_yx = crypto.p256_ecdh(&y, &g_x);
+        let g_xy = crypto.p256_ecdh(&x, &g_y).unwrap();
+        let g_yx = crypto.p256_ecdh(&y, &g_x).unwrap();
 
         assert_eq!(g_xy, g_yx);
     }

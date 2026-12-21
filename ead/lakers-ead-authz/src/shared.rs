@@ -11,12 +11,12 @@ pub(crate) fn compute_prk<Crypto: Cal>(
     crypto: &mut Crypto,
     a: &BytesP256ElemLen,
     g_b: &BytesP256ElemLen,
-) -> BytesHashLen {
+) -> Result<BytesHashLen, LAKEError> {
     // NOTE: salt should be h'' (the zero-length byte string), but crypto backends are hardcoded to salts of size SHA256_DIGEST_LEN (32).
     //       nevertheless, using a salt of HashLen zeros works as well (see RFC 5869, Section 2.2).
     let salt: BytesHashLen = [0u8; SHA256_DIGEST_LEN];
-    let g_ab = p256_ecdh(crypto, a, g_b);
-    hkdf_extract(crypto, &salt, &g_ab)
+    let g_ab = p256_ecdh(crypto, a, g_b)?;
+    Ok(hkdf_extract(crypto, &salt, &g_ab))
 }
 
 pub(crate) fn compute_prk_from_secret<Crypto: Cal>(
@@ -148,12 +148,14 @@ mod test_shared {
             &mut default_crypto(),
             &X_TV.try_into().unwrap(),
             &G_W_TV.try_into().unwrap(),
-        );
+        )
+        .unwrap();
         let prk_wx = compute_prk(
             &mut default_crypto(),
             &W_TV.try_into().unwrap(),
             &G_X_TV.try_into().unwrap(),
-        );
+        )
+        .unwrap();
         assert_eq!(prk_xw, prk_tv);
         assert_eq!(prk_xw, prk_wx);
 

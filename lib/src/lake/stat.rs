@@ -26,7 +26,7 @@ pub(crate) fn r_prepare_message_2_stat(
 ) -> Result<PreparedMessage2, LAKEError> {
     // compute prk_3e2m
     let salt_3e2m = compute_salt_3e2m(crypto, &prk_2e, &th_2);
-    let prk_3e2m = compute_prk_3e2m(crypto, &salt_3e2m, r, &state.g_x);
+    let prk_3e2m = compute_prk_3e2m(crypto, &salt_3e2m, r, &state.g_x)?;
 
     let id_cred_r = match cred_transfer {
         CredentialTransfer::ByValue => cred_r.by_value()?,
@@ -101,7 +101,7 @@ pub(crate) fn r_verify_message_3_stat(
 ) -> Result<VerifiedMessage3, LAKEError> {
     let prk_4e3m = match valid_cred_i.key {
         CredentialKey::EC2Compact(public_key) => {
-            compute_prk_4e3m(crypto, &salt_4e3m, &state.y, &public_key)
+            compute_prk_4e3m(crypto, &salt_4e3m, &state.y, &public_key)?
         }
         // FIXME: the error is not accurate. It is a lack of agreement between peers.
         _ => return Err(LAKEError::UnsupportedMethod),
@@ -161,7 +161,7 @@ pub(crate) fn i_verify_message_2_stat<C: Cal>(
 
     let prk_3e2m = match valid_cred_r.key {
         CredentialKey::EC2Compact(public_key) => {
-            compute_prk_3e2m(crypto, &salt_3e2m, &state.x, &public_key)
+            compute_prk_3e2m(crypto, &salt_3e2m, &state.x, &public_key)?
         }
         // FIXME: the error is not accurate. It is a lack of agreement between peers.
         _ => return Err(LAKEError::UnsupportedMethod),
@@ -193,7 +193,7 @@ pub(crate) fn i_verify_message_2_stat<C: Cal>(
             Some(valid_cred_r.bytes.as_slice()),
         );
         let salt_4e3m = compute_salt_4e3m(crypto, &prk_3e2m, &th_3);
-        let prk_4e3m = compute_prk_4e3m(crypto, &salt_4e3m, i, &state.g_y);
+        let prk_4e3m = compute_prk_4e3m(crypto, &salt_4e3m, i, &state.g_y)?;
 
         Ok(VerifiedMessage2 {
             method_specifics: ProcessedM2MethodSpecifics::StatStat {},

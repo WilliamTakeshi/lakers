@@ -311,7 +311,7 @@ impl PyLakeInitiator {
     ) -> PyResult<Bound<'a, PyBytes>> {
         let mut g_a_arr = BytesP256ElemLen::default();
         g_a_arr.copy_from_slice(&g_a[..]);
-        let secret = default_crypto().p256_ecdh(&self.start.x, &g_a_arr);
+        let secret = default_crypto().p256_ecdh(&self.start.x, &g_a_arr)?;
         Ok(PyBytes::new(py, &secret[..]))
     }
 
