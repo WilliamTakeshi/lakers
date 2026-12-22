@@ -77,7 +77,8 @@ mod tests {
     use super::*;
     use crate::{
         BufferSignature, BytesCcmIvLen, BytesCcmKeyLen, AES_CCM_IV_LEN, AES_CCM_KEY_LEN,
-        AES_CCM_TAG_LEN, MAX_INFO_LEN, P256_ELEM_LEN, SHA256_DIGEST_LEN,
+        AES_CCM_TAG_LEN, MAX_BUFFER_LEN, MAX_INFO_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN,
+        P256_ELEM_LEN, SHA256_DIGEST_LEN,
     };
 
     const ES256_SIGNATURE_LEN: usize = LAKESuite::CipherSuite2.signature_length();
@@ -189,6 +190,82 @@ mod tests {
                 Err(LAKEError::EncodingError)
             );
         }
+    }
+
+    #[rstest]
+    #[case::empty(0, 0)]
+    #[case::longest_ad(MAX_BUFFER_LEN, 1)]
+    #[case::longest_plaintext(1, MAX_MESSAGE_SIZE_LEN - AES_CCM_TAG_LEN)]
+    #[case::longest_both(MAX_BUFFER_LEN, MAX_MESSAGE_SIZE_LEN - AES_CCM_TAG_LEN)]
+    fn test_aes_ccm_supports_lengths(#[case] ad_len: usize, #[case] plaintext_len: usize) {
+        let mut crypto = Standalone::standalone();
+        let key = [0; AES_CCM_KEY_LEN];
+        let iv = [0; AES_CCM_IV_LEN];
+        let ad = &[0xaa; MAX_BUFFER_LEN][..ad_len];
+        let plaintext = &[0xbb; MAX_MESSAGE_SIZE_LEN][..plaintext_len];
+
+        let ciphertext: LakeBuffer<MAX_MESSAGE_SIZE_LEN> =
+            aes_ccm_encrypt(&mut crypto, &key, &iv, ad, plaintext).unwrap();
+        assert_eq!(ciphertext.len(), plaintext_len + AES_CCM_TAG_LEN);
+        let decrypted: LakeBuffer<MAX_MESSAGE_SIZE_LEN> =
+            aes_ccm_decrypt(&mut crypto, &key, &iv, ad, ciphertext.as_slice()).unwrap();
+        assert_eq!(decrypted.as_slice(), plaintext);
+    }
+
+    #[test]
+    fn test_aes_ccm_decrypt_exact_output() {
+        let mut crypto = Standalone::standalone();
+        let key = [0; AES_CCM_KEY_LEN];
+        let iv = [0; AES_CCM_IV_LEN];
+
+        let ciphertext: LakeBuffer<12> =
+            aes_ccm_encrypt(&mut crypto, &key, &iv, &[], &[1; 4]).unwrap();
+        assert_eq!(
+            aes_ccm_decrypt::<_, 4>(&mut crypto, &key, &iv, &[], ciphertext.as_slice())
+                .unwrap()
+                .as_slice(),
+            &[1; 4]
+        );
+        assert_eq!(
+            aes_ccm_decrypt::<_, 3>(&mut crypto, &key, &iv, &[], ciphertext.as_slice()),
+            Err(LAKEError::ParsingError)
+        );
+    }
+
+    #[rstest]
+    #[case::empty(0)]
+    #[case::one_block(64)]
+    #[case::longest(MAX_KDF_CONTEXT_LEN)]
+    fn test_sha256_incremental_matches_digest(#[case] len: usize) {
+        let mut crypto = Standalone::standalone();
+        let message = &[0xcc; MAX_KDF_CONTEXT_LEN][..len];
+
+        let mut hash = Sha256::new(&mut crypto);
+        for chunk in message.chunks(7) {
+            hash.update(chunk);
+        }
+        let incremental = hash.finalize();
+        assert_eq!(incremental, sha256_digest(&mut crypto, message));
+    }
+
+    const MAX_HKDF_LEN: usize = 255 * SHA256_DIGEST_LEN;
+
+    #[test]
+    fn test_hkdf_expand_longest_output() {
+        let mut crypto = Standalone::standalone();
+        let prk = [0; SHA256_DIGEST_LEN];
+
+        hkdf_expand(&mut crypto, &prk, &[], &mut []);
+        hkdf_expand(&mut crypto, &prk, &[], &mut [0; MAX_HKDF_LEN]);
+    }
+
+    #[test]
+    #[should_panic(expected = "output length fits within 255 * hashlen")]
+    fn test_hkdf_expand_too_long_output() {
+        let mut crypto = Standalone::standalone();
+        let prk = [0; SHA256_DIGEST_LEN];
+
+        hkdf_expand(&mut crypto, &prk, &[], &mut [0; MAX_HKDF_LEN + 1]);
     }
 
     #[rstest]
