@@ -883,21 +883,7 @@ fn encrypt_message_3<C: Cal>(
     psk_fields: Option<(&[u8], &[u8], &[u8])>,
 ) -> Result<BufferMessage3, LAKEError> {
     let mut output: BufferMessage3 = BufferMessage3::new();
-    let bytestring_length = plaintext_3.len() + AES_CCM_TAG_LEN;
-    // FIXME: Reuse CBOR encoder
-    if bytestring_length < 24 {
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | (bytestring_length) as u8)
-            .map_err(|_| LAKEError::EncodingError)?;
-    } else {
-        // FIXME: Assumes we don't exceed 256 bytes which is the current buffer size
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | 24)
-            .map_err(|_| LAKEError::EncodingError)?;
-        output
-            .push(bytestring_length as _)
-            .map_err(|_| LAKEError::EncodingError)?;
-    };
+    encode_bstr_header(&mut output, plaintext_3.len() + AES_CCM_TAG_LEN)?;
 
     let external_aad = build_external_aad(th_3, psk_fields)?;
     let enc_structure = encode_enc_structure(external_aad.as_slice())?;
@@ -953,21 +939,7 @@ fn encrypt_message_4<C: Cal>(
     plaintext_4: &BufferPlaintext4,
 ) -> Result<BufferMessage4, LAKEError> {
     let mut output: BufferMessage4 = BufferMessage4::new();
-    let bytestring_length = plaintext_4.len() + AES_CCM_TAG_LEN;
-    // FIXME: Reuse CBOR encoder
-    if bytestring_length < 24 {
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | (bytestring_length) as u8)
-            .map_err(|_| LAKEError::EncodingError)?;
-    } else {
-        // FIXME: Assumes we don't exceed 256 bytes which is the current buffer size
-        output
-            .push(CBOR_MAJOR_BYTE_STRING | 24)
-            .map_err(|_| LAKEError::EncodingError)?;
-        output
-            .push(bytestring_length as _)
-            .map_err(|_| LAKEError::EncodingError)?;
-    };
+    encode_bstr_header(&mut output, plaintext_4.len() + AES_CCM_TAG_LEN)?;
 
     let enc_structure = encode_enc_structure(th_4)?;
 
@@ -1674,6 +1646,40 @@ mod tests {
             parse_message_2(&MESSAGE_2_INVALID_NUMBER_OF_CBOR_SEQUENCE_TV).unwrap_err(),
             LAKEError::ParsingError
         );
+    }
+
+    #[test]
+    fn test_encrypt_message_3_and_4_roundtrip_at_every_length() {
+        const MAX_HEADER_LEN: usize = 3;
+        let plaintext = [0xa5; MAX_MESSAGE_SIZE_LEN];
+
+        for len in 0..=MAX_MESSAGE_SIZE_LEN - AES_CCM_TAG_LEN - MAX_HEADER_LEN {
+            let plaintext = LakeMessageBuffer::new_from_slice(&plaintext[..len]).unwrap();
+
+            let message_3 = encrypt_message_3(
+                &mut default_crypto(),
+                &PRK_3E2M_TV,
+                &TH_3_TV,
+                &plaintext,
+                None,
+            )
+            .unwrap();
+            let decrypted = decrypt_message_3(
+                &mut default_crypto(),
+                &PRK_3E2M_TV,
+                &TH_3_TV,
+                &message_3,
+                None,
+            );
+            assert_eq!(decrypted, Ok(plaintext.clone()), "message_3, {len} bytes");
+
+            let message_4 =
+                encrypt_message_4(&mut default_crypto(), &PRK_4E3M_TV, &TH_4_TV, &plaintext)
+                    .unwrap();
+            let decrypted =
+                decrypt_message_4(&mut default_crypto(), &PRK_4E3M_TV, &TH_4_TV, &message_4);
+            assert_eq!(decrypted, Ok(plaintext), "message_4, {len} bytes");
+        }
     }
 
     #[test]
