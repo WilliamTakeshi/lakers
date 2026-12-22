@@ -122,6 +122,7 @@ const MAX_KDF_OUTPUT_LEN: usize = 255 * SHA256_DIGEST_LEN;
 /// Returns [`LAKEError::EncodingError`] if `context` is longer than [`MAX_KDF_CONTEXT_LEN`], or if
 /// `result` is longer than the 255 * [`SHA256_DIGEST_LEN`] bytes that can be exported at once.
 /// `result` is left unchanged then.
+#[hax_lib::ensures(|_| true)]
 pub fn lake_exporter<C: Cal>(
     state: &Completed,
     crypto: &mut C,
@@ -136,6 +137,8 @@ pub fn lake_exporter<C: Cal>(
     Ok(())
 }
 
+#[hax_lib::requires(context.len() <= MAX_KDF_CONTEXT_LEN)]
+#[hax_lib::ensures(|_| true)]
 pub fn lake_key_update<C: Cal>(
     state: &mut Completed,
     crypto: &mut C,
@@ -939,6 +942,8 @@ fn compute_k_4_iv_4<C: Cal>(
 }
 
 // calculates ciphertext_3 wrapped in a cbor byte string
+#[hax_lib::requires(plaintext_3.invariant())]
+#[hax_lib::ensures(|result| match result { Ok(m) => m.invariant(), Err(_) => true })]
 fn encrypt_message_3<C: Cal>(
     crypto: &mut C,
     prk_3e2m: &BytesHashLen,
@@ -968,6 +973,8 @@ fn encrypt_message_3<C: Cal>(
     Ok(output)
 }
 
+#[hax_lib::requires(message_3.invariant())]
+#[hax_lib::ensures(|result| match result { Ok(p) => p.invariant(), Err(_) => true })]
 fn decrypt_message_3<C: Cal>(
     crypto: &mut C,
     prk_3e2m: &BytesHashLen,
@@ -990,6 +997,8 @@ fn decrypt_message_3<C: Cal>(
     aes_ccm_decrypt(crypto, &k_3, &iv_3, enc_structure.as_slice(), ciphertext_3)
 }
 
+#[hax_lib::requires(plaintext_4.invariant())]
+#[hax_lib::ensures(|result| match result { Ok(m) => m.invariant(), Err(_) => true })]
 fn encrypt_message_4<C: Cal>(
     crypto: &mut C,
     prk_4e3m: &BytesHashLen,
@@ -1018,6 +1027,8 @@ fn encrypt_message_4<C: Cal>(
     Ok(output)
 }
 
+#[hax_lib::requires(message_4.invariant())]
+#[hax_lib::ensures(|result| match result { Ok(p) => p.invariant(), Err(_) => true })]
 fn decrypt_message_4<C: Cal>(
     crypto: &mut C,
     prk_4e3m: &BytesHashLen,
@@ -1085,6 +1096,8 @@ fn encode_kdf_context(
     Ok(output)
 }
 
+#[hax_lib::requires((N == MAC_LENGTH_3 || N == MAC_LENGTH_SIG) && ead_3.invariant())]
+#[hax_lib::ensures(|_| true)]
 fn compute_mac_3<const N: usize, C: Cal>(
     crypto: &mut C,
     prk_4e3m: &BytesHashLen,
@@ -1111,6 +1124,8 @@ fn compute_mac_3<const N: usize, C: Cal>(
     ))
 }
 
+#[hax_lib::requires((N == MAC_LENGTH_2 || N == MAC_LENGTH_SIG) && c_r.invariant() && ead_2.invariant())]
+#[hax_lib::ensures(|_| true)]
 fn compute_mac_2<const N: usize, C: Cal>(
     crypto: &mut C,
     prk_3e2m: &BytesHashLen,
@@ -1190,6 +1205,8 @@ fn encode_ciphertext_3a(ciphertext: LakeMessageBuffer) -> Result<BufferCiphertex
 /// Apply the XOR base encryption for ciphertext_2 in place. This will decrypt (or decrypt) the bytes
 /// in the ciphertext_2 argument (which may alternatively contain plaintext), returning the cipher
 /// (or plain-)text.
+#[hax_lib::requires(ciphertext_2.invariant())]
+#[hax_lib::ensures(|result| result.invariant())]
 fn encrypt_decrypt_ciphertext_2<C: Cal>(
     crypto: &mut C,
     prk_2e: &BytesHashLen,
@@ -1210,6 +1227,8 @@ fn encrypt_decrypt_ciphertext_2<C: Cal>(
 
     result
 }
+#[hax_lib::requires(ciphertext_3a.invariant())]
+#[hax_lib::ensures(|result| result.invariant())]
 fn encrypt_decrypt_ciphertext_3a<C: Cal>(
     crypto: &mut C,
     prk_3e2m: &BytesHashLen,

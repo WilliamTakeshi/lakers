@@ -31,6 +31,27 @@ noncomputable section
 namespace lakers
 
 @[spec]
+theorem
+  lake.lake_exporter.spec.proof {C : Type} {Clause0_SignKey : Type}
+                               (lakers_sharedcryptocalCalInst :
+                               lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (state : lakers_shared.Completed) (crypto : C) (label : Std.U8)
+  (context : Slice Std.U8) (result : Slice Std.U8) :
+  lake.lake_exporter.spec lakers_sharedcryptocalCalInst state crypto label
+  context result
+  := by sorry
+
+@[spec]
+theorem
+  lake.lake_key_update.spec.proof {C : Type} {Clause0_SignKey : Type}
+                                 (lakers_sharedcryptocalCalInst :
+                                 lakers_shared.crypto.cal.Cal C
+                                 Clause0_SignKey)
+  (state : lakers_shared.Completed) (crypto : C) (context : Slice Std.U8) :
+  lake.lake_key_update.spec lakers_sharedcryptocalCalInst state crypto context
+  := by sorry
+
+@[spec]
 theorem lake.encode_message_1.spec.proof (method : lakers_shared.LAKEMethod)
   (suites : lakers_shared.buffer.LakeBuffer 9#usize)
   (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)
@@ -155,11 +176,88 @@ theorem
   := by sorry
 
 @[spec]
+theorem
+  lake.encrypt_message_3.spec.proof {C : Type} {Clause0_SignKey : Type}
+                                   (lakers_sharedcryptocalCalInst :
+                                   lakers_shared.crypto.cal.Cal C
+                                   Clause0_SignKey) (crypto : C)
+  (prk_3e2m : Array Std.U8 32#usize) (th_3 : Array Std.U8 32#usize)
+  (plaintext_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (psk_fields : core.option.Option ((Slice Std.U8) × (Slice Std.U8) × (Slice
+  Std.U8))) :
+  lake.encrypt_message_3.spec lakers_sharedcryptocalCalInst crypto prk_3e2m
+  th_3 plaintext_3 psk_fields
+  := by sorry
+
+@[spec]
+theorem
+  lake.decrypt_message_3.spec.proof {C : Type} {Clause0_SignKey : Type}
+                                   (lakers_sharedcryptocalCalInst :
+                                   lakers_shared.crypto.cal.Cal C
+                                   Clause0_SignKey) (crypto : C)
+  (prk_3e2m : Array Std.U8 32#usize) (th_3 : Array Std.U8 32#usize)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (psk_fields : core.option.Option ((Slice Std.U8) × (Slice Std.U8) × (Slice
+  Std.U8))) :
+  lake.decrypt_message_3.spec lakers_sharedcryptocalCalInst crypto prk_3e2m
+  th_3 message_3 psk_fields
+  := by sorry
+
+@[spec]
+theorem
+  lake.encrypt_message_4.spec.proof {C : Type} {Clause0_SignKey : Type}
+                                   (lakers_sharedcryptocalCalInst :
+                                   lakers_shared.crypto.cal.Cal C
+                                   Clause0_SignKey) (crypto : C)
+  (prk_4e3m : Array Std.U8 32#usize) (th_4 : Array Std.U8 32#usize)
+  (plaintext_4 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.encrypt_message_4.spec lakers_sharedcryptocalCalInst crypto prk_4e3m
+  th_4 plaintext_4
+  := by sorry
+
+@[spec]
+theorem
+  lake.decrypt_message_4.spec.proof {C : Type} {Clause0_SignKey : Type}
+                                   (lakers_sharedcryptocalCalInst :
+                                   lakers_shared.crypto.cal.Cal C
+                                   Clause0_SignKey) (crypto : C)
+  (prk_4e3m : Array Std.U8 32#usize) (th_4 : Array Std.U8 32#usize)
+  (message_4 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.decrypt_message_4.spec lakers_sharedcryptocalCalInst crypto prk_4e3m
+  th_4 message_4
+  := by sorry
+
+@[spec]
 theorem lake.encode_kdf_context.spec.proof
   (c_r : core.option.Option lakers_shared.conn_id.ConnId)
   (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
   (ead : lakers_shared.ead.EadItems) :
   lake.encode_kdf_context.spec c_r id_cred th cred ead
+  := by sorry
+
+@[spec]
+theorem
+  lake.compute_mac_3.spec.proof {C : Type} {Clause0_SignKey : Type} (N :
+                               Std.Usize) (lakers_sharedcryptocalCalInst :
+                               lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (crypto : C) (prk_4e3m : Array Std.U8 32#usize)
+  (th_3 : Array Std.U8 32#usize) (id_cred_i : Slice Std.U8)
+  (cred_i : Slice Std.U8) (ead_3 : lakers_shared.ead.EadItems) :
+  lake.compute_mac_3.spec N lakers_sharedcryptocalCalInst crypto prk_4e3m th_3
+  id_cred_i cred_i ead_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.compute_mac_2.spec.proof {C : Type} {Clause0_SignKey : Type} (N :
+                               Std.Usize) (lakers_sharedcryptocalCalInst :
+                               lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (crypto : C) (prk_3e2m : Array Std.U8 32#usize)
+  (c_r : lakers_shared.conn_id.ConnId) (id_cred_r : Slice Std.U8)
+  (cred_r : Slice Std.U8) (th_2 : Array Std.U8 32#usize)
+  (ead_2 : lakers_shared.ead.EadItems) :
+  lake.compute_mac_2.spec N lakers_sharedcryptocalCalInst crypto prk_3e2m c_r
+  id_cred_r cred_r th_2 ead_2
   := by sorry
 
 @[spec]
@@ -173,6 +271,32 @@ theorem lake.encode_plaintext_2.spec.proof (c_r : lakers_shared.conn_id.ConnId)
 theorem lake.encode_ciphertext_3a.spec.proof
   (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize) :
   lake.encode_ciphertext_3a.spec ciphertext
+  := by sorry
+
+@[spec]
+theorem
+  lake.encrypt_decrypt_ciphertext_2.spec.proof {C : Type} {Clause0_SignKey :
+                                              Type}
+                                              (lakers_sharedcryptocalCalInst :
+                                              lakers_shared.crypto.cal.Cal C
+                                              Clause0_SignKey) (crypto : C)
+  (prk_2e : Array Std.U8 32#usize) (th_2 : Array Std.U8 32#usize)
+  (ciphertext_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.encrypt_decrypt_ciphertext_2.spec lakers_sharedcryptocalCalInst crypto
+  prk_2e th_2 ciphertext_2
+  := by sorry
+
+@[spec]
+theorem
+  lake.encrypt_decrypt_ciphertext_3a.spec.proof {C : Type} {Clause0_SignKey :
+                                               Type}
+                                               (lakers_sharedcryptocalCalInst :
+                                               lakers_shared.crypto.cal.Cal C
+                                               Clause0_SignKey) (crypto : C)
+  (prk_3e2m : Array Std.U8 32#usize) (th_3 : Array Std.U8 32#usize)
+  (ciphertext_3a : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.encrypt_decrypt_ciphertext_3a.spec lakers_sharedcryptocalCalInst crypto
+  prk_3e2m th_3 ciphertext_3a
   := by sorry
 
 @[spec]
