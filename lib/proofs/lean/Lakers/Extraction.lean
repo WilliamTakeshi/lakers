@@ -3,3 +3,4 @@ module
 
 public import Lakers.Extraction.Types
 public import Lakers.Extraction.Funs
+public import Lakers.Extraction.Specs

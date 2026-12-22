@@ -572,6 +572,7 @@ fn encode_message_2(
     Ok(output)
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_th_2<C: Cal>(
     crypto: &mut C,
     g_y: &BytesP256ElemLen,
@@ -658,6 +659,8 @@ fn compute_th_4<C: Cal>(
 }
 
 // TODO: consider moving this to a new 'lake crypto primitives' module
+#[hax_lib::requires(context.len() <= MAX_KDF_CONTEXT_LEN && result.len() <= 255 * SHA256_DIGEST_LEN)]
+#[hax_lib::ensures(|_| future(result).len() == result.len())]
 fn lake_kdf<C: Cal>(
     crypto: &mut C,
     prk: &BytesHashLen,
@@ -675,6 +678,8 @@ fn lake_kdf<C: Cal>(
 /// This is a dedicated function because there's a whole lot of users of [`lake_kdf`] that just
 /// create a buffer, fill it and return it -- so this function does that.
 #[inline]
+#[hax_lib::requires(context.len() <= MAX_KDF_CONTEXT_LEN && N <= 255 * SHA256_DIGEST_LEN)]
+#[hax_lib::ensures(|_| true)]
 fn lake_kdf_owned<const N: usize, C: Cal>(
     crypto: &mut C,
     prk: &BytesHashLen,
@@ -843,6 +848,7 @@ fn encode_bstr_header<const N: usize>(
     Ok(())
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_k_3_iv_3<C: Cal>(
     crypto: &mut C,
     prk_3e2m: &BytesHashLen,
@@ -857,6 +863,7 @@ fn compute_k_3_iv_3<C: Cal>(
     (k_3, iv_3)
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_k_4_iv_4<C: Cal>(
     crypto: &mut C,
     prk_4e3m: &BytesHashLen,
@@ -1151,6 +1158,7 @@ fn encrypt_decrypt_ciphertext_3a<C: Cal>(
     result
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_salt_4e3m<C: Cal>(
     crypto: &mut C,
     prk_3e2m: &BytesHashLen,
@@ -1159,6 +1167,7 @@ fn compute_salt_4e3m<C: Cal>(
     lake_kdf_owned(crypto, prk_3e2m, 5u8, th_3)
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_prk_4e3m<C: Cal>(
     crypto: &mut C,
     salt_4e3m: &BytesHashLen,
@@ -1171,6 +1180,8 @@ fn compute_prk_4e3m<C: Cal>(
     Ok(hkdf_extract(crypto, salt_4e3m, &g_iy))
 }
 
+#[hax_lib::requires(cred.invariant())]
+#[hax_lib::ensures(|_| true)]
 fn compute_prk_4e3m_psk<C: Cal>(
     crypto: &mut C,
     salt_4e3m: &BytesHashLen,
@@ -1179,6 +1190,7 @@ fn compute_prk_4e3m_psk<C: Cal>(
     hkdf_extract(crypto, salt_4e3m, cred.as_slice())
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_salt_3e2m<C: Cal>(
     crypto: &mut C,
     prk_2e: &BytesHashLen,
@@ -1187,6 +1199,7 @@ fn compute_salt_3e2m<C: Cal>(
     lake_kdf_owned(crypto, prk_2e, 1u8, th_2)
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_prk_3e2m<C: Cal>(
     crypto: &mut C,
     salt_3e2m: &BytesHashLen,
@@ -1199,6 +1212,7 @@ fn compute_prk_3e2m<C: Cal>(
     Ok(hkdf_extract(crypto, salt_3e2m, &g_rx))
 }
 
+#[hax_lib::ensures(|_| true)]
 fn compute_prk_2e<C: Cal>(
     crypto: &mut C,
     x: &BytesP256ElemLen,

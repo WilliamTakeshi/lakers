@@ -1700,6 +1700,7 @@ version = "0.9.0"
 dependencies = [
  "defmt 0.3.101",
  "defmt-or-log",
+ "hax-lib 0.5.1",
  "hexlit",
  "lakers-crypto",
  "lakers-ead-authz",

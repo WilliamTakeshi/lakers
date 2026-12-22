@@ -3,3 +3,5 @@
 hax creates this file once and never modifies anything under
 `Verification/`. Import the extraction modules to prove properties
 about, e.g. `import Lakers.Extraction`. -/
+import LakersShared.Verification.ProofObligations
+import Lakers.Verification.Kdf
