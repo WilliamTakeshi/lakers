@@ -31,8 +31,90 @@ noncomputable section
 namespace lakers
 
 
+/-- [lakers::lake::encode_message_1::pre]:
+    Source: 'lib/src/lake.rs', lines 526:0-526:80 -/
+@[reducible]
+def lake.encode_message_1.pre
+  (method : lakers_shared.LAKEMethod)
+  (suites : lakers_shared.buffer.LakeBuffer 9#usize)
+  (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)
+  (ead_1 : lakers_shared.ead.EadItems) :
+  RustM Bool
+  := do
+  let b ← lakers_shared.buffer.LakeBuffer.invariant suites
+  if b
+  then
+    let b1 ← lakers_shared.conn_id.ConnId.invariant c_i
+    if b1
+    then lakers_shared.ead.EadItems.invariant ead_1
+    else ok false
+  else ok false
+
+/-- [lakers::lake::encode_message_1::post]:
+    Source: 'lib/src/lake.rs', lines 527:0-530:3 -/
+@[reducible]
+def lake.encode_message_1.post
+  (method : lakers_shared.LAKEMethod)
+  (suites : lakers_shared.buffer.LakeBuffer 9#usize)
+  (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)
+  (ead_1 : lakers_shared.ead.EadItems)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_message_1.spec (method : lakers_shared.LAKEMethod)
+  (suites : lakers_shared.buffer.LakeBuffer 9#usize)
+  (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)
+  (ead_1 : lakers_shared.ead.EadItems) : Prop :=
+  (lake.encode_message_1.pre method suites g_x c_i ead_1).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_message_1 method suites g_x c_i ead_1
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_message_1.post method suites g_x c_i ead_1 res).holds ⌝
+  ⦄
+
+
+/-- [lakers::lake::encode_message_2::pre]:
+    Source: 'lib/src/lake.rs', lines 575:0-575:46 -/
+@[reducible]
+def lake.encode_message_2.pre
+  (g_y : Array Std.U8 32#usize)
+  (ciphertext_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  RustM Bool
+  := do
+  lakers_shared.buffer.LakeBuffer.invariant ciphertext_2
+
+/-- [lakers::lake::encode_message_2::post]:
+    Source: 'lib/src/lake.rs', lines 576:0-579:3 -/
+@[reducible]
+def lake.encode_message_2.post
+  (g_y : Array Std.U8 32#usize)
+  (ciphertext_2 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_message_2.spec (g_y : Array Std.U8 32#usize)
+  (ciphertext_2 : lakers_shared.buffer.LakeBuffer 192#usize) : Prop :=
+  (lake.encode_message_2.pre g_y ciphertext_2).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_message_2 g_y ciphertext_2
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_message_2.post g_y ciphertext_2 res).holds ⌝ ⦄
+
+
 /-- [lakers::lake::compute_th_2::post]:
-    Source: 'lib/src/lake.rs', lines 575:0-575:29 -/
+    Source: 'lib/src/lake.rs', lines 597:0-597:29 -/
 @[reducible]
 def lake.compute_th_2.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -58,8 +140,99 @@ def
   res).holds ⌝ ⦄
 
 
+/-- [lakers::lake::compute_th_3::pre]:
+    Source: 'lib/src/lake.rs', lines 617:0-617:45 -/
+@[reducible]
+def lake.compute_th_3.pre
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
+  (th_2 : Array Std.U8 32#usize)
+  (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : core.option.Option (Slice Std.U8)) :
+  RustM Bool
+  := do
+  lakers_shared.buffer.LakeBuffer.invariant plaintext_2
+
+/-- [lakers::lake::compute_th_3::post]:
+    Source: 'lib/src/lake.rs', lines 618:0-618:29 -/
+@[reducible]
+def lake.compute_th_3.post
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
+  (th_2 : Array Std.U8 32#usize)
+  (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : core.option.Option (Slice Std.U8))
+  (p : ((Array Std.U8 32#usize) × C)) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def
+  lake.compute_th_3.spec {C : Type} {Clause0_SignKey : Type}
+                        (lakers_sharedcryptocalCalInst :
+                        lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (crypto : C) (th_2 : Array Std.U8 32#usize)
+  (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : core.option.Option (Slice Std.U8)) : Prop :=
+  (lake.compute_th_3.pre lakers_sharedcryptocalCalInst crypto th_2 plaintext_2
+  cred_r).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.compute_th_3 lakers_sharedcryptocalCalInst crypto th_2 plaintext_2
+  cred_r
+  ⦃ ⇓ res =>
+  ⌜
+  (lake.compute_th_3.post lakers_sharedcryptocalCalInst crypto th_2 plaintext_2
+  cred_r res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::compute_th_4::pre]:
+    Source: 'lib/src/lake.rs', lines 653:0-656:3 -/
+@[reducible]
+def lake.compute_th_4.pre
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
+  (th_3 : Array Std.U8 32#usize) (cred_i : Slice Std.U8)
+  (input : lake.Th4Input) :
+  RustM Bool
+  := do
+  match input with
+  | lake.Th4Input.Stat plaintext_3 =>
+    lakers_shared.buffer.LakeBuffer.invariant plaintext_3
+  | lake.Th4Input.Psk _ _ plaintext_3b =>
+    lakers_shared.buffer.LakeBuffer.invariant plaintext_3b
+
+/-- [lakers::lake::compute_th_4::post]:
+    Source: 'lib/src/lake.rs', lines 657:0-657:29 -/
+@[reducible]
+def lake.compute_th_4.post
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
+  (th_3 : Array Std.U8 32#usize) (cred_i : Slice Std.U8)
+  (input : lake.Th4Input) (p : ((Array Std.U8 32#usize) × C)) :
+  RustM Bool
+  := do
+  ok true
+
+@[reducible]
+def
+  lake.compute_th_4.spec {C : Type} {Clause0_SignKey : Type}
+                        (lakers_sharedcryptocalCalInst :
+                        lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (crypto : C) (th_3 : Array Std.U8 32#usize) (cred_i : Slice Std.U8)
+  (input : lake.Th4Input) : Prop :=
+  (lake.compute_th_4.pre lakers_sharedcryptocalCalInst crypto th_3 cred_i
+  input).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.compute_th_4 lakers_sharedcryptocalCalInst crypto th_3 cred_i input
+  ⦃ ⇓ res =>
+  ⌜
+  (lake.compute_th_4.post lakers_sharedcryptocalCalInst crypto th_3 cred_i
+  input res).holds ⌝ ⦄
+
+
 /-- [lakers::lake::lake_kdf::pre]:
-    Source: 'lib/src/lake.rs', lines 662:0-662:101 -/
+    Source: 'lib/src/lake.rs', lines 691:0-691:101 -/
 @[reducible]
 def lake.lake_kdf.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -77,7 +250,7 @@ def lake.lake_kdf.pre
   else ok false
 
 /-- [lakers::lake::lake_kdf::post]:
-    Source: 'lib/src/lake.rs', lines 663:0-663:61 -/
+    Source: 'lib/src/lake.rs', lines 692:0-692:61 -/
 @[reducible]
 def lake.lake_kdf.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -109,7 +282,7 @@ def
 
 
 /-- [lakers::lake::lake_kdf_owned::pre]:
-    Source: 'lib/src/lake.rs', lines 681:0-681:90 -/
+    Source: 'lib/src/lake.rs', lines 710:0-710:90 -/
 @[reducible]
 def lake.lake_kdf_owned.pre
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
@@ -126,7 +299,7 @@ def lake.lake_kdf_owned.pre
   else ok false
 
 /-- [lakers::lake::lake_kdf_owned::post]:
-    Source: 'lib/src/lake.rs', lines 682:0-682:29 -/
+    Source: 'lib/src/lake.rs', lines 711:0-711:29 -/
 @[reducible]
 def lake.lake_kdf_owned.post
   {C : Type} {Clause0_SignKey : Type} {N : Std.Usize}
@@ -154,8 +327,191 @@ def
   context res).holds ⌝ ⦄
 
 
+/-- [lakers::lake::encode_plaintext_3::pre]:
+    Source: 'lib/src/lake.rs', lines 723:0-726:3 -/
+@[reducible]
+def lake.encode_plaintext_3.pre
+  (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
+  (ead_3 : lakers_shared.ead.EadItems) :
+  RustM Bool
+  := do
+  let b ← lakers_shared.ead.EadItems.invariant ead_3
+  if b
+  then
+    match stat_fields with
+    | core.option.Option.None => ok true
+    | core.option.Option.Some p =>
+      let (_, sig_or_mac_3) := p
+      lake.SignatureOrMac.invariant sig_or_mac_3
+  else ok false
+
+/-- [lakers::lake::encode_plaintext_3::post]:
+    Source: 'lib/src/lake.rs', lines 727:0-730:3 -/
+@[reducible]
+def lake.encode_plaintext_3.post
+  (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
+  (ead_3 : lakers_shared.ead.EadItems)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_plaintext_3.spec
+  (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
+  (ead_3 : lakers_shared.ead.EadItems) : Prop :=
+  (lake.encode_plaintext_3.pre stat_fields ead_3).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_plaintext_3 stat_fields ead_3
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_plaintext_3.post stat_fields ead_3 res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::encode_plaintext_4::pre]:
+    Source: 'lib/src/lake.rs', lines 753:0-753:39 -/
+@[reducible]
+def lake.encode_plaintext_4.pre
+  (ead_4 : lakers_shared.ead.EadItems) : RustM Bool := do
+  lakers_shared.ead.EadItems.invariant ead_4
+
+/-- [lakers::lake::encode_plaintext_4::post]:
+    Source: 'lib/src/lake.rs', lines 754:0-757:3 -/
+@[reducible]
+def lake.encode_plaintext_4.post
+  (ead_4 : lakers_shared.ead.EadItems)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_plaintext_4.spec (ead_4 : lakers_shared.ead.EadItems) : Prop :=
+  (lake.encode_plaintext_4.pre ead_4).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_plaintext_4 ead_4
+  ⦃ ⇓ res => ⌜ (lake.encode_plaintext_4.post ead_4 res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::build_external_aad::post]:
+    Source: 'lib/src/lake.rs', lines 766:0-769:3 -/
+@[reducible]
+def lake.build_external_aad.post
+  (th_3 : Slice Std.U8)
+  (psk_fields : core.option.Option ((Slice Std.U8) × (Slice Std.U8) × (Slice
+  Std.U8)))
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 320#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.build_external_aad.spec (th_3 : Slice Std.U8)
+  (psk_fields : core.option.Option ((Slice Std.U8) × (Slice Std.U8) × (Slice
+  Std.U8))) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  lake.build_external_aad th_3 psk_fields
+  ⦃ ⇓ res =>
+  ⌜ (lake.build_external_aad.post th_3 psk_fields res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::encode_enc_structure::post]:
+    Source: 'lib/src/lake.rs', lines 803:0-806:3 -/
+@[reducible]
+def lake.encode_enc_structure.post
+  (external_aad : Slice Std.U8)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 320#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_enc_structure.spec (external_aad : Slice Std.U8) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_enc_structure external_aad
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_enc_structure.post external_aad res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::encode_sig_structure::pre]:
+    Source: 'lib/src/lake.rs', lines 842:0-842:37 -/
+@[reducible]
+def lake.encode_sig_structure.pre
+  (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
+  (ead : lakers_shared.ead.EadItems) (mac : Slice Std.U8) :
+  RustM Bool
+  := do
+  lakers_shared.ead.EadItems.invariant ead
+
+/-- [lakers::lake::encode_sig_structure::post]:
+    Source: 'lib/src/lake.rs', lines 843:0-846:3 -/
+@[reducible]
+def lake.encode_sig_structure.post
+  (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
+  (ead : lakers_shared.ead.EadItems) (mac : Slice Std.U8)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 308#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_sig_structure.spec (id_cred : Slice Std.U8)
+  (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
+  (ead : lakers_shared.ead.EadItems) (mac : Slice Std.U8) : Prop :=
+  (lake.encode_sig_structure.pre id_cred th cred ead mac).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_sig_structure id_cred th cred ead mac
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_sig_structure.post id_cred th cred ead mac res).holds ⌝
+  ⦄
+
+
+/-- [lakers::lake::encode_bstr_header::pre]:
+    Source: 'lib/src/lake.rs', lines 886:0-886:37 -/
+@[reducible]
+def lake.encode_bstr_header.pre
+  {N : Std.Usize} (buf : lakers_shared.buffer.LakeBuffer N) (len : Std.Usize) :
+  RustM Bool
+  := do
+  lakers_shared.buffer.LakeBuffer.invariant buf
+
+/-- [lakers::lake::encode_bstr_header::post]:
+    Source: 'lib/src/lake.rs', lines 887:0-887:48 -/
+@[reducible]
+def lake.encode_bstr_header.post
+  {N : Std.Usize} (buf : lakers_shared.buffer.LakeBuffer N) (len : Std.Usize)
+  (p : ((core.result.Result Unit lakers_shared.error.LAKEError) ×
+  (lakers_shared.buffer.LakeBuffer N))) :
+  RustM Bool
+  := do
+  let (_, buf_future) := p
+  lakers_shared.buffer.LakeBuffer.invariant buf_future
+
+@[reducible]
+def lake.encode_bstr_header.spec {N : Std.Usize}
+  (buf : lakers_shared.buffer.LakeBuffer N) (len : Std.Usize) : Prop :=
+  (lake.encode_bstr_header.pre buf len).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_bstr_header buf len
+  ⦃ ⇓ res => ⌜ (lake.encode_bstr_header.post buf len res).holds ⌝ ⦄
+
+
 /-- [lakers::lake::compute_k_3_iv_3::post]:
-    Source: 'lib/src/lake.rs', lines 851:0-851:29 -/
+    Source: 'lib/src/lake.rs', lines 908:0-908:29 -/
 @[reducible]
 def lake.compute_k_3_iv_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -182,7 +538,7 @@ def
 
 
 /-- [lakers::lake::compute_k_4_iv_4::post]:
-    Source: 'lib/src/lake.rs', lines 866:0-866:29 -/
+    Source: 'lib/src/lake.rs', lines 923:0-923:29 -/
 @[reducible]
 def lake.compute_k_4_iv_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -208,8 +564,132 @@ def
   th_4 res).holds ⌝ ⦄
 
 
+/-- [lakers::lake::encode_kdf_context::pre]:
+    Source: 'lib/src/lake.rs', lines 1042:0-1045:3 -/
+@[reducible]
+def lake.encode_kdf_context.pre
+  (c_r : core.option.Option lakers_shared.conn_id.ConnId)
+  (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
+  (ead : lakers_shared.ead.EadItems) :
+  RustM Bool
+  := do
+  let b ← lakers_shared.ead.EadItems.invariant ead
+  if b
+  then
+    match c_r with
+    | core.option.Option.None => ok true
+    | core.option.Option.Some c_r1 =>
+      lakers_shared.conn_id.ConnId.invariant c_r1
+  else ok false
+
+/-- [lakers::lake::encode_kdf_context::post]:
+    Source: 'lib/src/lake.rs', lines 1046:0-1049:3 -/
+@[reducible]
+def lake.encode_kdf_context.post
+  (c_r : core.option.Option lakers_shared.conn_id.ConnId)
+  (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
+  (ead : lakers_shared.ead.EadItems)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 256#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_kdf_context.spec
+  (c_r : core.option.Option lakers_shared.conn_id.ConnId)
+  (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
+  (ead : lakers_shared.ead.EadItems) : Prop :=
+  (lake.encode_kdf_context.pre c_r id_cred th cred ead).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_kdf_context c_r id_cred th cred ead
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_kdf_context.post c_r id_cred th cred ead res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::encode_plaintext_2::pre]:
+    Source: 'lib/src/lake.rs', lines 1136:0-1139:3 -/
+@[reducible]
+def lake.encode_plaintext_2.pre
+  (c_r : lakers_shared.conn_id.ConnId)
+  (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
+  (ead_2 : lakers_shared.ead.EadItems) :
+  RustM Bool
+  := do
+  let b ← lakers_shared.conn_id.ConnId.invariant c_r
+  if b
+  then
+    let b1 ← lakers_shared.ead.EadItems.invariant ead_2
+    if b1
+    then
+      match stat_fields with
+      | core.option.Option.None => ok true
+      | core.option.Option.Some p =>
+        let (_, sig_or_mac_2) := p
+        lake.SignatureOrMac.invariant sig_or_mac_2
+    else ok false
+  else ok false
+
+/-- [lakers::lake::encode_plaintext_2::post]:
+    Source: 'lib/src/lake.rs', lines 1140:0-1143:3 -/
+@[reducible]
+def lake.encode_plaintext_2.post
+  (c_r : lakers_shared.conn_id.ConnId)
+  (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
+  (ead_2 : lakers_shared.ead.EadItems)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_plaintext_2.spec (c_r : lakers_shared.conn_id.ConnId)
+  (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
+  (ead_2 : lakers_shared.ead.EadItems) : Prop :=
+  (lake.encode_plaintext_2.pre c_r stat_fields ead_2).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_plaintext_2 c_r stat_fields ead_2
+  ⦃ ⇓ res =>
+  ⌜ (lake.encode_plaintext_2.post c_r stat_fields ead_2 res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::encode_ciphertext_3a::pre]:
+    Source: 'lib/src/lake.rs', lines 1174:0-1174:44 -/
+@[reducible]
+def lake.encode_ciphertext_3a.pre
+  (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize) : RustM Bool := do
+  lakers_shared.buffer.LakeBuffer.invariant ciphertext
+
+/-- [lakers::lake::encode_ciphertext_3a::post]:
+    Source: 'lib/src/lake.rs', lines 1175:0-1178:3 -/
+@[reducible]
+def lake.encode_ciphertext_3a.post
+  (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize)
+  (res : core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok buf => lakers_shared.buffer.LakeBuffer.invariant buf
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def lake.encode_ciphertext_3a.spec
+  (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize) : Prop :=
+  (lake.encode_ciphertext_3a.pre ciphertext).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.encode_ciphertext_3a ciphertext
+  ⦃ ⇓ res => ⌜ (lake.encode_ciphertext_3a.post ciphertext res).holds ⌝
+  ⦄
+
+
 /-- [lakers::lake::compute_salt_4e3m::post]:
-    Source: 'lib/src/lake.rs', lines 1161:0-1161:29 -/
+    Source: 'lib/src/lake.rs', lines 1239:0-1239:29 -/
 @[reducible]
 def lake.compute_salt_4e3m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -236,7 +716,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_4e3m::post]:
-    Source: 'lib/src/lake.rs', lines 1170:0-1170:29 -/
+    Source: 'lib/src/lake.rs', lines 1248:0-1248:29 -/
 @[reducible]
 def lake.compute_prk_4e3m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -265,7 +745,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_4e3m_psk::pre]:
-    Source: 'lib/src/lake.rs', lines 1183:0-1183:38 -/
+    Source: 'lib/src/lake.rs', lines 1261:0-1261:38 -/
 @[reducible]
 def lake.compute_prk_4e3m_psk.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -276,7 +756,7 @@ def lake.compute_prk_4e3m_psk.pre
   lakers_shared.psk.BufferPsk.invariant cred
 
 /-- [lakers::lake::compute_prk_4e3m_psk::post]:
-    Source: 'lib/src/lake.rs', lines 1184:0-1184:29 -/
+    Source: 'lib/src/lake.rs', lines 1262:0-1262:29 -/
 @[reducible]
 def lake.compute_prk_4e3m_psk.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -305,7 +785,7 @@ def
 
 
 /-- [lakers::lake::compute_salt_3e2m::post]:
-    Source: 'lib/src/lake.rs', lines 1193:0-1193:29 -/
+    Source: 'lib/src/lake.rs', lines 1271:0-1271:29 -/
 @[reducible]
 def lake.compute_salt_3e2m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -332,7 +812,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_3e2m::post]:
-    Source: 'lib/src/lake.rs', lines 1202:0-1202:29 -/
+    Source: 'lib/src/lake.rs', lines 1280:0-1280:29 -/
 @[reducible]
 def lake.compute_prk_3e2m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -361,7 +841,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_2e::post]:
-    Source: 'lib/src/lake.rs', lines 1215:0-1215:29 -/
+    Source: 'lib/src/lake.rs', lines 1293:0-1293:29 -/
 @[reducible]
 def lake.compute_prk_2e.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -387,5 +867,42 @@ def
   ⌜
   (lake.compute_prk_2e.post lakers_sharedcryptocalCalInst crypto x g_y th_2
   res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::{lakers::lake::SignatureOrMac}::invariant::post]:
+    Source: 'lib/src/lake.rs', lines 88:4-88:33 -/
+@[reducible]
+def lake.SignatureOrMac.invariant.post
+  (self_ : lake.SignatureOrMac) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def lake.SignatureOrMac.invariant.spec (self : lake.SignatureOrMac) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  lake.SignatureOrMac.invariant self
+  ⦃ ⇓ res => ⌜ (lake.SignatureOrMac.invariant.post self res).holds ⌝
+  ⦄
+
+
+/-- [lakers::lake::{lakers::lake::SignatureOrMac}::as_slice::pre]:
+    Source: 'lib/src/lake.rs', lines 96:4-96:42 -/
+@[reducible]
+def lake.SignatureOrMac.as_slice.pre
+  (self_ : lake.SignatureOrMac) : RustM Bool := do
+  lake.SignatureOrMac.invariant self_
+
+/-- [lakers::lake::{lakers::lake::SignatureOrMac}::as_slice::post]:
+    Source: 'lib/src/lake.rs', lines 97:4-97:33 -/
+@[reducible]
+def lake.SignatureOrMac.as_slice.post
+  (self_ : lake.SignatureOrMac) (s : Slice Std.U8) : RustM Bool := do
+  ok true
+
+@[reducible]
+def lake.SignatureOrMac.as_slice.spec (self : lake.SignatureOrMac) : Prop :=
+  (lake.SignatureOrMac.as_slice.pre self).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.SignatureOrMac.as_slice self
+  ⦃ ⇓ res => ⌜ (lake.SignatureOrMac.as_slice.post self res).holds ⌝ ⦄
 
 end lakers

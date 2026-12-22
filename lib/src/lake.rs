@@ -82,7 +82,19 @@ enum SignatureOrMac {
     Signature(BufferSignature),
 }
 
+#[hax_lib::attributes]
 impl SignatureOrMac {
+    #[cfg(hax)]
+    #[hax_lib::ensures(|_| true)]
+    fn invariant(&self) -> bool {
+        match self {
+            SignatureOrMac::Mac(_) => true,
+            SignatureOrMac::Signature(signature) => signature.invariant(),
+        }
+    }
+
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     fn as_slice(&self) -> &[u8] {
         match self {
             SignatureOrMac::Mac(mac) => mac.as_slice(),
@@ -511,6 +523,11 @@ pub fn i_complete_without_message_4(state: &WaitM4) -> Result<Completed, LAKEErr
     })
 }
 
+#[hax_lib::requires(suites.invariant() && c_i.invariant() && ead_1.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_message_1(
     method: LAKEMethod,
     suites: &LakeBuffer<MAX_SUITES_LEN>,
@@ -555,6 +572,11 @@ fn encode_message_1(
     Ok(output)
 }
 
+#[hax_lib::requires(ciphertext_2.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_message_2(
     g_y: &BytesP256ElemLen,
     ciphertext_2: &BufferCiphertext2,
@@ -592,6 +614,8 @@ fn compute_th_2<C: Cal>(
     sha256_digest(crypto, message.as_slice())
 }
 
+#[hax_lib::requires(plaintext_2.invariant())]
+#[hax_lib::ensures(|_| true)]
 fn compute_th_3<C: Cal>(
     crypto: &mut C,
     th_2: &BytesHashLen,
@@ -626,6 +650,11 @@ enum Th4Input<'a> {
         plaintext_3b: &'a BufferPlaintext3,
     },
 }
+#[hax_lib::requires(match &input {
+    Th4Input::Stat { plaintext_3 } => plaintext_3.invariant(),
+    Th4Input::Psk { plaintext_3b, .. } => plaintext_3b.invariant(),
+})]
+#[hax_lib::ensures(|_| true)]
 fn compute_th_4<C: Cal>(
     crypto: &mut C,
     th_3: &BytesHashLen,
@@ -691,6 +720,14 @@ fn lake_kdf_owned<const N: usize, C: Cal>(
     result
 }
 
+#[hax_lib::requires(ead_3.invariant() && match stat_fields {
+    Some((_, sig_or_mac_3)) => sig_or_mac_3.invariant(),
+    None => true,
+})]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_plaintext_3(
     stat_fields: Option<(&[u8], &SignatureOrMac)>,
     ead_3: &EadItems,
@@ -713,6 +750,11 @@ fn encode_plaintext_3(
     Ok(plaintext_3)
 }
 
+#[hax_lib::requires(ead_4.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_plaintext_4(ead_4: &EadItems) -> Result<BufferPlaintext4, LAKEError> {
     let mut plaintext_4: BufferPlaintext4 = BufferPlaintext4::new();
 
@@ -721,6 +763,10 @@ fn encode_plaintext_4(ead_4: &EadItems) -> Result<BufferPlaintext4, LAKEError> {
     Ok(plaintext_4)
 }
 
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn build_external_aad(
     th_3: &[u8],
     psk_fields: Option<(&[u8], &[u8], &[u8])>,
@@ -754,6 +800,10 @@ fn build_external_aad(
 
 // FIXME: The encoded Enc_structure is no longer a fixed-size array because the
 // external_aad depends on the LAKE method, so we return a `LakeBuffer`.
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_enc_structure(external_aad: &[u8]) -> Result<LakeBuffer<MAX_BUFFER_LEN>, LAKEError> {
     let encrypt0 = b"Encrypt0";
     let mut enc_structure = LakeBuffer::<MAX_BUFFER_LEN>::new();
@@ -789,6 +839,11 @@ const SIGNATURE1: &[u8] = b"Signature1";
 const MAX_SIG_STRUCTURE_LEN: usize =
     1 + (1 + SIGNATURE1.len()) + 3 + 3 + MAX_KDF_CONTEXT_LEN + (2 + MAC_LENGTH_SIG);
 
+#[hax_lib::requires(ead.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_sig_structure(
     id_cred: &[u8],
     th: &BytesHashLen,
@@ -828,6 +883,8 @@ fn encode_sig_structure(
     Ok(sig_structure)
 }
 
+#[hax_lib::requires(buf.invariant())]
+#[hax_lib::ensures(|_| future(buf).invariant())]
 fn encode_bstr_header<const N: usize>(
     buf: &mut LakeBuffer<N>,
     len: usize,
@@ -982,6 +1039,14 @@ fn decrypt_message_4<C: Cal>(
 }
 
 // output must hold id_cred.len() + cred.len()
+#[hax_lib::requires(ead.invariant() && match c_r {
+    Some(c_r) => c_r.invariant(),
+    None => true,
+})]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_kdf_context(
     c_r: Option<ConnId>, // only present for MAC_2
     id_cred: &[u8],
@@ -1068,6 +1133,14 @@ fn compute_mac_2<const N: usize, C: Cal>(
     Ok(lake_kdf_owned(crypto, prk_3e2m, 2_u8, context.as_slice()))
 }
 
+#[hax_lib::requires(c_r.invariant() && ead_2.invariant() && match stat_fields {
+    Some((_, sig_or_mac_2)) => sig_or_mac_2.invariant(),
+    None => true,
+})]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_plaintext_2(
     c_r: ConnId,
     stat_fields: Option<(&[u8], &SignatureOrMac)>,
@@ -1098,6 +1171,11 @@ fn encode_plaintext_2(
     Ok(plaintext_2)
 }
 
+#[hax_lib::requires(ciphertext.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(buf) => buf.invariant(),
+    Err(_) => true,
+})]
 fn encode_ciphertext_3a(ciphertext: LakeMessageBuffer) -> Result<BufferCiphertext3, LAKEError> {
     let mut ciphertext_3a: BufferCiphertext3 = BufferCiphertext3::new();
     // plaintext_3a: P = ( ID_CRED_PSK / bstr / int )
