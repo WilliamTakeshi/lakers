@@ -27,9 +27,14 @@ From the repository root:
 
 ```
 cargo hax -C --manifest-path shared/Cargo.toml \; into lean
+shared/proofs/lean/specialise-universes.sh
 ```
 
 `--manifest-path` is needed because the root is a virtual workspace.
+
+`specialise-universes.sh` replaces `Type _` by `Type` in the extraction: `hax_mvcgen` does not step
+through functions that are generic over a universe. The types of the extracted Rust all live in
+`Type`.
 
 The extraction is not committed: run this after every change to `lakers-shared`, and before the
 first build.
@@ -69,7 +74,8 @@ the proofs that call them unfold them.
 
 - `Assumptions/` is empty: `lakers-shared` uses no external item without a hax/Aeneas model.
 - hax's `CoreModels` and Aeneas's Lean library model `core` faithfully.
-- Charon, Aeneas and hax translate the Rust correctly.
+- Charon, Aeneas and hax translate the Rust correctly, and `specialise-universes.sh` only narrows
+  their output to `Type`.
 
 ## What isn't covered
 

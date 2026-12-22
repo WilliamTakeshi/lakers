@@ -47,6 +47,7 @@ jobs:
     - name: Extract lakers-shared into Lean
       run: |
         cargo hax -C --manifest-path shared/Cargo.toml \; into lean
+        shared/proofs/lean/specialise-universes.sh
 
     - name: Install Lean
       uses: leanprover/lean-action@v1
