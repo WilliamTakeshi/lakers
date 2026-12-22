@@ -1,5 +1,12 @@
 //! The cryptographic operations of LAKE, as performed by a [`Cal`]
 
+#![deny(
+    clippy::expect_used,
+    clippy::indexing_slicing,
+    clippy::panic,
+    clippy::unwrap_used
+)]
+
 pub use embedded_cal::accessor::SignSecretKeyOf;
 use embedded_cal::accessor::{
     AeadAlgorithmOf, DhAlgorithmOf, DhSecretKeyOf, HashAlgorithmOf, HashProviderOf, HashStateOf,
@@ -44,6 +51,7 @@ pub struct Sha256<'a, C: Cal> {
 
 #[hax_lib::exclude]
 impl<'a, C: Cal> Sha256<'a, C> {
+    #[expect(clippy::expect_used, reason = "a `Cal` has to support cipher suite 2")]
     pub fn new(crypto: &'a mut C) -> Self {
         let alg = HashAlgorithmOf::<C>::from_ni_id(1).expect("cal must support sha-256");
         let hash = crypto.hash();
@@ -55,6 +63,7 @@ impl<'a, C: Cal> Sha256<'a, C> {
         self.hash.update(&mut self.state, data);
     }
 
+    #[expect(clippy::expect_used, reason = "the algorithm fixes the length")]
     pub fn finalize(self) -> BytesHashLen {
         self.hash
             .finalize(self.state)
@@ -65,6 +74,7 @@ impl<'a, C: Cal> Sha256<'a, C> {
 }
 
 #[hax_lib::exclude]
+#[expect(clippy::expect_used, reason = "a `Cal` has to support cipher suite 2")]
 fn hmac_sha256_algorithm<C: Cal>() -> HmacAlgorithmOf<C> {
     HmacAlgorithmOf::<C>::from_cose_number(5).expect("cal must support hmac-sha-256")
 }
@@ -76,6 +86,7 @@ fn hmac_sha256_algorithm<C: Cal>() -> HmacAlgorithmOf<C> {
 /// … if `result` is longer than 255 * [`SHA256_DIGEST_LEN`](crate::SHA256_DIGEST_LEN) bytes, the
 /// most that HKDF can produce.
 #[hax_lib::exclude]
+#[expect(clippy::expect_used, reason = "documented as a panic")]
 pub fn hkdf_expand<C: Cal>(crypto: &mut C, prk: &BytesHashLen, info: &[u8], result: &mut [u8]) {
     crypto
         .hmac()
@@ -84,6 +95,10 @@ pub fn hkdf_expand<C: Cal>(crypto: &mut C, prk: &BytesHashLen, info: &[u8], resu
 }
 
 #[hax_lib::exclude]
+#[expect(
+    clippy::expect_used,
+    reason = "the salt is present, and the algorithm fixes the length"
+)]
 pub fn hkdf_extract<C: Cal>(crypto: &mut C, salt: &BytesHashLen, ikm: &[u8]) -> BytesHashLen {
     crypto
         .hmac()
@@ -95,6 +110,7 @@ pub fn hkdf_extract<C: Cal>(crypto: &mut C, salt: &BytesHashLen, ikm: &[u8]) -> 
 }
 
 #[hax_lib::exclude]
+#[expect(clippy::expect_used, reason = "a `Cal` has to support cipher suite 2")]
 fn aes_ccm_16_64_128_algorithm<C: Cal>() -> AeadAlgorithmOf<C> {
     AeadAlgorithmOf::<C>::from_cose_number(10).expect("cal must support aes-ccm-16-64-128")
 }
@@ -172,6 +188,7 @@ pub fn aes_ccm_decrypt<C: Cal, const N: usize>(
 }
 
 #[hax_lib::exclude]
+#[expect(clippy::expect_used, reason = "a `Cal` has to support cipher suite 2")]
 fn p256_algorithm<C: Cal>() -> DhAlgorithmOf<C> {
     DhAlgorithmOf::<C>::from_cose_ecdh(COSE_CRV_P256).expect("cal must support ecdh p-256")
 }
@@ -183,6 +200,10 @@ fn p256_algorithm<C: Cal>() -> DhAlgorithmOf<C> {
 /// usually comes from the peer, so that is not a programming error. The same error is returned if
 /// `private_key` is not a valid P-256 scalar.
 #[hax_lib::exclude]
+#[expect(
+    clippy::expect_used,
+    reason = "both keys are imported for p-256, and the algorithm fixes the length"
+)]
 pub fn p256_ecdh<C: Cal>(
     crypto: &mut C,
     private_key: &BytesP256ElemLen,
@@ -209,6 +230,7 @@ pub fn p256_ecdh<C: Cal>(
 
 /// Generates a P-256 key pair, and returns the private key and the x coordinate of the public key.
 #[hax_lib::exclude]
+#[expect(clippy::expect_used, reason = "the algorithm fixes the length")]
 pub fn p256_generate_key_pair<C: Cal>(crypto: &mut C) -> (BytesP256ElemLen, BytesP256ElemLen) {
     let dh = crypto.dh();
     let visible_secret = dh.generate_visible(p256_algorithm::<C>());
@@ -328,6 +350,10 @@ fn verify_ec2_x_only<C: Cal, const COMPRESSED_LEN: usize>(
 }
 
 #[hax_lib::exclude]
+#[expect(
+    clippy::expect_used,
+    reason = "a `Cal` has to have a random number generator that does not fail"
+)]
 pub fn get_random_byte(crypto: &mut impl TryCryptoRng) -> u8 {
     let mut byte = [0u8; 1];
     crypto

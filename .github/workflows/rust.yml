@@ -17,12 +17,14 @@ jobs:
     steps:
     - name: Checkout repo
       uses: actions/checkout@v4
-    - name: Install Rust formatter
-      run: rustup component add rustfmt
+    - name: Install Rust formatter and clippy
+      run: rustup component add rustfmt clippy
     - name: Run cargo check
       run: cargo check -p lakers -p coap@0.1.0 --all-features
     - name: Check if code is well formatted
       run: cargo fmt --check
+    - name: Check that the crypto wrappers give a reason for every possible panic # only the lints that the code itself denies
+      run: cargo clippy -p lakers-shared -- -A clippy::all
 
   unit-tests-default:
     needs: check-style
