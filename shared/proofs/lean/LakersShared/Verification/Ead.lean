@@ -36,24 +36,24 @@ theorem Hax.triple_eq_ok {α : Type} {m : RustM α} (h : ⦃ ⌜ True ⌝ ⦄ m 
   simp [Triple, WP.wp, PredTrans.apply]
 
 theorem buffer.LakeBuffer.push.len_triple {N : Std.Usize} (self : buffer.LakeBuffer N)
-    (item : Std.U8) (h : self.len.val ≤ N.val) :
+    (item : Std.U8) (h : self.length.val ≤ N.val) :
     ⦃ ⌜ True ⌝ ⦄ buffer.LakeBuffer.push self item
-    ⦃ ⇓ res => ⌜ res.2.len.val ≤ N.val ∧
-      (self.len.val < N.val → res.1 = core.result.Result.Ok () ∧
-        res.2.len.val = self.len.val + 1) ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.length.val ≤ N.val ∧
+      (self.length.val < N.val → res.1 = core.result.Result.Ok () ∧
+        res.2.length.val = self.length.val + 1) ⌝ ⦄ := by
   unfold buffer.LakeBuffer.push
   hax_mvcgen [core.slice.Slice.len, core.array.Array.as_slice]
   all_goals grind
 
 theorem buffer.LakeBuffer.extend_from_slice.len_triple {N : Std.Usize}
-    (self : buffer.LakeBuffer N) (slice : Slice Std.U8) (h : self.len.val ≤ N.val) :
+    (self : buffer.LakeBuffer N) (slice : Slice Std.U8) (h : self.length.val ≤ N.val) :
     ⦃ ⌜ True ⌝ ⦄ buffer.LakeBuffer.extend_from_slice self slice
-    ⦃ ⇓ res => ⌜ res.2.len.val ≤ N.val ∧
-      (self.len.val + slice.val.length ≤ N.val → N.val < Usize.max / 2 →
+    ⦃ ⇓ res => ⌜ res.2.length.val ≤ N.val ∧
+      (self.length.val + slice.val.length ≤ N.val → N.val < Usize.max / 2 →
         res.1 = core.result.Result.Ok () ∧
-        res.2.len.val = self.len.val + slice.val.length) ⌝ ⦄ := by
+        res.2.length.val = self.length.val + slice.val.length) ⌝ ⦄ := by
   unfold buffer.LakeBuffer.extend_from_slice
-  hax_mvcgen [core.slice.Slice.len, buffer.LakeBuffer.impl.len, core.array.Array.as_slice,
+  hax_mvcgen [core.slice.Slice.len, buffer.LakeBuffer.len, core.array.Array.as_slice,
     core.Array.Insts.CoreOpsIndexIndexMut.index_mut, core.Slice.Insts.CoreOpsIndexIndexMut.index_mut,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.get_unchecked_mut,
     core.array.Array.as_mut_slice, core.num.Usize.MAX]
@@ -128,7 +128,7 @@ theorem ead.EADItem.new_full.spec.proof (label : Std.U16) (is_critical : Bool)
   all_goals grind
 
 theorem ead.EADItem.invariant.facts (self : ead.EADItem) (h : (ead.EADItem.invariant self).holds) :
-    self.value.len.val ≤ 64 ∧ ∃ s, buffer.LakeBuffer.as_slice self.value = ok s ∧
+    self.value.length.val ≤ 64 ∧ ∃ s, buffer.LakeBuffer.as_slice self.value = ok s ∧
       (s.val.length ≠ 0 → ∃ b d, cbor_decoder.CBORDecoder.bytes { buf := s, pos := 0#usize } =
         ok (core.result.Result.Ok b, d) ∧ d.pos.val = d.buf.val.length) := by
   obtain ⟨v, hv⟩ := Hax.triple_noThrow_exists_ok (ead.EADItem.invariant.eq_triple self)
@@ -137,9 +137,9 @@ theorem ead.EADItem.invariant.facts (self : ead.EADItem) (h : (ead.EADItem.invar
   subst hvt
   unfold ead.EADItem.invariant at hv
   simp only [buffer.LakeBuffer.invariant] at hv
-  by_cases hl : self.value.len ≤ 64#usize
+  by_cases hl : self.value.length ≤ 64#usize
   · simp only [hl, decide_true] at hv
-    have hl' : self.value.len.val ≤ 64 := by scalar_tac
+    have hl' : self.value.length.val ≤ 64 := by scalar_tac
     obtain ⟨s, hs⟩ := Hax.triple_noThrow_exists_ok (buffer.LakeBuffer.as_slice.triple self.value hl')
     simp only [hs, bind_ok] at hv
     refine ⟨hl', s, hs, ?_⟩
@@ -497,7 +497,7 @@ theorem ead.EadItems.pop_by_label.spec.proof (self : ead.EadItems)
 
 theorem ead.EADItem.encode.triple (it : ead.EADItem) (h : (ead.EADItem.invariant it).holds) :
     ⦃ ⌜ True ⌝ ⦄ ead.EADItem.encode it
-    ⦃ ⇓ r => ⌜ ∀ b, r = core.result.Result.Ok b → b.len.val ≤ 64 ⌝ ⦄ := by
+    ⦃ ⇓ r => ⌜ ∀ b, r = core.result.Result.Ok b → b.length.val ≤ 64 ⌝ ⦄ := by
   have hs := ead.EADItem.encode.spec.proof it (by simpa using h)
   obtain ⟨r, hr⟩ := Hax.triple_noThrow_exists_ok hs
   have hp := Hax.triple_noThrow_elim hs hr
@@ -520,13 +520,13 @@ theorem ead.EadItems.valid.get (self : ead.EadItems) (hv : ead.EadItems.valid se
 
 theorem ead.EadItems.encode_loop.spec {N : Std.Usize} (self : ead.EadItems)
     (k : Std.Usize) (output : buffer.LakeBuffer N) (hk : k.val ≤ 4)
-    (hv : ead.EadItems.valid self) (ho : output.len.val ≤ N.val) :
+    (hv : ead.EadItems.valid self) (ho : output.length.val ≤ N.val) :
     ⦃ ⌜ True ⌝ ⦄ ead.EadItems.encode_loop { start := k, «end» := 4#usize } self output
-    ⦃ ⇓ r => ⌜ r.2.len.val ≤ N.val ⌝ ⦄ := by
+    ⦃ ⇓ r => ⌜ r.2.length.val ≤ N.val ⌝ ⦄ := by
   unfold ead.EadItems.encode_loop
   apply loop_spec
     (inv := fun (p : core.ops.range.Range Std.Usize × buffer.LakeBuffer N) =>
-      p.1.«end» = 4#usize ∧ p.1.start.val ≤ 4 ∧ p.2.len.val ≤ N.val)
+      p.1.«end» = 4#usize ∧ p.1.start.val ≤ 4 ∧ p.2.length.val ≤ N.val)
     (rel := (· < ·)) (termination := fun p => 4 - p.1.start.val)
     (hwf := wellFounded_lt)
   · exact ⟨rfl, hk, ho⟩
@@ -560,7 +560,7 @@ theorem ead.EadItems.encode.spec.proof {N : Std.Usize} (self : ead.EadItems)
     (by simp [buffer.LakeBuffer.invariant]) hpre
   obtain ⟨hv, ho⟩ := hpre'
   rw [ead.EadItems.invariant.holds_iff_valid] at hv
-  have ho' : output.len.val ≤ N.val := by
+  have ho' : output.length.val ≤ N.val := by
     simp [buffer.LakeBuffer.invariant, RustM.holds, Triple, WP.wp, PredTrans.apply,
       Functor.map] at ho
     scalar_tac

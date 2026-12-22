@@ -57,7 +57,7 @@ theorem lake_parser.parse_single_ead.triple (input : Slice Std.U8) :
     lake_parser.parse_single_ead.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once,
     lake_parser.parse_single_ead.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     lake_parser.parse_single_ead.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromIntErrorLAKEError.call_once,
-    core.U16.Insts.CoreConvertTryFromU32TryFromIntError.try_from, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.U16.Insts.CoreConvertTryFromU32TryFromIntError.try_from, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -139,7 +139,7 @@ theorem lake_parser.parse_eads_loop.spec (buffer1 : Slice Std.U8) (k count curso
     simp only at he hi hci hcu hva
     subst he
     unfold lake_parser.parse_eads_loop.body
-    hax_mvcgen [core.option.Option.is_none, core.option.Option.is_some, core.slice.Slice.is_empty, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    hax_mvcgen [core.option.Option.is_none, core.option.Option.is_some, core.slice.Slice.is_empty, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -206,9 +206,9 @@ theorem lake_parser.parse_eads.spec.proof (buffer1 : Slice Std.U8) :
 
 @[spec]
 theorem buffer.LakeBuffer.extend_reserve.range_triple {N : Std.Usize} (self : buffer.LakeBuffer N)
-    (length : Std.Usize) (h : self.len.val ≤ N.val) :
+    (length : Std.Usize) (h : self.length.val ≤ N.val) :
     ⦃ ⌜ True ⌝ ⦄ buffer.LakeBuffer.extend_reserve self length
-    ⦃ ⇓ res => ⌜ res.2.len.val ≤ N.val ∧ ∀ r, res.1 = core.result.Result.Ok r →
+    ⦃ ⇓ res => ⌜ res.2.length.val ≤ N.val ∧ ∀ r, res.1 = core.result.Result.Ok r →
       r.start.val ≤ r.«end».val ∧ r.«end».val ≤ N.val ⌝ ⦄ := by
   unfold buffer.LakeBuffer.extend_reserve
   hax_mvcgen
@@ -220,7 +220,7 @@ theorem cbor_decoder.CBORDecoder.array.pos_triple (self : cbor_decoder.CBORDecod
     ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.array self
     ⦃ ⇓ res => ⌜ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄ := by
   unfold cbor_decoder.CBORDecoder.array
-  hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+  hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -263,17 +263,17 @@ theorem cbor_decoder.CBORDecoder.array.pos_triple (self : cbor_decoder.CBORDecod
 theorem lake_parser.parse_suites_i_loop.triple (iter : core.ops.range.Range Std.Usize)
     (decoder : cbor_decoder.CBORDecoder) (suites : buffer.LakeBuffer 9#usize)
     (result : core.result.Result Unit cbor_decoder.CBORError)
-    (hk : iter.start.val ≤ iter.«end».val) (he : iter.«end».val ≤ 9) (hl : suites.len.val ≤ 9)
+    (hk : iter.start.val ≤ iter.«end».val) (he : iter.«end».val ≤ 9) (hl : suites.length.val ≤ 9)
     (h : decoder.pos.val ≤ decoder.buf.val.length) :
     ⦃ ⌜ True ⌝ ⦄
     lake_parser.parse_suites_i_loop iter decoder suites result
-    ⦃ ⇓ res => ⌜ res.2.1.val ≤ res.1.val.length ∧ res.2.2.1.len.val ≤ 9 ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.1.val ≤ res.1.val.length ∧ res.2.2.1.length.val ≤ 9 ⌝ ⦄ := by
   unfold lake_parser.parse_suites_i_loop
   apply loop_spec
     (inv := fun (p : core.ops.range.Range Std.Usize × cbor_decoder.CBORDecoder ×
         buffer.LakeBuffer 9#usize × core.result.Result Unit cbor_decoder.CBORError) =>
       p.1.«end» = iter.«end» ∧ p.1.start.val ≤ iter.«end».val ∧
-      p.2.1.pos.val ≤ p.2.1.buf.val.length ∧ p.2.2.1.len.val ≤ 9)
+      p.2.1.pos.val ≤ p.2.1.buf.val.length ∧ p.2.2.1.length.val ≤ 9)
     (rel := (· < ·)) (termination := fun p => iter.«end».val - p.1.start.val)
     (hwf := wellFounded_lt)
   · exact ⟨rfl, hk, h, hl⟩
@@ -292,13 +292,13 @@ theorem lake_parser.parse_suites_i.triple (decoder : cbor_decoder.CBORDecoder)
     (h : decoder.pos.val ≤ decoder.buf.val.length) :
     ⦃ ⌜ True ⌝ ⦄ lake_parser.parse_suites_i decoder
     ⦃ ⇓ res => ⌜ ∀ su d, res = core.result.Result.Ok (su, d) →
-      su.len.val ≤ 9 ∧ d.pos.val ≤ d.buf.val.length ⌝ ⦄ := by
+      su.length.val ≤ 9 ∧ d.pos.val ≤ d.buf.val.length ⌝ ⦄ := by
   unfold lake_parser.parse_suites_i
   hax_mvcgen [buffer.LakeBuffer.Insts.CoreDefaultDefault.default, buffer.LakeBuffer.new,
     cbor_decoder.CBORDecoder.current, cbor_decoder.CBORDecoder.type_of, core.slice.Slice.get,
     core.Usize.Insts.CoreSliceIndexSliceIndexSliceT.get,
     cbor_decoder.CBORDecoder.info_of, core.result.Result.or,
-    error.LAKEError.Insts.CoreConvertFromCBORError, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    error.LAKEError.Insts.CoreConvertFromCBORError, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -402,7 +402,7 @@ theorem lake_parser.parse_message_1.spec.proof (rcvd_message_1 : buffer.LakeBuff
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -451,7 +451,7 @@ theorem lake_parser.parse_message_2.spec.proof (rcvd_message_2 : buffer.LakeBuff
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -500,7 +500,7 @@ theorem lake_parser.parse_bstr_message.spec.proof (msg : buffer.LakeBuffer 192#u
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -560,12 +560,12 @@ theorem cred.IdCred.from_encoded_value.triple (value : Slice Std.U8) :
 
 @[spec]
 theorem lake_parser.decode_plaintext_2_sized.triple (plaintext_2 : buffer.LakeBuffer 192#usize) (n : Std.Usize)
-    (h : plaintext_2.len.val ≤ 192) :
+    (h : plaintext_2.length.val ≤ 192) :
     ⦃ ⌜ True ⌝ ⦄ lake_parser.decode_plaintext_2_sized plaintext_2 n ⦃ ⇓ _ => ⌜ True ⌝ ⦄ := by
   unfold lake_parser.decode_plaintext_2_sized
   hax_mvcgen [cbor_decoder.CBORDecoder.new, cbor_decoder.CBORDecoder.finished,
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.remaining_buffer,
-    core.slice.Slice.get, error.LAKEError.Insts.CoreConvertFromCBORError, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.slice.Slice.get, error.LAKEError.Insts.CoreConvertFromCBORError, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -605,12 +605,12 @@ theorem lake_parser.decode_plaintext_2_sized.triple (plaintext_2 : buffer.LakeBu
 
 @[spec]
 theorem lake_parser.decode_plaintext_3_sized.triple (plaintext_3 : buffer.LakeBuffer 192#usize) (n : Std.Usize)
-    (h : plaintext_3.len.val ≤ 192) :
+    (h : plaintext_3.length.val ≤ 192) :
     ⦃ ⌜ True ⌝ ⦄ lake_parser.decode_plaintext_3_sized plaintext_3 n ⦃ ⇓ _ => ⌜ True ⌝ ⦄ := by
   unfold lake_parser.decode_plaintext_3_sized
   hax_mvcgen [cbor_decoder.CBORDecoder.new, cbor_decoder.CBORDecoder.finished,
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.remaining_buffer,
-    core.slice.Slice.get, error.LAKEError.Insts.CoreConvertFromCBORError, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.slice.Slice.get, error.LAKEError.Insts.CoreConvertFromCBORError, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -659,7 +659,7 @@ theorem lake_parser.parse_message_3.spec.proof (rcvd_message_3 : buffer.LakeBuff
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, lake_parser.parse_bstr_message, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, lake_parser.parse_bstr_message, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -706,7 +706,7 @@ theorem lake_parser.decode_plaintext_2_sized.spec.proof (plaintext_2 : buffer.La
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -755,7 +755,7 @@ theorem lake_parser.decode_plaintext_2.spec.proof (plaintext_2 : buffer.LakeBuff
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, LAKESuite.signature_length, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, LAKESuite.signature_length, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -804,7 +804,7 @@ theorem lake_parser.decode_plaintext_2_sig.spec.proof (plaintext_2 : buffer.Lake
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, LAKESuite.signature_length, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, LAKESuite.signature_length, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -851,7 +851,7 @@ theorem lake_parser.decode_plaintext_2_psk.spec.proof (plaintext_2 : buffer.Lake
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -898,7 +898,7 @@ theorem lake_parser.decode_plaintext_3_sized.spec.proof (plaintext_3 : buffer.La
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -947,7 +947,7 @@ theorem lake_parser.decode_plaintext_3.spec.proof (plaintext_3 : buffer.LakeBuff
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -996,7 +996,7 @@ theorem lake_parser.decode_plaintext_3_sig.spec.proof (plaintext_3 : buffer.Lake
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, LAKESuite.signature_length, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, LAKESuite.signature_length, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -1043,7 +1043,7 @@ theorem lake_parser.decode_plaintext_3_psk.spec.proof (plaintext_3 : buffer.Lake
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -1090,7 +1090,7 @@ theorem lake_parser.decode_plaintext_3a.spec.proof (plaintext_3 : buffer.LakeBuf
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
@@ -1137,7 +1137,7 @@ theorem lake_parser.decode_plaintext_4.spec.proof (plaintext_4 : buffer.LakeBuff
     cbor_decoder.CBORDecoder.position, cbor_decoder.CBORDecoder.ensure_finished,
     cbor_decoder.CBORDecoder.remaining_buffer, core.slice.Slice.get, consts.P256_ELEM_LEN,
     error.LAKEError.Insts.CoreConvertFromCBORError, core.result.Result.map_err,
-    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.impl.len, cred.IdCred.invariant,
+    core.result.Result.is_ok, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
     cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,

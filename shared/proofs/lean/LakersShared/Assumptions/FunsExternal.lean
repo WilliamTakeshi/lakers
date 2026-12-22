@@ -227,7 +227,7 @@ abbrev crypto.model.Hash := Array Std.U8 32#usize
 /-- An unknown result whose `Ok` buffers satisfy `P`. -/
 abbrev crypto.model.BufferResult (N : Std.Usize) (P : buffer.LakeBuffer N → Prop) :=
   { r : core.result.Result (buffer.LakeBuffer N) error.LAKEError //
-    ∀ b, r = core.result.Result.Ok b → b.len.val ≤ N.val ∧ P b }
+    ∀ b, r = core.result.Result.Ok b → b.length.val ≤ N.val ∧ P b }
 
 instance {N : Std.Usize} {P : buffer.LakeBuffer N → Prop} :
     Inhabited (crypto.model.BufferResult N P) :=
@@ -251,11 +251,11 @@ opaque crypto.model.hkdf_expand {C : Type _} (c : C) (prk : crypto.model.Hash)
 opaque crypto.model.aes_ccm_encrypt {C : Type _} (N : Std.Usize) (c : C)
   (key : Array Std.U8 16#usize) (iv : Array Std.U8 13#usize) (ad plaintext : Slice Std.U8) :
   crypto.model.BufferResult N
-    (fun b => b.len.val = plaintext.val.length + crypto.model.tag_len)
+    (fun b => b.length.val = plaintext.val.length + crypto.model.tag_len)
 opaque crypto.model.aes_ccm_decrypt {C : Type _} (N : Std.Usize) (c : C)
   (key : Array Std.U8 16#usize) (iv : Array Std.U8 13#usize) (ad ciphertext : Slice Std.U8) :
   crypto.model.BufferResult N
-    (fun b => b.len.val + crypto.model.tag_len = ciphertext.val.length)
+    (fun b => b.length.val + crypto.model.tag_len = ciphertext.val.length)
 opaque crypto.model.p256_ecdh {C : Type _} (c : C) (sk pk : crypto.model.Hash) :
   core.result.Result crypto.model.Hash error.LAKEError
 opaque crypto.model.p256_generate_key_pair {C : Type _} (c : C) :

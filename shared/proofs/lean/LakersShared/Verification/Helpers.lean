@@ -40,7 +40,7 @@ theorem helpers.encode_info.spec.proof (label : Std.U8)
     consts.MAX_KDF_CONTEXT_LEN, consts.MAX_INFO_LEN, core.num.U8.MAX, core.num.U16.to_be_bytes,
     core.array.Array.as_slice, consts.CBOR_MAJOR_BYTE_STRING, consts.CBOR_BYTE_STRING,
     consts.CBOR_BYTE_STRING_2BYTE_LEN, consts.CBOR_UINT_1BYTE, core.num.Usize.MAX,
-    buffer.LakeBuffer.impl.len, consts.SHA256_DIGEST_LEN, consts.MAX_KDF_LABEL_LEN]
+    buffer.LakeBuffer.len, consts.SHA256_DIGEST_LEN, consts.MAX_KDF_LABEL_LEN]
   all_goals grind
 
 end lakers_shared

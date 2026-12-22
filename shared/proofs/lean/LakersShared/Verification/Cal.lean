@@ -95,8 +95,8 @@ theorem crypto.cal.aes_ccm_encrypt.triple {C K : Type} (inst : crypto.cal.Cal C 
     (ad plaintext : Slice Std.U8) (had : ad.val.length ≤ crypto.model.max_ad_len)
     (h : plaintext.val.length ≤ crypto.model.max_text_len) :
     ⦃ ⌜ True ⌝ ⦄ crypto.cal.aes_ccm_encrypt N inst c key iv ad plaintext
-    ⦃ ⇓ r => ⌜ ∀ b, r.1 = core.result.Result.Ok b → b.len.val ≤ N.val ∧
-      b.len.val = plaintext.val.length + crypto.model.tag_len ⌝ ⦄ := by
+    ⦃ ⇓ r => ⌜ ∀ b, r.1 = core.result.Result.Ok b → b.length.val ≤ N.val ∧
+      b.length.val = plaintext.val.length + crypto.model.tag_len ⌝ ⦄ := by
   unfold crypto.cal.aes_ccm_encrypt
   rw [ite_eq_left ⟨had, h⟩]
   hax_mvcgen
@@ -109,8 +109,8 @@ theorem crypto.cal.aes_ccm_decrypt.triple {C K : Type} (inst : crypto.cal.Cal C 
     (ad ciphertext : Slice Std.U8) (had : ad.val.length ≤ crypto.model.max_ad_len)
     (h : ciphertext.val.length ≤ crypto.model.max_text_len) :
     ⦃ ⌜ True ⌝ ⦄ crypto.cal.aes_ccm_decrypt N inst c key iv ad ciphertext
-    ⦃ ⇓ r => ⌜ ∀ b, r.1 = core.result.Result.Ok b → b.len.val ≤ N.val ∧
-      b.len.val + crypto.model.tag_len = ciphertext.val.length ⌝ ⦄ := by
+    ⦃ ⇓ r => ⌜ ∀ b, r.1 = core.result.Result.Ok b → b.length.val ≤ N.val ∧
+      b.length.val + crypto.model.tag_len = ciphertext.val.length ⌝ ⦄ := by
   unfold crypto.cal.aes_ccm_decrypt
   rw [ite_eq_left ⟨had, h⟩]
   hax_mvcgen
@@ -144,7 +144,7 @@ theorem crypto.cal.import_signing_key.triple {C K : Type} (inst : crypto.cal.Cal
 theorem crypto.cal.sign.triple {C K : Type} (inst : crypto.cal.Cal C K) (c : C)
     (N : Std.Usize) (key : K) (message : Slice Std.U8) :
     ⦃ ⌜ True ⌝ ⦄ crypto.cal.sign N inst c key message
-    ⦃ ⇓ r => ⌜ ∀ b, r.1 = core.result.Result.Ok b → b.len.val ≤ N.val ⌝ ⦄ := by
+    ⦃ ⇓ r => ⌜ ∀ b, r.1 = core.result.Result.Ok b → b.length.val ≤ N.val ⌝ ⦄ := by
   unfold crypto.cal.sign
   hax_mvcgen
   rename_i b hb
