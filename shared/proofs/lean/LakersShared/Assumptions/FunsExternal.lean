@@ -211,3 +211,119 @@ def CredentialTransfer.Insts.CoreFmtDebug.fmt
   (_ : CredentialTransfer) (fmt : core.fmt.Formatter) :
   RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   ok (core.result.Result.Ok (), fmt)
+
+namespace lakers_shared
+
+/-- Checked against `consts` in `Verification/Cal.lean`. -/
+abbrev crypto.model.tag_len : Nat := 8
+/-- Checked against `consts` in `Verification/Cal.lean`. -/
+abbrev crypto.model.hkdf_max_len : Nat := 8160
+/-- Checked against `consts` in `Verification/Cal.lean`. -/
+abbrev crypto.model.max_ad_len : Nat := 320
+/-- Checked against `consts` in `Verification/Cal.lean`. -/
+abbrev crypto.model.max_text_len : Nat := 192
+abbrev crypto.model.Hash := Array Std.U8 32#usize
+
+/-- An unknown result whose `Ok` buffers satisfy `P`. -/
+abbrev crypto.model.BufferResult (N : Std.Usize) (P : buffer.LakeBuffer N → Prop) :=
+  { r : core.result.Result (buffer.LakeBuffer N) error.LAKEError //
+    ∀ b, r = core.result.Result.Ok b → b.len.val ≤ N.val ∧ P b }
+
+instance {N : Std.Usize} {P : buffer.LakeBuffer N → Prop} :
+    Inhabited (crypto.model.BufferResult N P) :=
+  ⟨⟨core.result.Result.Err error.LAKEError.EncodingError, by intro b h; cases h⟩⟩
+
+instance {α : Type _} : Inhabited (core.result.Result α error.LAKEError) :=
+  ⟨core.result.Result.Err error.LAKEError.EncodingError⟩
+
+/-- The state of the backend after an operation on `input`: unknown. -/
+opaque crypto.model.next {C : Type _} {I : Type _} (c : C) (input : I) : C := c
+
+opaque crypto.model.sha256_digest {C : Type _} (c : C) (m : Slice Std.U8) : crypto.model.Hash :=
+  Std.Array.repeat 32#usize 0#u8
+opaque crypto.model.sha256_squeeze {C : Type _} (c : C) : crypto.model.Hash :=
+  Std.Array.repeat 32#usize 0#u8
+opaque crypto.model.hkdf_extract {C : Type _} (c : C) (salt : crypto.model.Hash)
+  (ikm : Slice Std.U8) : crypto.model.Hash := Std.Array.repeat 32#usize 0#u8
+opaque crypto.model.hkdf_expand {C : Type _} (c : C) (prk : crypto.model.Hash)
+  (info result : Slice Std.U8) : { s : Slice Std.U8 // s.val.length = result.val.length } :=
+  ⟨result, rfl⟩
+opaque crypto.model.aes_ccm_encrypt {C : Type _} (N : Std.Usize) (c : C)
+  (key : Array Std.U8 16#usize) (iv : Array Std.U8 13#usize) (ad plaintext : Slice Std.U8) :
+  crypto.model.BufferResult N
+    (fun b => b.len.val = plaintext.val.length + crypto.model.tag_len)
+opaque crypto.model.aes_ccm_decrypt {C : Type _} (N : Std.Usize) (c : C)
+  (key : Array Std.U8 16#usize) (iv : Array Std.U8 13#usize) (ad ciphertext : Slice Std.U8) :
+  crypto.model.BufferResult N
+    (fun b => b.len.val + crypto.model.tag_len = ciphertext.val.length)
+opaque crypto.model.p256_ecdh {C : Type _} (c : C) (sk pk : crypto.model.Hash) :
+  core.result.Result crypto.model.Hash error.LAKEError
+opaque crypto.model.p256_generate_key_pair {C : Type _} (c : C) :
+  crypto.model.Hash × crypto.model.Hash :=
+  (Std.Array.repeat 32#usize 0#u8, Std.Array.repeat 32#usize 0#u8)
+opaque crypto.model.import_signing_key {C K : Type _} (c : C) (suite : LAKESuite)
+  (key : Slice Std.U8) : core.result.Result K error.LAKEError
+opaque crypto.model.sign {C K : Type _} (N : Std.Usize) (c : C) (key : K)
+  (message : Slice Std.U8) : crypto.model.BufferResult N (fun _ => True)
+opaque crypto.model.verify_signature {C : Type _} (c : C) (suite : LAKESuite)
+  (pk message signature : Slice Std.U8) : core.result.Result Unit error.LAKEError
+opaque crypto.model.random_byte {R : Type _} (r : R) : Std.U8 := 0#u8
+
+def crypto.cal.sha256_digest {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (m : Slice Std.U8) : RustM (Array Std.U8 32#usize × C) :=
+  ok (crypto.model.sha256_digest c m, crypto.model.next c m)
+def crypto.cal.sha256_absorb {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (data : Slice Std.U8) : RustM C := ok (crypto.model.next c data)
+def crypto.cal.sha256_squeeze {C K : Type _} (_ : crypto.cal.Cal C K) (c : C) :
+  RustM (Array Std.U8 32#usize × C) :=
+  ok (crypto.model.sha256_squeeze c, crypto.model.next c ())
+/-- Panics above the longest output of HKDF, like the real function. -/
+def crypto.cal.hkdf_expand {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (prk : Array Std.U8 32#usize) (info result : Slice Std.U8) : RustM (C × Slice Std.U8) :=
+  if result.val.length ≤ crypto.model.hkdf_max_len then
+    ok (crypto.model.next c (prk, info, result), (crypto.model.hkdf_expand c prk info result).val)
+  else fail panic
+def crypto.cal.hkdf_extract {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (salt : Array Std.U8 32#usize) (ikm : Slice Std.U8) : RustM (Array Std.U8 32#usize × C) :=
+  ok (crypto.model.hkdf_extract c salt ikm, crypto.model.next c (salt, ikm))
+/-- Panics on inputs longer than those a `Cal` has to support. -/
+def crypto.cal.aes_ccm_encrypt {C K : Type _} (N : Std.Usize) (_ : crypto.cal.Cal C K) (c : C)
+  (key : Array Std.U8 16#usize) (iv : Array Std.U8 13#usize) (ad plaintext : Slice Std.U8) :
+  RustM (core.result.Result (buffer.LakeBuffer N) error.LAKEError × C) :=
+  if ad.val.length ≤ crypto.model.max_ad_len ∧ plaintext.val.length ≤ crypto.model.max_text_len then
+    ok ((crypto.model.aes_ccm_encrypt N c key iv ad plaintext).val,
+      crypto.model.next c (key, iv, ad, plaintext))
+  else fail panic
+/-- Panics on inputs longer than those a `Cal` has to support. -/
+def crypto.cal.aes_ccm_decrypt {C K : Type _} (N : Std.Usize) (_ : crypto.cal.Cal C K) (c : C)
+  (key : Array Std.U8 16#usize) (iv : Array Std.U8 13#usize) (ad ciphertext : Slice Std.U8) :
+  RustM (core.result.Result (buffer.LakeBuffer N) error.LAKEError × C) :=
+  if ad.val.length ≤ crypto.model.max_ad_len ∧ ciphertext.val.length ≤ crypto.model.max_text_len then
+    ok ((crypto.model.aes_ccm_decrypt N c key iv ad ciphertext).val,
+      crypto.model.next c (key, iv, ad, ciphertext))
+  else fail panic
+def crypto.cal.p256_ecdh {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (sk pk : Array Std.U8 32#usize) :
+  RustM (core.result.Result (Array Std.U8 32#usize) error.LAKEError × C) :=
+  ok (crypto.model.p256_ecdh c sk pk, crypto.model.next c (sk, pk))
+def crypto.cal.p256_generate_key_pair {C K : Type _} (_ : crypto.cal.Cal C K) (c : C) :
+  RustM ((Array Std.U8 32#usize × Array Std.U8 32#usize) × C) :=
+  ok (crypto.model.p256_generate_key_pair c, crypto.model.next c ())
+def crypto.cal.import_signing_key {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (suite : LAKESuite) (key : Slice Std.U8) :
+  RustM (core.result.Result K error.LAKEError × C) :=
+  ok (crypto.model.import_signing_key c suite key, crypto.model.next c (suite, key))
+def crypto.cal.sign {C K : Type _} (N : Std.Usize) (_ : crypto.cal.Cal C K) (c : C) (key : K)
+  (message : Slice Std.U8) :
+  RustM (core.result.Result (buffer.LakeBuffer N) error.LAKEError × C) :=
+  ok ((crypto.model.sign N c key message).val, crypto.model.next c (key, message))
+def crypto.cal.verify_signature {C K : Type _} (_ : crypto.cal.Cal C K) (c : C)
+  (suite : LAKESuite) (pk message signature : Slice Std.U8) :
+  RustM (core.result.Result Unit error.LAKEError × C) :=
+  ok (crypto.model.verify_signature c suite pk message signature,
+    crypto.model.next c (suite, pk, message, signature))
+def crypto.cal.get_random_byte {R : Type _} (_ : crypto.cal.TryCryptoRng R) (r : R) :
+  RustM (Std.U8 × R) :=
+  ok (crypto.model.random_byte r, crypto.model.next r ())
+
+end lakers_shared

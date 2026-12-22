@@ -1,5 +1,7 @@
 //! Cryptographic operations of LAKE, performed through a [`Cal`]
 
+#[cfg_attr(not(hax), path = "crypto/cal.rs")]
+#[cfg_attr(hax, path = "crypto/model.rs")]
 mod cal;
 pub use cal::*;
 

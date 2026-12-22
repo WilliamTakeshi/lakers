@@ -72,22 +72,26 @@ the proofs that call them unfold them.
 
 ## What is assumed
 
-- `Assumptions/` is empty: `lakers-shared` uses no external item without a hax/Aeneas model.
+- The crypto wrappers of `src/crypto/cal.rs`, on top of embedded-cal, behave as modelled in
+  `Assumptions/FunsExternal.lean`. hax sees `src/crypto/model.rs` instead of them: the same
+  signatures, without bodies. The models give no information about the values, only that:
+  - `sha256_digest`, `Sha256`, `hkdf_extract`, `p256_generate_key_pair` and `get_random_byte` never
+    panic, which includes that the `Cal` supports the algorithms of cipher suite 2 and that its
+    random number generator doesn't fail;
+  - `p256_ecdh`, `import_signing_key` and `verify_signature` never panic, and may return an error;
+  - `sign` never panics, and may return an error. Otherwise its output fits `N`;
+  - `aes_ccm_encrypt` and `aes_ccm_decrypt` don't panic if the associated data is at most
+    `MAX_BUFFER_LEN` long, and the plaintext or ciphertext at most `MAX_MESSAGE_SIZE_LEN`. They may
+    return an error. Otherwise their output fits `N`, and the ciphertext is 8 bytes longer than the
+    plaintext;
+  - `hkdf_expand` panics if the output is longer than 255 * 32 bytes, and only then.
 - hax's `CoreModels` and Aeneas's Lean library model `core` faithfully.
 - Charon, Aeneas and hax translate the Rust correctly, and `specialise-universes.sh` only narrows
   their output to `Type`.
 
 ## What isn't covered
 
-- Items marked `#[hax_lib::exclude]`, so not extracted:
-  - the `Cal`-generic crypto wrappers in `crypto.rs` (`sha256_digest`, `Sha256`, `hkdf_expand`,
-    `hkdf_extract`, `aes_ccm_encrypt`, `aes_ccm_decrypt`, `p256_ecdh`, `p256_generate_key_pair`,
-    `import_signing_key`, `sign`, `verify_signature`, `verify_ec2_x_only` and their `*_algorithm`
-    helpers): Aeneas can't translate embedded-cal's traits;
-  - the `Cal`-generic types in `lib.rs` (`PrepareMessage2Details` with its `Clone`/`Copy` impls,
-    `ProcessedM2MethodSpecifics`, `ProcessedM2`), for the same reason: they hold a
-    `SignSecretKeyOf<Crypto>`;
-  - `get_random_byte` (`impl rand_core::TryCryptoRng` isn't modelled).
+- `src/crypto/cal.rs`, see above.
 - The bodies of the `{impl core::fmt::*}` impls: they are `opaque` in `shared/Cargo.toml`, because
   Aeneas can't translate them. Each `fmt` is modelled in `Assumptions/FunsExternal.lean` as
   returning `Ok(())` and leaving the formatter unchanged.
