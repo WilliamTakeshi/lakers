@@ -110,9 +110,9 @@ const MAX_KDF_OUTPUT_LEN: usize = 255 * SHA256_DIGEST_LEN;
 /// Returns [`LAKEError::EncodingError`] if `context` is longer than [`MAX_KDF_CONTEXT_LEN`], or if
 /// `result` is longer than the 255 * [`SHA256_DIGEST_LEN`] bytes that can be exported at once.
 /// `result` is left unchanged then.
-pub fn lake_exporter(
+pub fn lake_exporter<C: Cal>(
     state: &Completed,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     label: u8,
     context: &[u8],
     result: &mut [u8],
@@ -124,9 +124,9 @@ pub fn lake_exporter(
     Ok(())
 }
 
-pub fn lake_key_update(
+pub fn lake_key_update<C: Cal>(
     state: &mut Completed,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     context: &[u8],
 ) -> BytesHashLen {
     // new PRK_out
@@ -572,8 +572,8 @@ fn encode_message_2(
     Ok(output)
 }
 
-fn compute_th_2(
-    crypto: &mut impl Cal,
+fn compute_th_2<C: Cal>(
+    crypto: &mut C,
     g_y: &BytesP256ElemLen,
     h_message_1: &BytesHashLen,
 ) -> BytesHashLen {
@@ -591,8 +591,8 @@ fn compute_th_2(
     sha256_digest(crypto, message.as_slice())
 }
 
-fn compute_th_3(
-    crypto: &mut impl Cal,
+fn compute_th_3<C: Cal>(
+    crypto: &mut C,
     th_2: &BytesHashLen,
     plaintext_2: &BufferPlaintext2,
     // `cred_r` is only included for STATSTAT method where TH_3 is computed over
@@ -625,8 +625,8 @@ enum Th4Input<'a> {
         plaintext_3b: &'a BufferPlaintext3,
     },
 }
-fn compute_th_4(
-    crypto: &mut impl Cal,
+fn compute_th_4<C: Cal>(
+    crypto: &mut C,
     th_3: &BytesHashLen,
     cred_i: &[u8],
     input: Th4Input<'_>,
@@ -658,8 +658,8 @@ fn compute_th_4(
 }
 
 // TODO: consider moving this to a new 'lake crypto primitives' module
-fn lake_kdf(
-    crypto: &mut impl Cal,
+fn lake_kdf<C: Cal>(
+    crypto: &mut C,
     prk: &BytesHashLen,
     label: u8,
     context: &[u8],
@@ -675,8 +675,8 @@ fn lake_kdf(
 /// This is a dedicated function because there's a whole lot of users of [`lake_kdf`] that just
 /// create a buffer, fill it and return it -- so this function does that.
 #[inline]
-fn lake_kdf_owned<const N: usize>(
-    crypto: &mut impl Cal,
+fn lake_kdf_owned<const N: usize, C: Cal>(
+    crypto: &mut C,
     prk: &BytesHashLen,
     label: u8,
     context: &[u8],
@@ -843,8 +843,8 @@ fn encode_bstr_header<const N: usize>(
     Ok(())
 }
 
-fn compute_k_3_iv_3(
-    crypto: &mut impl Cal,
+fn compute_k_3_iv_3<C: Cal>(
+    crypto: &mut C,
     prk_3e2m: &BytesHashLen,
     th_3: &BytesHashLen,
 ) -> (BytesCcmKeyLen, BytesCcmIvLen) {
@@ -857,8 +857,8 @@ fn compute_k_3_iv_3(
     (k_3, iv_3)
 }
 
-fn compute_k_4_iv_4(
-    crypto: &mut impl Cal,
+fn compute_k_4_iv_4<C: Cal>(
+    crypto: &mut C,
     prk_4e3m: &BytesHashLen,
     th_4: &BytesHashLen,
 ) -> (BytesCcmKeyLen, BytesCcmIvLen) {
@@ -875,8 +875,8 @@ fn compute_k_4_iv_4(
 }
 
 // calculates ciphertext_3 wrapped in a cbor byte string
-fn encrypt_message_3(
-    crypto: &mut impl Cal,
+fn encrypt_message_3<C: Cal>(
+    crypto: &mut C,
     prk_3e2m: &BytesHashLen,
     th_3: &BytesHashLen,
     plaintext_3: &BufferPlaintext3,
@@ -918,8 +918,8 @@ fn encrypt_message_3(
     Ok(output)
 }
 
-fn decrypt_message_3(
-    crypto: &mut impl Cal,
+fn decrypt_message_3<C: Cal>(
+    crypto: &mut C,
     prk_3e2m: &BytesHashLen,
     th_3: &BytesHashLen,
     message_3: &BufferMessage3,
@@ -946,8 +946,8 @@ fn decrypt_message_3(
     )
 }
 
-fn encrypt_message_4(
-    crypto: &mut impl Cal,
+fn encrypt_message_4<C: Cal>(
+    crypto: &mut C,
     prk_4e3m: &BytesHashLen,
     th_4: &BytesHashLen,
     plaintext_4: &BufferPlaintext4,
@@ -988,8 +988,8 @@ fn encrypt_message_4(
     Ok(output)
 }
 
-fn decrypt_message_4(
-    crypto: &mut impl Cal,
+fn decrypt_message_4<C: Cal>(
+    crypto: &mut C,
     prk_4e3m: &BytesHashLen,
     th_4: &BytesHashLen,
     message_4: &BufferMessage4,
@@ -1053,8 +1053,8 @@ fn encode_kdf_context(
     Ok(output)
 }
 
-fn compute_mac_3<const N: usize>(
-    crypto: &mut impl Cal,
+fn compute_mac_3<const N: usize, C: Cal>(
+    crypto: &mut C,
     prk_4e3m: &BytesHashLen,
     th_3: &BytesHashLen,
     id_cred_i: &[u8],
@@ -1079,8 +1079,8 @@ fn compute_mac_3<const N: usize>(
     ))
 }
 
-fn compute_mac_2<const N: usize>(
-    crypto: &mut impl Cal,
+fn compute_mac_2<const N: usize, C: Cal>(
+    crypto: &mut C,
     prk_3e2m: &BytesHashLen,
     c_r: ConnId,
     id_cred_r: &[u8],
@@ -1145,8 +1145,8 @@ fn encode_ciphertext_3a(ciphertext: LakeMessageBuffer) -> Result<BufferCiphertex
 /// Apply the XOR base encryption for ciphertext_2 in place. This will decrypt (or decrypt) the bytes
 /// in the ciphertext_2 argument (which may alternatively contain plaintext), returning the cipher
 /// (or plain-)text.
-fn encrypt_decrypt_ciphertext_2(
-    crypto: &mut impl Cal,
+fn encrypt_decrypt_ciphertext_2<C: Cal>(
+    crypto: &mut C,
     prk_2e: &BytesHashLen,
     th_2: &BytesHashLen,
     ciphertext_2: &BufferCiphertext2,
@@ -1165,8 +1165,8 @@ fn encrypt_decrypt_ciphertext_2(
 
     result
 }
-fn encrypt_decrypt_ciphertext_3a(
-    crypto: &mut impl Cal,
+fn encrypt_decrypt_ciphertext_3a<C: Cal>(
+    crypto: &mut C,
     prk_3e2m: &BytesHashLen,
     th_3: &BytesHashLen,
     ciphertext_3a: &BufferCiphertext2,
@@ -1191,16 +1191,16 @@ fn encrypt_decrypt_ciphertext_3a(
     result
 }
 
-fn compute_salt_4e3m(
-    crypto: &mut impl Cal,
+fn compute_salt_4e3m<C: Cal>(
+    crypto: &mut C,
     prk_3e2m: &BytesHashLen,
     th_3: &BytesHashLen,
 ) -> BytesHashLen {
     lake_kdf_owned(crypto, prk_3e2m, 5u8, th_3)
 }
 
-fn compute_prk_4e3m(
-    crypto: &mut impl Cal,
+fn compute_prk_4e3m<C: Cal>(
+    crypto: &mut C,
     salt_4e3m: &BytesHashLen,
     i: &BytesP256ElemLen,
     g_y: &BytesP256ElemLen,
@@ -1211,24 +1211,24 @@ fn compute_prk_4e3m(
     Ok(hkdf_extract(crypto, salt_4e3m, &g_iy))
 }
 
-fn compute_prk_4e3m_psk(
-    crypto: &mut impl Cal,
+fn compute_prk_4e3m_psk<C: Cal>(
+    crypto: &mut C,
     salt_4e3m: &BytesHashLen,
     cred: &BufferPsk,
 ) -> BytesHashLen {
     hkdf_extract(crypto, salt_4e3m, cred.as_slice())
 }
 
-fn compute_salt_3e2m(
-    crypto: &mut impl Cal,
+fn compute_salt_3e2m<C: Cal>(
+    crypto: &mut C,
     prk_2e: &BytesHashLen,
     th_2: &BytesHashLen,
 ) -> BytesHashLen {
     lake_kdf_owned(crypto, prk_2e, 1u8, th_2)
 }
 
-fn compute_prk_3e2m(
-    crypto: &mut impl Cal,
+fn compute_prk_3e2m<C: Cal>(
+    crypto: &mut C,
     salt_3e2m: &BytesHashLen,
     x: &BytesP256ElemLen,
     g_r: &BytesP256ElemLen,
@@ -1239,8 +1239,8 @@ fn compute_prk_3e2m(
     Ok(hkdf_extract(crypto, salt_3e2m, &g_rx))
 }
 
-fn compute_prk_2e(
-    crypto: &mut impl Cal,
+fn compute_prk_2e<C: Cal>(
+    crypto: &mut C,
     x: &BytesP256ElemLen,
     g_y: &BytesP256ElemLen,
     th_2: &BytesHashLen,
@@ -2044,7 +2044,7 @@ mod tests {
             LAKEError::EncodingError
         );
         assert_eq!(
-            compute_mac_2::<MAC_LENGTH_2>(
+            compute_mac_2::<MAC_LENGTH_2, _>(
                 &mut default_crypto(),
                 &PRK_3E2M_TV,
                 C_R_TV,
@@ -2057,7 +2057,7 @@ mod tests {
             LAKEError::EncodingError
         );
         assert_eq!(
-            compute_mac_3::<MAC_LENGTH_3>(
+            compute_mac_3::<MAC_LENGTH_3, _>(
                 &mut default_crypto(),
                 &PRK_4E3M_TV,
                 &TH_3_TV,
