@@ -103,6 +103,12 @@ fn aes_ccm_16_64_128_algorithm<C: Cal>() -> AeadAlgorithmOf<C> {
 ///
 /// Returns [`LAKEError::EncodingError`] if `plaintext` and the [`AES_CCM_TAG_LEN`] byte tag do not
 /// fit the output buffer `N`.
+///
+/// # Panics
+///
+/// … if the [`Cal`] does not support inputs of that length. It has to support `ad` up to
+/// [`MAX_BUFFER_LEN`](crate::MAX_BUFFER_LEN) and `plaintext` up to
+/// [`MAX_MESSAGE_SIZE_LEN`](crate::MAX_MESSAGE_SIZE_LEN) bytes.
 #[hax_lib::exclude]
 pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
     crypto: &mut C,
@@ -132,6 +138,12 @@ pub fn aes_ccm_encrypt<C: Cal, const N: usize>(
 ///
 /// Returns an error if `ciphertext` is shorter than the tag, or if the plaintext exceeds the
 /// output buffer `N`.
+///
+/// # Panics
+///
+/// … if the [`Cal`] does not support inputs of that length. It has to support `ad` up to
+/// [`MAX_BUFFER_LEN`](crate::MAX_BUFFER_LEN) and `ciphertext` up to
+/// [`MAX_MESSAGE_SIZE_LEN`](crate::MAX_MESSAGE_SIZE_LEN) bytes.
 #[hax_lib::exclude]
 pub fn aes_ccm_decrypt<C: Cal, const N: usize>(
     crypto: &mut C,
