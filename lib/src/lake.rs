@@ -58,7 +58,7 @@ struct DecodedMessage2 {
     parsed_details: ParsedMessage2Details,
     ead_2: EadItems,
 }
-#[derive(Debug)]
+#[cfg_attr(not(hax), derive(Debug))]
 struct VerifiedMessage2<C: Cal> {
     method_specifics: ProcessedM2MethodSpecifics<C>,
     prk_3e2m: BytesHashLen,
