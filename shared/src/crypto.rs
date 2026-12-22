@@ -71,6 +71,9 @@ pub trait Crypto: Cal + TryCryptoRng + Sized {
 impl<C: Cal + TryCryptoRng> Crypto for C {}
 
 #[cfg(test)]
+mod model;
+
+#[cfg(test)]
 mod tests {
     use embedded_cal_rustcrypto::Standalone;
     use hexlit::hex;
@@ -78,9 +81,9 @@ mod tests {
 
     use super::*;
     use crate::{
-        BufferSignature, BytesCcmIvLen, BytesCcmKeyLen, AES_CCM_IV_LEN, AES_CCM_KEY_LEN,
-        AES_CCM_TAG_LEN, MAX_BUFFER_LEN, MAX_INFO_LEN, MAX_KDF_CONTEXT_LEN, MAX_MESSAGE_SIZE_LEN,
-        P256_ELEM_LEN, SHA256_DIGEST_LEN,
+        BufferSignature, BytesCcmIvLen, BytesCcmKeyLen, BytesHashLen, AES_CCM_IV_LEN,
+        AES_CCM_KEY_LEN, AES_CCM_TAG_LEN, MAX_BUFFER_LEN, MAX_INFO_LEN, MAX_KDF_CONTEXT_LEN,
+        MAX_MESSAGE_SIZE_LEN, P256_ELEM_LEN, SHA256_DIGEST_LEN,
     };
 
     const ES256_SIGNATURE_LEN: usize = LAKESuite::CipherSuite2.signature_length();
@@ -505,5 +508,43 @@ mod tests {
         let output = &mut output[..output_length];
         hkdf_expand(&mut crypto, &prk, &info[..info_slice.len()], output);
         assert_eq!(output, expected_okm_slice);
+    }
+
+    impl model::Cal for Standalone {
+        type SignKey = SignSecretKeyOf<Standalone>;
+    }
+    impl model::TryCryptoRng for Standalone {}
+
+    /// Fails to compile if a function of `model.rs`, which the proofs are about, has a different
+    /// signature than the one of `cal.rs`.
+    #[test]
+    fn test_model_signatures() {
+        type C = Standalone;
+
+        fn same_signature<F>(_: [F; 2]) {}
+
+        same_signature([sha256_digest, model::sha256_digest::<C>]);
+        same_signature([hkdf_expand::<C>, model::hkdf_expand::<C>]);
+        same_signature([hkdf_extract::<C>, model::hkdf_extract::<C>]);
+        same_signature([aes_ccm_encrypt::<C, 64>, model::aes_ccm_encrypt::<C, 64>]);
+        same_signature([aes_ccm_decrypt::<C, 64>, model::aes_ccm_decrypt::<C, 64>]);
+        same_signature([p256_ecdh::<C>, model::p256_ecdh::<C>]);
+        same_signature([
+            p256_generate_key_pair::<C>,
+            model::p256_generate_key_pair::<C>,
+        ]);
+        same_signature([import_signing_key::<C>, model::import_signing_key::<C>]);
+        same_signature([sign::<C, 64>, model::sign::<C, 64>]);
+        same_signature([verify_signature::<C>, model::verify_signature::<C>]);
+        same_signature([get_random_byte, model::get_random_byte::<C>]);
+
+        macro_rules! same_sha256 {
+            ($($sha256:ty),*) => {$(
+                let _: fn(&'static mut C) -> $sha256 = <$sha256>::new;
+                let _: fn(&mut $sha256, &[u8]) = <$sha256>::update;
+                let _: fn($sha256) -> BytesHashLen = <$sha256>::finalize;
+            )*};
+        }
+        same_sha256!(Sha256<'static, C>, model::Sha256<'static, C>);
     }
 }
