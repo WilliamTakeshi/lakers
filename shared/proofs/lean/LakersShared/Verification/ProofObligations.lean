@@ -10,6 +10,7 @@ import LakersShared.Verification.CborDecoder
 import LakersShared.Verification.ConnId
 import LakersShared.Verification.Ead
 import LakersShared.Verification.Crypto
+import LakersShared.Verification.Cal
 import LakersShared.Verification.Cred
 import LakersShared.Verification.Helpers
 import LakersShared.Verification.LakeParser
