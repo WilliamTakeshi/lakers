@@ -9,6 +9,7 @@ use crate::{
     credential_check_or_fetch, generate_connection_identifier_cbor, InitiatorIdentity,
     ResponderIdentity,
 };
+use defmt_or_log::trace;
 use lakers_shared::crypto::{
     aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, p256_generate_key_pair,
     sha256_digest, supported_suites, Cal, Sha256, TryCryptoRng,
@@ -161,6 +162,7 @@ impl Completed {
 impl ResponderStart {
     /// Starts a session in the role of the Responder, with a new ephemeral key pair.
     pub fn new<C: Cal>(crypto: &mut C) -> Self {
+        trace!("Initializing ResponderStart");
         let (y, g_y) = p256_generate_key_pair(crypto);
 
         Self { y, g_y }
@@ -171,6 +173,7 @@ impl ResponderStart {
         crypto: &mut impl Cal,
         message_1: &BufferMessage1,
     ) -> Result<(ProcessingM1, ConnId, EadItems), LAKEError> {
+        trace!("Enter process_message_1");
         // Step 1: decode message_1
         // g_x will be saved to the state
         if let Ok((method, suites_i, g_x, c_i, ead_1)) = parse_message_1(message_1) {
@@ -221,6 +224,7 @@ impl ProcessingM1 {
         c_r: Option<ConnId>,
         ead_2: &EadItems,
     ) -> Result<(WaitM3, BufferMessage2), LAKEError> {
+        trace!("Enter prepare_message_2");
         let c_r = match c_r {
             Some(c_r) => c_r,
             None => generate_connection_identifier_cbor(crypto),
@@ -290,6 +294,7 @@ impl WaitM3 {
         crypto: &mut impl Cal,
         message_3: &BufferMessage3,
     ) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError> {
+        trace!("Enter parse_message_3");
         let parsed = match &self.method_specifics {
             WaitM3MethodSpecifics::StatStat { .. } => {
                 r_parse_message_3_stat(&self, crypto, message_3)?
@@ -326,6 +331,7 @@ impl WaitM3 {
     where
         F: Fn(&IdCred) -> Result<Credential, LAKEError>,
     {
+        trace!("Enter parse_message_3_with_credential_lookup");
         let parsed = match &self.method_specifics {
             WaitM3MethodSpecifics::StatStat { .. } => {
                 r_parse_message_3_stat(&self, crypto, message_3)?
@@ -363,6 +369,7 @@ impl ProcessingM3 {
         crypto: &mut impl Cal,
         valid_cred_i: Credential,
     ) -> Result<(ProcessedM3, BytesHashLen), LAKEError> {
+        trace!("Enter verify_message_3");
         let salt_4e3m = compute_salt_4e3m(crypto, &self.prk_3e2m, &self.th_3);
 
         let verified = match &self.method_specifics {
@@ -416,6 +423,7 @@ impl ProcessedM3 {
         crypto: &mut impl Cal,
         ead_4: &EadItems,
     ) -> Result<(Completed, BufferMessage4), LAKEError> {
+        trace!("Enter prepare_message_4");
         // compute ciphertext_4
         let plaintext_4 = encode_plaintext_4(&ead_4)?;
         let message_4 = encrypt_message_4(crypto, &self.prk_4e3m, &self.th_4, &plaintext_4)?;
@@ -430,6 +438,7 @@ impl ProcessedM3 {
     }
 
     pub fn completed_without_message_4(self) -> Result<Completed, LAKEError> {
+        trace!("Enter completed_without_message_4");
         Ok(Completed {
             prk_out: self.prk_out,
             prk_exporter: self.prk_exporter,
@@ -440,6 +449,7 @@ impl ProcessedM3 {
 impl InitiatorStart {
     /// Starts a session in the role of the Initiator, with a new ephemeral key pair.
     pub fn new<C: Cal>(crypto: &mut C, method: LAKEMethod, selected_suite: LAKESuite) -> Self {
+        trace!("Initializing InitiatorStart");
         let suites_i = prepare_suites_i(&supported_suites(), selected_suite.into()).unwrap();
         let (x, g_x) = p256_generate_key_pair(crypto);
 
@@ -472,6 +482,7 @@ impl InitiatorStart {
         c_i: Option<ConnId>,
         ead_1: &EadItems,
     ) -> Result<(WaitM2, BufferMessage1), LAKEError> {
+        trace!("Enter prepare_message_1");
         let c_i = match c_i {
             Some(c_i) => c_i,
             None => generate_connection_identifier_cbor(crypto),
@@ -500,6 +511,7 @@ impl WaitM2 {
         crypto: &mut impl Cal,
         message_2: &BufferMessage2,
     ) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
+        trace!("Enter parse_message_2");
         let (g_y, ciphertext_2) = parse_message_2(message_2)?;
         let th_2 = compute_th_2(crypto, &g_y, &self.h_message_1);
         let prk_2e = compute_prk_2e(crypto, &self.x, &g_y, &th_2)?;
@@ -537,6 +549,7 @@ impl ProcessingM2 {
         cred_expected: Option<Credential>,
         i: InitiatorIdentity<C>, // I's private authentication key when required by method
     ) -> Result<ProcessedM2<C>, LAKEError> {
+        trace!("Enter verify_message_2");
         let valid_cred_r = match &self.method_specifics {
             ProcessingM2MethodSpecifics::StatStat { id_cred_r, .. }
             | ProcessingM2MethodSpecifics::SigSig { id_cred_r, .. } => {
@@ -582,6 +595,7 @@ impl<C: Cal> ProcessedM2<C> {
         cred_transfer: CredentialTransfer,
         ead_3: &EadItems,
     ) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
+        trace!("Enter prepare_message_3");
         let prepared = match self.method_specifics {
             ProcessedM2MethodSpecifics::StatStat { .. } => {
                 i_prepare_message_3_stat(&self, crypto, cred_i, cred_transfer, ead_3)?
@@ -619,6 +633,7 @@ impl WaitM4 {
         crypto: &mut impl Cal,
         message_4: &BufferMessage4,
     ) -> Result<(Completed, EadItems), LAKEError> {
+        trace!("Enter process_message_4");
         let plaintext_4 = decrypt_message_4(crypto, &self.prk_4e3m, &self.th_4, &message_4)?;
         let ead_4 = decode_plaintext_4(&plaintext_4)?;
 
@@ -632,6 +647,7 @@ impl WaitM4 {
     }
 
     pub fn completed_without_message_4(self) -> Result<Completed, LAKEError> {
+        trace!("Enter completed_without_message_4");
         Ok(Completed {
             prk_out: self.prk_out,
             prk_exporter: self.prk_exporter,

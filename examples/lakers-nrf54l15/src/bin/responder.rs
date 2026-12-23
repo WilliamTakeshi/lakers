@@ -23,30 +23,30 @@ fn main() -> ! {
         info!("received message_1");
 
         let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
-        // Each handshake gets its own hardware `Crypto`; the previous one was dropped at the end of
-        // the last iteration, so only one is ever alive on the single CRACEN.
-        let responder = LakeResponder::new(
-            &mut crypto,
-            ResponderIdentity::StatStat {
-                r: R.try_into().unwrap(),
-            },
-            cred_r,
-        );
+        let responder = ResponderStart::new(&mut crypto);
 
         let message_1: LakeMessageBuffer = pckt.payload().try_into().expect("wrong length");
 
-        let Ok((responder, _c_i, _ead_1)) = responder.process_message_1(&message_1) else {
+        let Ok((responder, _c_i, _ead_1)) = responder.process_message_1(&mut crypto, &message_1)
+        else {
             info!("lake error at process_message_1");
             continue;
         };
 
-        // The nRF54L15 has a single CRACEN, so we can't spin up a second `Crypto` just to pick a
-        // connection identifier; use a fixed c_r instead.
         let c_r = ConnId::from_slice(&[0x08]).unwrap();
         let ead_2 = EadItems::new();
 
         let (responder, message_2) = responder
-            .prepare_message_2(CredentialTransfer::ByReference, Some(c_r), &ead_2)
+            .prepare_message_2(
+                &mut crypto,
+                &ResponderIdentity::StatStat {
+                    r: R.try_into().unwrap(),
+                },
+                cred_r,
+                CredentialTransfer::ByReference,
+                Some(c_r),
+                &ead_2,
+            )
             .unwrap();
 
         // prepend 0xf5 to message_2 too so the initiator can filter it out from other ble packets,
@@ -59,21 +59,23 @@ fn main() -> ! {
 
         // the packet was filtered on c_r, so its header byte matches by construction
         let message_3: LakeMessageBuffer = pckt_3.payload().try_into().expect("wrong length");
-        let Ok((responder, id_cred_i, _ead_3)) = responder.parse_message_3(&message_3) else {
+        let Ok((responder, id_cred_i, _ead_3)) = responder.parse_message_3(&mut crypto, &message_3)
+        else {
             info!("lake error at parse_message_3");
             continue;
         };
 
         let cred_i = Credential::parse_ccs(CRED_I.try_into().unwrap()).unwrap();
         let valid_cred_i = credential_check_or_fetch(Some(cred_i), id_cred_i).unwrap();
-        let Ok((responder, r_prk_out)) = responder.verify_message_3(valid_cred_i) else {
+        let Ok((responder, r_prk_out)) = responder.verify_message_3(&mut crypto, valid_cred_i)
+        else {
             info!("lake error at verify_message_3");
             continue;
         };
 
         info!("prepare message_4");
         let ead_4 = EadItems::new();
-        let (_responder, message_4) = responder.prepare_message_4(&ead_4).unwrap();
+        let (_responder, message_4) = responder.prepare_message_4(&mut crypto, &ead_4).unwrap();
 
         info!("send message_4");
         radio.transmit_without_response(

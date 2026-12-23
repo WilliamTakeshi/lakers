@@ -46,19 +46,11 @@ async fn main(_spawner: Spawner) {
     let mut crypto = lakers_crypto::default_crypto();
     let c_i = generate_connection_identifier_cbor(&mut crypto);
 
-    let mut initiator = LakeInitiator::new(crypto, LAKEMethod::StatStat, LAKESuite::CipherSuite2);
-    initiator
-        .set_identity(
-            InitiatorIdentity::StatStat {
-                i: lakers_nrf52840::I.try_into().unwrap(),
-            },
-            cred_i,
-        )
-        .unwrap();
+    let initiator = InitiatorStart::new(&mut crypto, LAKEMethod::StatStat, LAKESuite::CipherSuite2);
 
     // Send Message 1 over raw BLE and convert the response to byte
     let (initiator, message_1) = initiator
-        .prepare_message_1(Some(c_i), &EadItems::new())
+        .prepare_message_1(&mut crypto, Some(c_i), &EadItems::new())
         .unwrap();
     let pckt_1 = lakers_nrf52840::Packet::new_from_slice(message_1.as_slice(), Some(0xf5))
         .expect("Buffer not long enough");
@@ -71,11 +63,25 @@ async fn main(_spawner: Spawner) {
                 // starts in 1 to consider only the content and not the metadata
                 pckt_2.pdu[1..pckt_2.len].try_into().expect("wrong length");
             info!("message_2 :{:?}", message_2.as_slice());
-            let (initiator, c_r, _ead_2) = initiator.parse_message_2(&message_2).unwrap();
-            let initiator = initiator.verify_message_2(Some(cred_r)).unwrap();
+            let (initiator, c_r, _details, _ead_2) =
+                initiator.parse_message_2(&mut crypto, &message_2).unwrap();
+            let initiator = initiator
+                .verify_message_2(
+                    &mut crypto,
+                    Some(cred_r),
+                    InitiatorIdentity::StatStat {
+                        i: lakers_nrf52840::I.try_into().unwrap(),
+                    },
+                )
+                .unwrap();
 
             let (initiator, message_3, i_prk_out) = initiator
-                .prepare_message_3(CredentialTransfer::ByReference, &EadItems::new())
+                .prepare_message_3(
+                    &mut crypto,
+                    cred_i,
+                    CredentialTransfer::ByReference,
+                    &EadItems::new(),
+                )
                 .unwrap();
             let pckt_3 = lakers_nrf52840::Packet::new_from_slice(
                 message_3.as_slice(),
@@ -97,7 +103,9 @@ async fn main(_spawner: Spawner) {
                     let message_4: LakeMessageBuffer =
                         pckt_4.pdu[1..pckt_4.len].try_into().expect("wrong length");
 
-                    let (_initiator, _ead_4) = initiator.process_message_4(&message_4).unwrap();
+                    let (_initiator, _ead_4) = initiator
+                        .process_message_4(&mut crypto, &message_4)
+                        .unwrap();
 
                     info!("Handshake completed. prk_out = {:X}", i_prk_out);
                 }

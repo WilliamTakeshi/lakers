@@ -1,6 +1,5 @@
 use hexlit::hex;
 use lakers::*;
-use lakers_crypto::Crypto;
 use lakers_ead_authz::{ZeroTouchAuthenticator, ZeroTouchServer};
 
 use coap_message::{Code, MinimalWritableMessage, MutableWritableMessage, ReadableMessage};
@@ -21,7 +20,7 @@ const W_TV: &[u8] = &hex!("4E5E15AB35008C15B89E91F9F329164D4AACD53D9923672CE0019
 
 #[derive(Debug)]
 struct LakeHandler {
-    connections: Vec<(ConnId, LakeResponderWaitM3<Crypto>)>,
+    connections: Vec<(ConnId, WaitM3)>,
     mock_server: ZeroTouchServer,
 }
 
@@ -48,7 +47,7 @@ fn render_error(_e: LAKEError) -> Error {
 }
 
 impl LakeHandler {
-    fn take_connection_by_c_r(&mut self, c_r: ConnId) -> Option<LakeResponderWaitM3<Crypto>> {
+    fn take_connection_by_c_r(&mut self, c_r: ConnId) -> Option<WaitM3> {
         let index = self
             .connections
             .iter()
@@ -76,7 +75,7 @@ enum LakeResponse {
     // take up a slot there anyway) if we make it an enum.
     OkSend2 {
         c_r: ConnId,
-        responder: LakeResponderProcessedM1<Crypto>,
+        responder: ProcessingM1,
         // FIXME: Is the ead_2 the most practical data to store here? An easy alternative is the
         // voucher_response; ideal would be the voucher, bu that is only internal to prepare_ead_2.
         //
@@ -97,6 +96,8 @@ impl coap_handler::Handler for LakeHandler {
         &mut self,
         request: &M,
     ) -> Result<Self::RequestData, Self::ExtractRequestError> {
+        let mut crypto = lakers_crypto::default_crypto();
+
         if request.code().into() != coap_numbers::code::POST {
             return Err(Error::method_not_allowed());
         }
@@ -107,22 +108,12 @@ impl coap_handler::Handler for LakeHandler {
         let starts_with_true = first_byte == &0xf5;
 
         if starts_with_true {
-            let cred_r =
-                Credential::parse_ccs(CRED_R.try_into().expect("Static credential is too large"))
-                    .expect("Static credential is not processable");
-
             let message_1 =
                 &LakeBuffer::new_from_slice(&request.payload()[1..]).map_err(too_small)?;
 
-            let (responder, _c_i, mut ead_1) = LakeResponder::new(
-                lakers_crypto::default_crypto(),
-                ResponderIdentity::StatStat {
-                    r: R.try_into().expect("Wrong length of responder private key"),
-                },
-                cred_r,
-            )
-            .process_message_1(message_1)
-            .map_err(render_error)?;
+            let (responder, _c_i, mut ead_1) = ResponderStart::new(&mut crypto)
+                .process_message_1(&mut crypto, message_1)
+                .map_err(render_error)?;
 
             let mut ead_2 = EadItems::new();
             if let Some(ead1_item) = ead_1.pop_by_label(lakers_ead_authz::consts::EAD_AUTHZ_LABEL) {
@@ -134,7 +125,7 @@ impl coap_handler::Handler for LakeHandler {
                 // mock a request to the server
                 let voucher_response = self
                     .mock_server
-                    .handle_voucher_request(&mut lakers_crypto::default_crypto(), &voucher_request)
+                    .handle_voucher_request(&mut crypto, &voucher_request)
                     .map_err(render_error)?;
 
                 let ead_item = authenticator
@@ -175,7 +166,7 @@ impl coap_handler::Handler for LakeHandler {
             println!("Found state with connection identifier {:?}", c_r_rcvd);
 
             let message_3 = LakeBuffer::new_from_slice(&message_3).map_err(too_small)?;
-            let result = responder.parse_message_3(&message_3);
+            let result = responder.parse_message_3(&mut crypto, &message_3);
             let (responder, id_cred_i, ead_3) = result.map_err(|e| {
                 println!("LAKE processing error: {:?}", e);
                 render_error(e)
@@ -189,37 +180,47 @@ impl coap_handler::Handler for LakeHandler {
                     .expect("Static credential is not processable");
             let valid_cred_i =
                 credential_check_or_fetch(Some(cred_i), id_cred_i).map_err(render_error)?;
-            let (responder, prk_out) = responder.verify_message_3(valid_cred_i).map_err(|e| {
-                println!("LAKE processing error: {:?}", e);
-                render_error(e)
-            })?;
+            let (responder, prk_out) = responder
+                .verify_message_3(&mut crypto, valid_cred_i)
+                .map_err(|e| {
+                    println!("LAKE processing error: {:?}", e);
+                    render_error(e)
+                })?;
 
-            let (mut responder, _message_4) =
-                responder.prepare_message_4(&EadItems::new()).unwrap();
+            let (mut responder, _message_4) = responder
+                .prepare_message_4(&mut crypto, &EadItems::new())
+                .unwrap();
             println!("LAKE exchange successfully completed");
             println!("PRK_out: {:02x?}", prk_out);
 
             let mut oscore_secret = [0; 16];
             responder
-                .lake_exporter(0u8, &[], &mut oscore_secret)
+                .lake_exporter(&mut crypto, 0u8, &[], &mut oscore_secret)
                 .unwrap(); // label is 0
             println!("OSCORE secret: {:02x?}", oscore_secret);
             let mut oscore_salt = [0; 8];
-            responder.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
+            responder
+                .lake_exporter(&mut crypto, 1u8, &[], &mut oscore_salt)
+                .unwrap(); // label is 1
             println!("OSCORE salt: {:02x?}", oscore_salt);
 
             // context of key update is a test vector from draft-ietf-lake-traces
-            let prk_out_new = responder.lake_key_update(&[
-                0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96, 0x02, 0xb8,
-                0xbc, 0xea,
-            ]);
+            let prk_out_new = responder.lake_key_update(
+                &mut crypto,
+                &[
+                    0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96, 0x02,
+                    0xb8, 0xbc, 0xea,
+                ],
+            );
             println!("PRK_out after key update: {:02x?}?", prk_out_new);
 
             responder
-                .lake_exporter(0u8, &[], &mut oscore_secret)
+                .lake_exporter(&mut crypto, 0u8, &[], &mut oscore_secret)
                 .unwrap(); // label is 0
             println!("OSCORE secret after key update: {:02x?}", oscore_secret);
-            responder.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
+            responder
+                .lake_exporter(&mut crypto, 1u8, &[], &mut oscore_salt)
+                .unwrap(); // label is 1
             println!("OSCORE salt after key update: {:02x?}", oscore_salt);
 
             Ok(LakeResponse::Message3Processed)
@@ -233,6 +234,8 @@ impl coap_handler::Handler for LakeHandler {
         response: &mut M,
         req: Self::RequestData,
     ) -> Result<(), Self::BuildResponseError<M>> {
+        let mut crypto = lakers_crypto::default_crypto();
+
         response.set_code(M::Code::new(coap_numbers::code::CHANGED)?);
         match req {
             LakeResponse::OkSend2 {
@@ -240,8 +243,21 @@ impl coap_handler::Handler for LakeHandler {
                 responder,
                 ead_2,
             } => {
+                let cred_r = Credential::parse_ccs(
+                    CRED_R.try_into().expect("Static credential is too large"),
+                )
+                .expect("Static credential is not processable");
                 let (responder, message_2) = responder
-                    .prepare_message_2(CredentialTransfer::ByReference, Some(c_r), &ead_2)
+                    .prepare_message_2(
+                        &mut crypto,
+                        &ResponderIdentity::StatStat {
+                            r: R.try_into().expect("Wrong length of responder private key"),
+                        },
+                        cred_r,
+                        CredentialTransfer::ByReference,
+                        Some(c_r),
+                        &ead_2,
+                    )
                     .unwrap();
                 self.connections.push((c_r, responder));
                 response.set_payload(message_2.as_slice())?;

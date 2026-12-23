@@ -11,6 +11,8 @@ const CRED_R: &[u8] =
     &hex!("A20269726573706F6E64657208A101A30104024110205050930FF462A77A3540CF546325DEA214");
 
 fn main() {
+    let mut crypto = lakers_crypto::default_crypto();
+
     env_logger::init();
     info!("Starting LAKE CoAP Server");
 
@@ -34,11 +36,7 @@ fn main() {
             println!("Received message from {}", src);
             // This is a LAKE message
             if request.message.payload[0] == 0xf5 {
-                let responder = LakeResponder::new(
-                    lakers_crypto::default_crypto(),
-                    ResponderIdentity::Psk,
-                    cred_r,
-                );
+                let responder = ResponderStart::new(&mut crypto);
                 // println!("cred:{:?}", cred_psk);
 
                 println!("\n---------MESSAGE_1-----------\n");
@@ -47,15 +45,17 @@ fn main() {
                     .expect("wrong length");
                 // println!("message_1_rcvd:{:?}", message_1);
                 println!("message_1 len:{:?}", message_1.len());
-                let result = responder.process_message_1(&message_1);
+                let result = responder.process_message_1(&mut crypto, &message_1);
                 println!("\n---------MESSAGE_2-----------\n");
                 if let Ok((responder, _c_i, _ead_1)) = result {
                     #[allow(deprecated)]
                     // let c_r = ConnId::from_int_raw(5);
-                    let c_r =
-                        generate_connection_identifier_cbor(&mut lakers_crypto::default_crypto());
+                    let c_r = generate_connection_identifier_cbor(&mut crypto);
                     let (responder, message_2) = responder
                         .prepare_message_2(
+                            &mut crypto,
+                            &ResponderIdentity::Psk,
+                            cred_r,
                             CredentialTransfer::ByReference,
                             Some(c_r),
                             &EadItems::new(),
@@ -85,7 +85,7 @@ fn main() {
                     Credential::parse_ccs_symmetric(CRED_I.try_into().unwrap()).unwrap();
                 let cred_table = [cred_i.clone()];
                 let Ok((responder, id_cred_i, _ead_3)) = responder
-                    .parse_message_3_with_credential_lookup(&message_3, |id| {
+                    .parse_message_3_with_credential_lookup(&mut crypto, &message_3, |id| {
                         credential_lookup_or_fetch(&cred_table, id.clone())
                     })
                 else {
@@ -98,7 +98,8 @@ fn main() {
                 let valid_cred_i = credential_lookup_or_fetch(&cred_table, id_cred_i).unwrap();
                 // println!("valid_cred_i: 0x{}", encode(valid_cred_i.bytes.as_slice()));
 
-                let Ok((responder, prk_out)) = responder.verify_message_3(valid_cred_i.clone())
+                let Ok((responder, prk_out)) =
+                    responder.verify_message_3(&mut crypto, valid_cred_i.clone())
                 else {
                     println!("LAKE error at verify_message_3: {:?}", valid_cred_i);
                     continue;
@@ -106,7 +107,7 @@ fn main() {
                 // Prepare message_4
                 println!("\n---------MESSAGE_3-----------\n");
                 println!("Preparing message_4");
-                let result = responder.prepare_message_4(&EadItems::new());
+                let result = responder.prepare_message_4(&mut crypto, &EadItems::new());
                 match result {
                     Ok((mut responder, message_4)) => {
                         // Handle the success case
@@ -121,25 +122,32 @@ fn main() {
 
                         let mut oscore_secret = [0; 16];
                         responder
-                            .lake_exporter(0u8, &[], &mut oscore_secret)
+                            .lake_exporter(&mut crypto, 0u8, &[], &mut oscore_secret)
                             .unwrap(); // label is 0
                         println!("OSCORE secret: {:02x?}", oscore_secret);
                         let mut oscore_salt = [0; 8];
-                        responder.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
+                        responder
+                            .lake_exporter(&mut crypto, 1u8, &[], &mut oscore_salt)
+                            .unwrap(); // label is 1
                         println!("OSCORE salt: {:02x?}", oscore_salt);
 
                         // context of key update is a test vector from draft-ietf-lake-traces
-                        let prk_out_new = responder.lake_key_update(&[
-                            0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96,
-                            0x02, 0xb8, 0xbc, 0xea,
-                        ]);
+                        let prk_out_new = responder.lake_key_update(
+                            &mut crypto,
+                            &[
+                                0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16,
+                                0x96, 0x02, 0xb8, 0xbc, 0xea,
+                            ],
+                        );
                         println!("PRK_out after key update: {:02x?}?", prk_out_new);
 
                         responder
-                            .lake_exporter(0u8, &[], &mut oscore_secret)
+                            .lake_exporter(&mut crypto, 0u8, &[], &mut oscore_secret)
                             .unwrap(); // label is 0
                         println!("OSCORE secret after key update: {:02x?}", oscore_secret);
-                        responder.lake_exporter(1u8, &[], &mut oscore_salt).unwrap(); // label is 1
+                        responder
+                            .lake_exporter(&mut crypto, 1u8, &[], &mut oscore_salt)
+                            .unwrap(); // label is 1
                         println!("OSCORE salt after key update: {:02x?}", oscore_salt);
                     }
                     Err(e) => {

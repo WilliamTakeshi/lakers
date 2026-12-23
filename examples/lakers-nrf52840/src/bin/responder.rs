@@ -47,23 +47,26 @@ async fn main(_spawner: Spawner) {
 
         let cred_r = Credential::parse_ccs(lakers_nrf52840::CRED_R.try_into().unwrap()).unwrap();
         let c_r = Some(generate_connection_identifier_cbor(&mut crypto));
-        let responder = LakeResponder::new(
-            &mut crypto,
-            ResponderIdentity::StatStat {
-                r: lakers_nrf52840::R.try_into().unwrap(),
-            },
-            cred_r,
-        );
+        let responder = ResponderStart::new(&mut crypto);
 
         let message_1: LakeMessageBuffer = pckt.pdu[1..pckt.len].try_into().expect("wrong length"); // get rid of the TRUE byte
 
-        let result = responder.process_message_1(&message_1);
+        let result = responder.process_message_1(&mut crypto, &message_1);
 
         if let Ok((responder, _c_i, _ead_1)) = result {
             let ead_2 = EadItems::new();
 
             let (responder, message_2) = responder
-                .prepare_message_2(CredentialTransfer::ByReference, c_r, &ead_2)
+                .prepare_message_2(
+                    &mut crypto,
+                    &ResponderIdentity::StatStat {
+                        r: lakers_nrf52840::R.try_into().unwrap(),
+                    },
+                    cred_r,
+                    CredentialTransfer::ByReference,
+                    c_r,
+                    &ead_2,
+                )
                 .unwrap();
 
             // prepend 0xf5 also to message_2 in order to allow the Initiator filter out from other BLE packets
@@ -85,7 +88,7 @@ async fn main(_spawner: Spawner) {
                             .try_into()
                             .expect("wrong length");
                         let Ok((responder, id_cred_i, _ead_3)) =
-                            responder.parse_message_3(&message_3)
+                            responder.parse_message_3(&mut crypto, &message_3)
                         else {
                             info!("LAKE error at parse_message_3");
                             // We don't get another chance, it's popped and can't be used any further
@@ -97,7 +100,8 @@ async fn main(_spawner: Spawner) {
                                 .unwrap();
                         let valid_cred_i =
                             credential_check_or_fetch(Some(cred_i), id_cred_i).unwrap();
-                        let Ok((responder, r_prk_out)) = responder.verify_message_3(valid_cred_i)
+                        let Ok((responder, r_prk_out)) =
+                            responder.verify_message_3(&mut crypto, valid_cred_i)
                         else {
                             info!("LAKE error at parse_message_3");
                             continue;
@@ -105,7 +109,8 @@ async fn main(_spawner: Spawner) {
 
                         info!("Prepare message_4");
                         let ead_4 = EadItems::new();
-                        let (_responder, message_4) = responder.prepare_message_4(&ead_4).unwrap();
+                        let (_responder, message_4) =
+                            responder.prepare_message_4(&mut crypto, &ead_4).unwrap();
 
                         info!("Send message_4");
                         lakers_nrf52840::transmit_without_response(

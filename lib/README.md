@@ -54,23 +54,27 @@ Here's a quick look at the API for the Initiator role (for the Responder role, a
 the unit tests):
 
 ```rust
+let mut crypto = default_crypto();
+
 // perform the handshake
-let initiator = LakeInitiator::new(default_crypto());
+let initiator = InitiatorStart::new(&mut crypto, LAKEMethod::StatStat, LAKESuite::CipherSuite2);
 
-let (initiator, message_1) = initiator.prepare_message_1(None, & EADItem::new_empty_array()) ?; // c_i and ead_1 are set to None
+let (initiator, message_1) = initiator.prepare_message_1(&mut crypto, None, &EadItems::new())?; // c_i is generated, no ead_1
 
-let (initiator, _c_r, ead_2) = initiator.parse_message_2( & message_2) ?;
-let initiator = initiator.verify_message_2(I, cred_i, Some(CRED_R)) ?; // I is Initiator's private key
+let (initiator, _c_r, _details, _ead_2) = initiator.parse_message_2(&mut crypto, &message_2)?;
+let identity = InitiatorIdentity::StatStat { i }; // i is the Initiator's private key
+let initiator = initiator.verify_message_2(&mut crypto, Some(cred_r), identity)?;
 
-let ( mut initiator, message_3, i_prk_out) = initiator.prepare_message_3(CredentialTransfer::ByReference, & EADItem::new_empty_array()) ?; // no ead_3
+let (initiator, message_3, _prk_out) = initiator.prepare_message_3(&mut crypto, cred_i, CredentialTransfer::ByReference, &EadItems::new())?; // no ead_3
+let mut initiator = initiator.completed_without_message_4()?;
 
 // derive a secret to use with OSCORE
 let mut oscore_secret = [0; 16];
-initiator.lake_exporter(0u8, & [], & mut oscore_secret) ?; // label is 0
+initiator.lake_exporter(&mut crypto, 0u8, &[], &mut oscore_secret)?; // label is 0
 
 // update the prk_out key (context taken from draft-ietf-lake-traces)
-let context = & [0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96, 0x02, 0xb8, 0xbc, 0xea];
-let prk_out_new = initiator.lake_key_update(context);
+let context = &[0xa0, 0x11, 0x58, 0xfd, 0xb8, 0x20, 0x89, 0x0c, 0xd6, 0xbe, 0x16, 0x96, 0x02, 0xb8, 0xbc, 0xea];
+let prk_out_new = initiator.lake_key_update(&mut crypto, context);
 ```
 
 ### C API
