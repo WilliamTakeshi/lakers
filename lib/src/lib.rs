@@ -1217,6 +1217,61 @@ mod test {
         assert_eq!(result.err(), Some(LAKEError::MissingIdentity));
     }
 
+    fn psk_initiator_after_message_2() -> (
+        LakeInitiatorProcessingM2<impl Cal + TryCryptoRng>,
+        Credential,
+    ) {
+        let cred_i = Credential::parse_ccs_symmetric(CRED_I_PSK.try_into().unwrap()).unwrap();
+        let cred_r = Credential::parse_ccs_symmetric(CRED_R_PSK.try_into().unwrap()).unwrap();
+        let initiator =
+            LakeInitiator::new(default_crypto(), LAKEMethod::PSK, LAKESuite::CipherSuite2);
+        let responder =
+            LakeResponder::new(default_crypto(), ResponderIdentity::Psk, cred_r.clone());
+
+        let (initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let (_responder, message_2) = responder
+            .prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new())
+            .unwrap();
+        let (mut initiator, _c_r, _ead_2) = initiator.parse_message_2(&message_2).unwrap();
+        initiator
+            .set_identity(InitiatorIdentity::Psk, cred_i)
+            .unwrap();
+        (initiator, cred_r)
+    }
+
+    #[test]
+    fn test_psk_verify_message_2_needs_cred_r() {
+        let (initiator, cred_r) = psk_initiator_after_message_2();
+        assert!(initiator.verify_message_2(Some(cred_r)).is_ok());
+
+        let (initiator, _cred_r) = psk_initiator_after_message_2();
+        assert_eq!(
+            initiator.verify_message_2(None).err(),
+            Some(LAKEError::MissingIdentity)
+        );
+    }
+
+    #[test]
+    fn test_responder_statstat_identity_with_psk_is_missing_identity() {
+        let cred_r = Credential::parse_ccs(CRED_R.try_into().unwrap()).unwrap();
+        let initiator =
+            LakeInitiator::new(default_crypto(), LAKEMethod::PSK, LAKESuite::CipherSuite2);
+        let responder = LakeResponder::new(
+            default_crypto(),
+            ResponderIdentity::StatStat {
+                r: R.try_into().unwrap(),
+            },
+            cred_r,
+        );
+
+        let (_initiator, message_1) = initiator.prepare_message_1(None, &EadItems::new()).unwrap();
+        let (responder, _c_i, _ead_1) = responder.process_message_1(&message_1).unwrap();
+        let result =
+            responder.prepare_message_2(CredentialTransfer::ByReference, None, &EadItems::new());
+        assert_eq!(result.err(), Some(LAKEError::MissingIdentity));
+    }
+
     #[test]
     fn test_identity_debug_hides_keys() {
         type TestCrypto = lakers_crypto::Crypto;
