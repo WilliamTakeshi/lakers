@@ -25,6 +25,315 @@ set_option maxRecDepth 2048
 
 namespace lakers
 
+/-- [lakers::state::InitiatorStart]
+    Source: 'lib/src/state.rs', lines 6:0-11:1
+    Visibility: public -/
+structure state.InitiatorStart where
+  suites_i : lakers_shared.buffer.LakeBuffer 9#usize
+  method : lakers_shared.LAKEMethod
+  x : Array Std.U8 32#usize
+  g_x : Array Std.U8 32#usize
+
+/-- [lakers::state::WaitM2]
+    Source: 'lib/src/state.rs', lines 31:0-35:1
+    Visibility: public -/
+structure state.WaitM2 where
+  method : lakers_shared.LAKEMethod
+  x : Array Std.U8 32#usize
+  h_message_1 : Array Std.U8 32#usize
+
+/-- [lakers::state::ParsedMessage2Details]
+    Source: 'lib/src/state.rs', lines 77:0-81:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state.ParsedMessage2Details where
+| StatStat : lakers_shared.cred.IdCred → state.ParsedMessage2Details
+| SigSig : lakers_shared.cred.IdCred → state.ParsedMessage2Details
+| Psk : state.ParsedMessage2Details
+
+/-- [lakers::state::ProcessingM2MethodSpecifics]
+    Source: 'lib/src/state.rs', lines 52:0-62:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state.ProcessingM2MethodSpecifics where
+| StatStat :
+  Array Std.U8 8#usize →
+  lakers_shared.cred.IdCred →
+  state.ProcessingM2MethodSpecifics
+| SigSig :
+  lakers_shared.buffer.LakeBuffer 64#usize →
+  lakers_shared.cred.IdCred →
+  state.ProcessingM2MethodSpecifics
+| Psk : state.ProcessingM2MethodSpecifics
+
+/-- [lakers::state::ProcessingM2]
+    Source: 'lib/src/state.rs', lines 65:0-74:1
+    Visibility: public -/
+structure state.ProcessingM2 where
+  method_specifics : state.ProcessingM2MethodSpecifics
+  prk_2e : Array Std.U8 32#usize
+  th_2 : Array Std.U8 32#usize
+  x : Array Std.U8 32#usize
+  g_y : Array Std.U8 32#usize
+  plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize
+  c_r : lakers_shared.conn_id.ConnId
+  ead_2 : lakers_shared.ead.EadItems
+
+/-- [lakers::lake::DecodedMessage2]
+    Source: 'lib/src/lake.rs', lines 43:0-48:1 -/
+structure lake.DecodedMessage2 where
+  method_specifics : state.ProcessingM2MethodSpecifics
+  c_r : lakers_shared.conn_id.ConnId
+  parsed_details : state.ParsedMessage2Details
+  ead_2 : lakers_shared.ead.EadItems
+
+/-- [lakers::state::ProcessedM2MethodSpecifics]
+    Source: 'lib/src/state.rs', lines 84:0-88:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state.ProcessedM2MethodSpecifics (Crypto : Type) (Clause0_SignKey :
+  Type) where
+| StatStat : state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
+| SigSig :
+  Clause0_SignKey →
+  state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
+| Psk :
+  lakers_shared.cred.Credential →
+  state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
+
+/-- [lakers::state::ProcessedM2]
+    Source: 'lib/src/state.rs', lines 103:0-108:1
+    Visibility: public -/
+structure state.ProcessedM2 (Crypto : Type) (Clause0_SignKey : Type) where
+  method_specifics : state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
+  prk_3e2m : Array Std.U8 32#usize
+  prk_4e3m : Array Std.U8 32#usize
+  th_3 : Array Std.U8 32#usize
+
+/-- [lakers::InitiatorIdentity]
+    Source: 'lib/src/lib.rs', lines 40:0-44:1
+    Visibility: public -/
+@[discriminant isize]
+inductive InitiatorIdentity (Crypto : Type) (Clause0_SignKey : Type) where
+| StatStat : Array Std.U8 32#usize → InitiatorIdentity Crypto Clause0_SignKey
+| SigSig : Clause0_SignKey → InitiatorIdentity Crypto Clause0_SignKey
+| Psk : InitiatorIdentity Crypto Clause0_SignKey
+
+/-- [lakers::lake::VerifiedMessage2]
+    Source: 'lib/src/lake.rs', lines 50:0-55:1 -/
+structure lake.VerifiedMessage2 (C : Type) (Clause0_SignKey : Type) where
+  method_specifics : state.ProcessedM2MethodSpecifics C Clause0_SignKey
+  prk_3e2m : Array Std.U8 32#usize
+  prk_4e3m : Array Std.U8 32#usize
+  th_3 : Array Std.U8 32#usize
+
+/-- [lakers::lake::encode_kdf_context::{closure#5}]
+    Source: 'lib/src/lake.rs', lines 705:17-705:45 -/
+@[reducible]
+def lake.encode_kdf_context.closure_5 := Unit
+
+/-- [lakers::lake::encode_kdf_context::{closure#4}]
+    Source: 'lib/src/lake.rs', lines 702:17-702:45 -/
+@[reducible]
+def lake.encode_kdf_context.closure_4 := Unit
+
+/-- [lakers::lake::encode_kdf_context::{closure#3}]
+    Source: 'lib/src/lake.rs', lines 699:17-699:45 -/
+@[reducible]
+def lake.encode_kdf_context.closure_3 := Unit
+
+/-- [lakers::lake::encode_kdf_context::{closure#2}]
+    Source: 'lib/src/lake.rs', lines 696:17-696:45 -/
+@[reducible]
+def lake.encode_kdf_context.closure_2 := Unit
+
+/-- [lakers::lake::encode_kdf_context::{closure#1}]
+    Source: 'lib/src/lake.rs', lines 693:17-693:45 -/
+@[reducible]
+def lake.encode_kdf_context.closure_1 := Unit
+
+/-- [lakers::lake::encode_kdf_context::{closure}]
+    Source: 'lib/src/lake.rs', lines 689:21-689:49 -/
+@[reducible]
+def lake.encode_kdf_context.closure := Unit
+
+/-- [lakers::lake::encode_bstr_header::{closure#4}]
+    Source: 'lib/src/lake.rs', lines 518:21-518:49 -/
+@[reducible]
+def lake.encode_bstr_header.closure_4 (N : Std.Usize) := Unit
+
+/-- [lakers::lake::encode_bstr_header::{closure#3}]
+    Source: 'lib/src/lake.rs', lines 516:31-516:59 -/
+@[reducible]
+def lake.encode_bstr_header.closure_3 (N : Std.Usize) := Unit
+
+/-- [lakers::lake::encode_bstr_header::{closure#2}]
+    Source: 'lib/src/lake.rs', lines 514:36-514:64 -/
+@[reducible]
+def lake.encode_bstr_header.closure_2 (N : Std.Usize) := Unit
+
+/-- [lakers::lake::encode_bstr_header::{closure#1}]
+    Source: 'lib/src/lake.rs', lines 513:31-513:59 -/
+@[reducible]
+def lake.encode_bstr_header.closure_1 (N : Std.Usize) := Unit
+
+/-- [lakers::lake::encode_bstr_header::{closure}]
+    Source: 'lib/src/lake.rs', lines 511:21-511:49 -/
+@[reducible]
+def lake.encode_bstr_header.closure (N : Std.Usize) := Unit
+
+/-- [lakers::lake::encode_sig_structure::{closure#5}]
+    Source: 'lib/src/lake.rs', lines 498:17-498:45 -/
+@[reducible]
+def lake.encode_sig_structure.closure_5 := Unit
+
+/-- [lakers::lake::encode_sig_structure::{closure#4}]
+    Source: 'lib/src/lake.rs', lines 493:17-493:45 -/
+@[reducible]
+def lake.encode_sig_structure.closure_4 := Unit
+
+/-- [lakers::lake::encode_sig_structure::{closure#3}]
+    Source: 'lib/src/lake.rs', lines 487:17-487:45 -/
+@[reducible]
+def lake.encode_sig_structure.closure_3 := Unit
+
+/-- [lakers::lake::encode_sig_structure::{closure#2}]
+    Source: 'lib/src/lake.rs', lines 482:17-482:45 -/
+@[reducible]
+def lake.encode_sig_structure.closure_2 := Unit
+
+/-- [lakers::lake::encode_sig_structure::{closure#1}]
+    Source: 'lib/src/lake.rs', lines 479:17-479:45 -/
+@[reducible]
+def lake.encode_sig_structure.closure_1 := Unit
+
+/-- [lakers::lake::encode_sig_structure::{closure}]
+    Source: 'lib/src/lake.rs', lines 475:17-475:45 -/
+@[reducible]
+def lake.encode_sig_structure.closure := Unit
+
+/-- [lakers::state::WaitM4]
+    Source: 'lib/src/state.rs', lines 158:0-163:1
+    Visibility: public -/
+structure state.WaitM4 where
+  prk_4e3m : Array Std.U8 32#usize
+  th_4 : Array Std.U8 32#usize
+  prk_out : Array Std.U8 32#usize
+  prk_exporter : Array Std.U8 32#usize
+
+/-- [lakers::lake::PreparedMessage3]
+    Source: 'lib/src/lake.rs', lines 57:0-60:1 -/
+structure lake.PreparedMessage3 where
+  message_3 : lakers_shared.buffer.LakeBuffer 192#usize
+  th_4 : Array Std.U8 32#usize
+
+/-- [lakers::lake::encrypt_message_3::{closure}]
+    Source: 'lib/src/lake.rs', lines 585:17-585:45 -/
+@[reducible]
+def lake.encrypt_message_3.closure (C : Type) (Clause0_SignKey : Type) :=
+Unit
+
+/-- [lakers::lake::encode_enc_structure::{closure#4}]
+    Source: 'lib/src/lake.rs', lines 450:17-450:45 -/
+@[reducible]
+def lake.encode_enc_structure.closure_4 := Unit
+
+/-- [lakers::lake::encode_enc_structure::{closure#3}]
+    Source: 'lib/src/lake.rs', lines 444:17-444:45 -/
+@[reducible]
+def lake.encode_enc_structure.closure_3 := Unit
+
+/-- [lakers::lake::encode_enc_structure::{closure#2}]
+    Source: 'lib/src/lake.rs', lines 439:17-439:45 -/
+@[reducible]
+def lake.encode_enc_structure.closure_2 := Unit
+
+/-- [lakers::lake::encode_enc_structure::{closure#1}]
+    Source: 'lib/src/lake.rs', lines 436:17-436:45 -/
+@[reducible]
+def lake.encode_enc_structure.closure_1 := Unit
+
+/-- [lakers::lake::encode_enc_structure::{closure}]
+    Source: 'lib/src/lake.rs', lines 431:17-431:45 -/
+@[reducible]
+def lake.encode_enc_structure.closure := Unit
+
+/-- [lakers::lake::build_external_aad::{closure#4}]
+    Source: 'lib/src/lake.rs', lines 411:25-411:53 -/
+@[reducible]
+def lake.build_external_aad.closure_4 := Unit
+
+/-- [lakers::lake::build_external_aad::{closure#3}]
+    Source: 'lib/src/lake.rs', lines 409:25-409:53 -/
+@[reducible]
+def lake.build_external_aad.closure_3 := Unit
+
+/-- [lakers::lake::build_external_aad::{closure#2}]
+    Source: 'lib/src/lake.rs', lines 406:25-406:53 -/
+@[reducible]
+def lake.build_external_aad.closure_2 := Unit
+
+/-- [lakers::lake::build_external_aad::{closure#1}]
+    Source: 'lib/src/lake.rs', lines 402:25-402:53 -/
+@[reducible]
+def lake.build_external_aad.closure_1 := Unit
+
+/-- [lakers::lake::build_external_aad::{closure}]
+    Source: 'lib/src/lake.rs', lines 395:25-395:53 -/
+@[reducible]
+def lake.build_external_aad.closure := Unit
+
+/-- [lakers::lake::SignatureOrMac]
+    Source: 'lib/src/lake.rs', lines 68:0-71:1 -/
+@[discriminant isize]
+inductive lake.SignatureOrMac where
+| Mac : Array Std.U8 8#usize → lake.SignatureOrMac
+| Signature : lakers_shared.buffer.LakeBuffer 64#usize → lake.SignatureOrMac
+
+/-- [lakers::lake::Th4Input]
+    Source: 'lib/src/lake.rs', lines 260:0-269:1 -/
+@[discriminant isize]
+inductive lake.Th4Input where
+| Stat : lakers_shared.buffer.LakeBuffer 192#usize → lake.Th4Input
+| Psk :
+  Slice Std.U8 →
+  Slice Std.U8 →
+  lakers_shared.buffer.LakeBuffer 192#usize →
+  lake.Th4Input
+
+/-- [lakers::lake::encode_ciphertext_3a::{closure}]
+    Source: 'lib/src/lake.rs', lines 814:17-814:45 -/
+@[reducible]
+def lake.encode_ciphertext_3a.closure := Unit
+
+/-- [lakers::lake::psk::i_prepare_message_3_psk::{closure#2}]
+    Source: 'lib/src/lake/psk.rs', lines 230:17-230:45 -/
+@[reducible]
+def lake.psk.i_prepare_message_3_psk.closure_2 (C : Type) (Clause0_SignKey :
+  Type) :=
+Unit
+
+/-- [lakers::lake::psk::i_prepare_message_3_psk::{closure#1}]
+    Source: 'lib/src/lake/psk.rs', lines 223:17-223:45 -/
+@[reducible]
+def lake.psk.i_prepare_message_3_psk.closure_1 (C : Type) (Clause0_SignKey :
+  Type) :=
+Unit
+
+/-- [lakers::lake::psk::i_prepare_message_3_psk::{closure}]
+    Source: 'lib/src/lake/psk.rs', lines 220:17-220:45 -/
+@[reducible]
+def lake.psk.i_prepare_message_3_psk.closure (C : Type) (Clause0_SignKey :
+  Type) :=
+Unit
+
+/-- [lakers::state::Completed]
+    Source: 'lib/src/state.rs', lines 167:0-170:1
+    Visibility: public -/
+structure state.Completed where
+  prk_out : Array Std.U8 32#usize
+  prk_exporter : Array Std.U8 32#usize
+
 /-- [lakers::state::WaitM3MethodSpecifics]
     Source: 'lib/src/state.rs', lines 37:0-41:1
     Visibility: public -/
@@ -34,40 +343,8 @@ inductive state.WaitM3MethodSpecifics where
 | SigSig : state.WaitM3MethodSpecifics
 | Psk : lakers_shared.cred.Credential → state.WaitM3MethodSpecifics
 
-/-- [lakers::lake::encode_bstr_header::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 1033:21-1033:49 -/
-@[reducible]
-def lake.encode_bstr_header.closure_4 (N : Std.Usize) := Unit
-
-/-- [lakers::lake::encode_bstr_header::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 1031:31-1031:59 -/
-@[reducible]
-def lake.encode_bstr_header.closure_3 (N : Std.Usize) := Unit
-
-/-- [lakers::lake::encode_bstr_header::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 1029:36-1029:64 -/
-@[reducible]
-def lake.encode_bstr_header.closure_2 (N : Std.Usize) := Unit
-
-/-- [lakers::lake::encode_bstr_header::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 1028:31-1028:59 -/
-@[reducible]
-def lake.encode_bstr_header.closure_1 (N : Std.Usize) := Unit
-
-/-- [lakers::lake::encode_bstr_header::{closure}]
-    Source: 'lib/src/lake.rs', lines 1026:21-1026:49 -/
-@[reducible]
-def lake.encode_bstr_header.closure (N : Std.Usize) := Unit
-
-/-- [lakers::lake::SignatureOrMac]
-    Source: 'lib/src/lake.rs', lines 87:0-90:1 -/
-@[discriminant isize]
-inductive lake.SignatureOrMac where
-| Mac : Array Std.U8 8#usize → lake.SignatureOrMac
-| Signature : lakers_shared.buffer.LakeBuffer 64#usize → lake.SignatureOrMac
-
 /-- [lakers::lake::PreparedMessage2]
-    Source: 'lib/src/lake.rs', lines 48:0-53:1 -/
+    Source: 'lib/src/lake.rs', lines 29:0-34:1 -/
 structure lake.PreparedMessage2 where
   plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize
   prk_3e2m : Array Std.U8 32#usize
@@ -101,58 +378,8 @@ structure state.WaitM3 where
   prk_3e2m : Array Std.U8 32#usize
   th_3 : Array Std.U8 32#usize
 
-/-- [lakers::lake::encode_enc_structure::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 965:17-965:45 -/
-@[reducible]
-def lake.encode_enc_structure.closure_4 := Unit
-
-/-- [lakers::lake::encode_enc_structure::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 959:17-959:45 -/
-@[reducible]
-def lake.encode_enc_structure.closure_3 := Unit
-
-/-- [lakers::lake::encode_enc_structure::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 954:17-954:45 -/
-@[reducible]
-def lake.encode_enc_structure.closure_2 := Unit
-
-/-- [lakers::lake::encode_enc_structure::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 951:17-951:45 -/
-@[reducible]
-def lake.encode_enc_structure.closure_1 := Unit
-
-/-- [lakers::lake::encode_enc_structure::{closure}]
-    Source: 'lib/src/lake.rs', lines 946:17-946:45 -/
-@[reducible]
-def lake.encode_enc_structure.closure := Unit
-
-/-- [lakers::lake::build_external_aad::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 926:25-926:53 -/
-@[reducible]
-def lake.build_external_aad.closure_4 := Unit
-
-/-- [lakers::lake::build_external_aad::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 924:25-924:53 -/
-@[reducible]
-def lake.build_external_aad.closure_3 := Unit
-
-/-- [lakers::lake::build_external_aad::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 921:25-921:53 -/
-@[reducible]
-def lake.build_external_aad.closure_2 := Unit
-
-/-- [lakers::lake::build_external_aad::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 917:25-917:53 -/
-@[reducible]
-def lake.build_external_aad.closure_1 := Unit
-
-/-- [lakers::lake::build_external_aad::{closure}]
-    Source: 'lib/src/lake.rs', lines 910:25-910:53 -/
-@[reducible]
-def lake.build_external_aad.closure := Unit
-
 /-- [lakers::lake::ParsedMessage3]
-    Source: 'lib/src/lake.rs', lines 55:0-60:1 -/
+    Source: 'lib/src/lake.rs', lines 36:0-41:1 -/
 structure lake.ParsedMessage3 where
   method_specifics : state.ProcessingM3MethodSpecifics
   plaintext_3 : lakers_shared.buffer.LakeBuffer 192#usize
@@ -191,196 +418,18 @@ structure state.ProcessingM3 where
   plaintext_3 : lakers_shared.buffer.LakeBuffer 192#usize
   ead_3 : lakers_shared.ead.EadItems
 
-/-- [lakers::lake::Th4Input]
-    Source: 'lib/src/lake.rs', lines 775:0-784:1 -/
-@[discriminant isize]
-inductive lake.Th4Input where
-| Stat : lakers_shared.buffer.LakeBuffer 192#usize → lake.Th4Input
-| Psk :
-  Slice Std.U8 →
-  Slice Std.U8 →
-  lakers_shared.buffer.LakeBuffer 192#usize →
-  lake.Th4Input
-
 /-- [lakers::lake::VerifiedMessage3]
-    Source: 'lib/src/lake.rs', lines 81:0-84:1 -/
+    Source: 'lib/src/lake.rs', lines 62:0-65:1 -/
 structure lake.VerifiedMessage3 where
   prk_4e3m : Array Std.U8 32#usize
   th_4 : Array Std.U8 32#usize
 
-/-- [lakers::state::ParsedMessage2Details]
-    Source: 'lib/src/state.rs', lines 77:0-81:1
+/-- [lakers::state::ResponderStart]
+    Source: 'lib/src/state.rs', lines 14:0-17:1
     Visibility: public -/
-@[discriminant isize]
-inductive state.ParsedMessage2Details where
-| StatStat : lakers_shared.cred.IdCred → state.ParsedMessage2Details
-| SigSig : lakers_shared.cred.IdCred → state.ParsedMessage2Details
-| Psk : state.ParsedMessage2Details
-
-/-- [lakers::state::ProcessingM2MethodSpecifics]
-    Source: 'lib/src/state.rs', lines 52:0-62:1
-    Visibility: public -/
-@[discriminant isize]
-inductive state.ProcessingM2MethodSpecifics where
-| StatStat :
-  Array Std.U8 8#usize →
-  lakers_shared.cred.IdCred →
-  state.ProcessingM2MethodSpecifics
-| SigSig :
-  lakers_shared.buffer.LakeBuffer 64#usize →
-  lakers_shared.cred.IdCred →
-  state.ProcessingM2MethodSpecifics
-| Psk : state.ProcessingM2MethodSpecifics
-
-/-- [lakers::lake::DecodedMessage2]
-    Source: 'lib/src/lake.rs', lines 62:0-67:1 -/
-structure lake.DecodedMessage2 where
-  method_specifics : state.ProcessingM2MethodSpecifics
-  c_r : lakers_shared.conn_id.ConnId
-  parsed_details : state.ParsedMessage2Details
-  ead_2 : lakers_shared.ead.EadItems
-
-/-- [lakers::state::ProcessedM2MethodSpecifics]
-    Source: 'lib/src/state.rs', lines 84:0-88:1
-    Visibility: public -/
-@[discriminant isize]
-inductive state.ProcessedM2MethodSpecifics (Crypto : Type) (Clause0_SignKey :
-  Type) where
-| StatStat : state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
-| SigSig :
-  Clause0_SignKey →
-  state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
-| Psk :
-  lakers_shared.cred.Credential →
-  state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
-
-/-- [lakers::state::ProcessingM2]
-    Source: 'lib/src/state.rs', lines 65:0-74:1
-    Visibility: public -/
-structure state.ProcessingM2 where
-  method_specifics : state.ProcessingM2MethodSpecifics
-  prk_2e : Array Std.U8 32#usize
-  th_2 : Array Std.U8 32#usize
-  x : Array Std.U8 32#usize
+structure state.ResponderStart where
+  y : Array Std.U8 32#usize
   g_y : Array Std.U8 32#usize
-  plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize
-  c_r : lakers_shared.conn_id.ConnId
-  ead_2 : lakers_shared.ead.EadItems
-
-/-- [lakers::lake::VerifiedMessage2]
-    Source: 'lib/src/lake.rs', lines 69:0-74:1 -/
-structure lake.VerifiedMessage2 (C : Type) (Clause0_SignKey : Type) where
-  method_specifics : state.ProcessedM2MethodSpecifics C Clause0_SignKey
-  prk_3e2m : Array Std.U8 32#usize
-  prk_4e3m : Array Std.U8 32#usize
-  th_3 : Array Std.U8 32#usize
-
-/-- [lakers::state::ProcessedM2]
-    Source: 'lib/src/state.rs', lines 103:0-108:1
-    Visibility: public -/
-structure state.ProcessedM2 (Crypto : Type) (Clause0_SignKey : Type) where
-  method_specifics : state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey
-  prk_3e2m : Array Std.U8 32#usize
-  prk_4e3m : Array Std.U8 32#usize
-  th_3 : Array Std.U8 32#usize
-
-/-- [lakers::lake::encode_ciphertext_3a::{closure}]
-    Source: 'lib/src/lake.rs', lines 1329:17-1329:45 -/
-@[reducible]
-def lake.encode_ciphertext_3a.closure := Unit
-
-/-- [lakers::lake::encrypt_message_3::{closure}]
-    Source: 'lib/src/lake.rs', lines 1100:17-1100:45 -/
-@[reducible]
-def lake.encrypt_message_3.closure (C : Type) (Clause0_SignKey : Type) :=
-Unit
-
-/-- [lakers::lake::PreparedMessage3]
-    Source: 'lib/src/lake.rs', lines 76:0-79:1 -/
-structure lake.PreparedMessage3 where
-  message_3 : lakers_shared.buffer.LakeBuffer 192#usize
-  th_4 : Array Std.U8 32#usize
-
-/-- [lakers::lake::psk::i_prepare_message_3_psk::{closure#2}]
-    Source: 'lib/src/lake/psk.rs', lines 230:17-230:45 -/
-@[reducible]
-def lake.psk.i_prepare_message_3_psk.closure_2 (C : Type) (Clause0_SignKey :
-  Type) :=
-Unit
-
-/-- [lakers::lake::psk::i_prepare_message_3_psk::{closure#1}]
-    Source: 'lib/src/lake/psk.rs', lines 223:17-223:45 -/
-@[reducible]
-def lake.psk.i_prepare_message_3_psk.closure_1 (C : Type) (Clause0_SignKey :
-  Type) :=
-Unit
-
-/-- [lakers::lake::psk::i_prepare_message_3_psk::{closure}]
-    Source: 'lib/src/lake/psk.rs', lines 220:17-220:45 -/
-@[reducible]
-def lake.psk.i_prepare_message_3_psk.closure (C : Type) (Clause0_SignKey :
-  Type) :=
-Unit
-
-/-- [lakers::lake::encode_kdf_context::{closure#5}]
-    Source: 'lib/src/lake.rs', lines 1220:17-1220:45 -/
-@[reducible]
-def lake.encode_kdf_context.closure_5 := Unit
-
-/-- [lakers::lake::encode_kdf_context::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 1217:17-1217:45 -/
-@[reducible]
-def lake.encode_kdf_context.closure_4 := Unit
-
-/-- [lakers::lake::encode_kdf_context::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 1214:17-1214:45 -/
-@[reducible]
-def lake.encode_kdf_context.closure_3 := Unit
-
-/-- [lakers::lake::encode_kdf_context::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 1211:17-1211:45 -/
-@[reducible]
-def lake.encode_kdf_context.closure_2 := Unit
-
-/-- [lakers::lake::encode_kdf_context::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 1208:17-1208:45 -/
-@[reducible]
-def lake.encode_kdf_context.closure_1 := Unit
-
-/-- [lakers::lake::encode_kdf_context::{closure}]
-    Source: 'lib/src/lake.rs', lines 1204:21-1204:49 -/
-@[reducible]
-def lake.encode_kdf_context.closure := Unit
-
-/-- [lakers::lake::encode_sig_structure::{closure#5}]
-    Source: 'lib/src/lake.rs', lines 1013:17-1013:45 -/
-@[reducible]
-def lake.encode_sig_structure.closure_5 := Unit
-
-/-- [lakers::lake::encode_sig_structure::{closure#4}]
-    Source: 'lib/src/lake.rs', lines 1008:17-1008:45 -/
-@[reducible]
-def lake.encode_sig_structure.closure_4 := Unit
-
-/-- [lakers::lake::encode_sig_structure::{closure#3}]
-    Source: 'lib/src/lake.rs', lines 1002:17-1002:45 -/
-@[reducible]
-def lake.encode_sig_structure.closure_3 := Unit
-
-/-- [lakers::lake::encode_sig_structure::{closure#2}]
-    Source: 'lib/src/lake.rs', lines 997:17-997:45 -/
-@[reducible]
-def lake.encode_sig_structure.closure_2 := Unit
-
-/-- [lakers::lake::encode_sig_structure::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 994:17-994:45 -/
-@[reducible]
-def lake.encode_sig_structure.closure_1 := Unit
-
-/-- [lakers::lake::encode_sig_structure::{closure}]
-    Source: 'lib/src/lake.rs', lines 990:17-990:45 -/
-@[reducible]
-def lake.encode_sig_structure.closure := Unit
 
 /-- [lakers::state::ProcessingM1]
     Source: 'lib/src/state.rs', lines 20:0-27:1
@@ -393,20 +442,6 @@ structure state.ProcessingM1 where
   g_x : Array Std.U8 32#usize
   h_message_1 : Array Std.U8 32#usize
 
-/-- [lakers::state::Completed]
-    Source: 'lib/src/state.rs', lines 167:0-170:1
-    Visibility: public -/
-structure state.Completed where
-  prk_out : Array Std.U8 32#usize
-  prk_exporter : Array Std.U8 32#usize
-
-/-- [lakers::state::ResponderStart]
-    Source: 'lib/src/state.rs', lines 14:0-17:1
-    Visibility: public -/
-structure state.ResponderStart where
-  y : Array Std.U8 32#usize
-  g_y : Array Std.U8 32#usize
-
 /-- [lakers::ResponderIdentity]
     Source: 'lib/src/lib.rs', lines 34:0-38:1
     Visibility: public -/
@@ -417,12 +452,12 @@ inductive ResponderIdentity (Crypto : Type) (Clause0_SignKey : Type) where
 | Psk : ResponderIdentity Crypto Clause0_SignKey
 
 /-- [lakers::lake::encode_message_2::{closure#1}]
-    Source: 'lib/src/lake.rs', lines 724:17-724:45 -/
+    Source: 'lib/src/lake.rs', lines 209:17-209:45 -/
 @[reducible]
 def lake.encode_message_2.closure_1 := Unit
 
 /-- [lakers::lake::encode_message_2::{closure}]
-    Source: 'lib/src/lake.rs', lines 721:17-721:45 -/
+    Source: 'lib/src/lake.rs', lines 206:17-206:45 -/
 @[reducible]
 def lake.encode_message_2.closure := Unit
 
@@ -436,44 +471,9 @@ structure state.ProcessedM3 where
   prk_exporter : Array Std.U8 32#usize
 
 /-- [lakers::lake::encrypt_message_4::{closure}]
-    Source: 'lib/src/lake.rs', lines 1154:17-1154:45 -/
+    Source: 'lib/src/lake.rs', lines 639:17-639:45 -/
 @[reducible]
 def lake.encrypt_message_4.closure (C : Type) (Clause0_SignKey : Type) :=
 Unit
-
-/-- [lakers::state::InitiatorStart]
-    Source: 'lib/src/state.rs', lines 6:0-11:1
-    Visibility: public -/
-structure state.InitiatorStart where
-  suites_i : lakers_shared.buffer.LakeBuffer 9#usize
-  method : lakers_shared.LAKEMethod
-  x : Array Std.U8 32#usize
-  g_x : Array Std.U8 32#usize
-
-/-- [lakers::state::WaitM2]
-    Source: 'lib/src/state.rs', lines 31:0-35:1
-    Visibility: public -/
-structure state.WaitM2 where
-  method : lakers_shared.LAKEMethod
-  x : Array Std.U8 32#usize
-  h_message_1 : Array Std.U8 32#usize
-
-/-- [lakers::InitiatorIdentity]
-    Source: 'lib/src/lib.rs', lines 40:0-44:1
-    Visibility: public -/
-@[discriminant isize]
-inductive InitiatorIdentity (Crypto : Type) (Clause0_SignKey : Type) where
-| StatStat : Array Std.U8 32#usize → InitiatorIdentity Crypto Clause0_SignKey
-| SigSig : Clause0_SignKey → InitiatorIdentity Crypto Clause0_SignKey
-| Psk : InitiatorIdentity Crypto Clause0_SignKey
-
-/-- [lakers::state::WaitM4]
-    Source: 'lib/src/state.rs', lines 158:0-163:1
-    Visibility: public -/
-structure state.WaitM4 where
-  prk_4e3m : Array Std.U8 32#usize
-  th_4 : Array Std.U8 32#usize
-  prk_out : Array Std.U8 32#usize
-  prk_exporter : Array Std.U8 32#usize
 
 end lakers

@@ -32,7 +32,7 @@ namespace lakers
 
 
 /-- [lakers::lake::encode_message_1::pre]:
-    Source: 'lib/src/lake.rs', lines 658:0-658:80 -/
+    Source: 'lib/src/lake.rs', lines 143:0-143:80 -/
 @[reducible]
 def lake.encode_message_1.pre
   (method : lakers_shared.LAKEMethod)
@@ -51,7 +51,7 @@ def lake.encode_message_1.pre
   else ok false
 
 /-- [lakers::lake::encode_message_1::post]:
-    Source: 'lib/src/lake.rs', lines 659:0-662:3 -/
+    Source: 'lib/src/lake.rs', lines 144:0-147:3 -/
 @[reducible]
 def lake.encode_message_1.post
   (method : lakers_shared.LAKEMethod)
@@ -80,7 +80,7 @@ def lake.encode_message_1.spec (method : lakers_shared.LAKEMethod)
 
 
 /-- [lakers::lake::encode_message_2::pre]:
-    Source: 'lib/src/lake.rs', lines 707:0-707:46 -/
+    Source: 'lib/src/lake.rs', lines 192:0-192:46 -/
 @[reducible]
 def lake.encode_message_2.pre
   (g_y : Array Std.U8 32#usize)
@@ -90,7 +90,7 @@ def lake.encode_message_2.pre
   lakers_shared.buffer.LakeBuffer.invariant ciphertext_2
 
 /-- [lakers::lake::encode_message_2::post]:
-    Source: 'lib/src/lake.rs', lines 708:0-711:3 -/
+    Source: 'lib/src/lake.rs', lines 193:0-196:3 -/
 @[reducible]
 def lake.encode_message_2.post
   (g_y : Array Std.U8 32#usize)
@@ -114,7 +114,7 @@ def lake.encode_message_2.spec (g_y : Array Std.U8 32#usize)
 
 
 /-- [lakers::lake::compute_th_2::post]:
-    Source: 'lib/src/lake.rs', lines 729:0-729:29 -/
+    Source: 'lib/src/lake.rs', lines 214:0-214:29 -/
 @[reducible]
 def lake.compute_th_2.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -141,7 +141,7 @@ def
 
 
 /-- [lakers::lake::compute_th_3::pre]:
-    Source: 'lib/src/lake.rs', lines 749:0-749:45 -/
+    Source: 'lib/src/lake.rs', lines 234:0-234:45 -/
 @[reducible]
 def lake.compute_th_3.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -154,7 +154,7 @@ def lake.compute_th_3.pre
   lakers_shared.buffer.LakeBuffer.invariant plaintext_2
 
 /-- [lakers::lake::compute_th_3::post]:
-    Source: 'lib/src/lake.rs', lines 750:0-750:29 -/
+    Source: 'lib/src/lake.rs', lines 235:0-235:29 -/
 @[reducible]
 def lake.compute_th_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -187,7 +187,7 @@ def
 
 
 /-- [lakers::lake::compute_th_4::pre]:
-    Source: 'lib/src/lake.rs', lines 785:0-788:3 -/
+    Source: 'lib/src/lake.rs', lines 270:0-273:3 -/
 @[reducible]
 def lake.compute_th_4.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -203,7 +203,7 @@ def lake.compute_th_4.pre
     lakers_shared.buffer.LakeBuffer.invariant plaintext_3b
 
 /-- [lakers::lake::compute_th_4::post]:
-    Source: 'lib/src/lake.rs', lines 789:0-789:29 -/
+    Source: 'lib/src/lake.rs', lines 274:0-274:29 -/
 @[reducible]
 def lake.compute_th_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -232,7 +232,7 @@ def
 
 
 /-- [lakers::lake::lake_kdf::pre]:
-    Source: 'lib/src/lake.rs', lines 823:0-823:101 -/
+    Source: 'lib/src/lake.rs', lines 308:0-308:101 -/
 @[reducible]
 def lake.lake_kdf.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -250,7 +250,7 @@ def lake.lake_kdf.pre
   else ok false
 
 /-- [lakers::lake::lake_kdf::post]:
-    Source: 'lib/src/lake.rs', lines 824:0-824:61 -/
+    Source: 'lib/src/lake.rs', lines 309:0-309:61 -/
 @[reducible]
 def lake.lake_kdf.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -282,7 +282,7 @@ def
 
 
 /-- [lakers::lake::lake_kdf_owned::pre]:
-    Source: 'lib/src/lake.rs', lines 842:0-842:90 -/
+    Source: 'lib/src/lake.rs', lines 327:0-327:90 -/
 @[reducible]
 def lake.lake_kdf_owned.pre
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
@@ -299,7 +299,7 @@ def lake.lake_kdf_owned.pre
   else ok false
 
 /-- [lakers::lake::lake_kdf_owned::post]:
-    Source: 'lib/src/lake.rs', lines 843:0-843:29 -/
+    Source: 'lib/src/lake.rs', lines 328:0-328:29 -/
 @[reducible]
 def lake.lake_kdf_owned.post
   {C : Type} {Clause0_SignKey : Type} {N : Std.Usize}
@@ -328,7 +328,7 @@ def
 
 
 /-- [lakers::lake::encode_plaintext_3::pre]:
-    Source: 'lib/src/lake.rs', lines 855:0-858:3 -/
+    Source: 'lib/src/lake.rs', lines 340:0-343:3 -/
 @[reducible]
 def lake.encode_plaintext_3.pre
   (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
@@ -346,7 +346,7 @@ def lake.encode_plaintext_3.pre
   else ok false
 
 /-- [lakers::lake::encode_plaintext_3::post]:
-    Source: 'lib/src/lake.rs', lines 859:0-862:3 -/
+    Source: 'lib/src/lake.rs', lines 344:0-347:3 -/
 @[reducible]
 def lake.encode_plaintext_3.post
   (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
@@ -371,14 +371,14 @@ def lake.encode_plaintext_3.spec
 
 
 /-- [lakers::lake::encode_plaintext_4::pre]:
-    Source: 'lib/src/lake.rs', lines 885:0-885:39 -/
+    Source: 'lib/src/lake.rs', lines 370:0-370:39 -/
 @[reducible]
 def lake.encode_plaintext_4.pre
   (ead_4 : lakers_shared.ead.EadItems) : RustM Bool := do
   lakers_shared.ead.EadItems.invariant ead_4
 
 /-- [lakers::lake::encode_plaintext_4::post]:
-    Source: 'lib/src/lake.rs', lines 886:0-889:3 -/
+    Source: 'lib/src/lake.rs', lines 371:0-374:3 -/
 @[reducible]
 def lake.encode_plaintext_4.post
   (ead_4 : lakers_shared.ead.EadItems)
@@ -399,7 +399,7 @@ def lake.encode_plaintext_4.spec (ead_4 : lakers_shared.ead.EadItems) : Prop :=
 
 
 /-- [lakers::lake::build_external_aad::post]:
-    Source: 'lib/src/lake.rs', lines 898:0-901:3 -/
+    Source: 'lib/src/lake.rs', lines 383:0-386:3 -/
 @[reducible]
 def lake.build_external_aad.post
   (th_3 : Slice Std.U8)
@@ -424,7 +424,7 @@ def lake.build_external_aad.spec (th_3 : Slice Std.U8)
 
 
 /-- [lakers::lake::encode_enc_structure::post]:
-    Source: 'lib/src/lake.rs', lines 935:0-938:3 -/
+    Source: 'lib/src/lake.rs', lines 420:0-423:3 -/
 @[reducible]
 def lake.encode_enc_structure.post
   (external_aad : Slice Std.U8)
@@ -445,7 +445,7 @@ def lake.encode_enc_structure.spec (external_aad : Slice Std.U8) : Prop :=
 
 
 /-- [lakers::lake::encode_sig_structure::pre]:
-    Source: 'lib/src/lake.rs', lines 974:0-974:37 -/
+    Source: 'lib/src/lake.rs', lines 459:0-459:37 -/
 @[reducible]
 def lake.encode_sig_structure.pre
   (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
@@ -455,7 +455,7 @@ def lake.encode_sig_structure.pre
   lakers_shared.ead.EadItems.invariant ead
 
 /-- [lakers::lake::encode_sig_structure::post]:
-    Source: 'lib/src/lake.rs', lines 975:0-978:3 -/
+    Source: 'lib/src/lake.rs', lines 460:0-463:3 -/
 @[reducible]
 def lake.encode_sig_structure.post
   (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
@@ -481,7 +481,7 @@ def lake.encode_sig_structure.spec (id_cred : Slice Std.U8)
 
 
 /-- [lakers::lake::encode_bstr_header::pre]:
-    Source: 'lib/src/lake.rs', lines 1018:0-1018:37 -/
+    Source: 'lib/src/lake.rs', lines 503:0-503:37 -/
 @[reducible]
 def lake.encode_bstr_header.pre
   {N : Std.Usize} (buf : lakers_shared.buffer.LakeBuffer N) (len : Std.Usize) :
@@ -490,7 +490,7 @@ def lake.encode_bstr_header.pre
   lakers_shared.buffer.LakeBuffer.invariant buf
 
 /-- [lakers::lake::encode_bstr_header::post]:
-    Source: 'lib/src/lake.rs', lines 1019:0-1019:48 -/
+    Source: 'lib/src/lake.rs', lines 504:0-504:48 -/
 @[reducible]
 def lake.encode_bstr_header.post
   {N : Std.Usize} (buf : lakers_shared.buffer.LakeBuffer N) (len : Std.Usize)
@@ -511,7 +511,7 @@ def lake.encode_bstr_header.spec {N : Std.Usize}
 
 
 /-- [lakers::lake::compute_k_3_iv_3::post]:
-    Source: 'lib/src/lake.rs', lines 1040:0-1040:29 -/
+    Source: 'lib/src/lake.rs', lines 525:0-525:29 -/
 @[reducible]
 def lake.compute_k_3_iv_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -538,7 +538,7 @@ def
 
 
 /-- [lakers::lake::compute_k_4_iv_4::post]:
-    Source: 'lib/src/lake.rs', lines 1055:0-1055:29 -/
+    Source: 'lib/src/lake.rs', lines 540:0-540:29 -/
 @[reducible]
 def lake.compute_k_4_iv_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -565,7 +565,7 @@ def
 
 
 /-- [lakers::lake::encrypt_message_3::pre]:
-    Source: 'lib/src/lake.rs', lines 1074:0-1074:45 -/
+    Source: 'lib/src/lake.rs', lines 559:0-559:45 -/
 @[reducible]
 def lake.encrypt_message_3.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -579,7 +579,7 @@ def lake.encrypt_message_3.pre
   lakers_shared.buffer.LakeBuffer.invariant plaintext_3
 
 /-- [lakers::lake::encrypt_message_3::post]:
-    Source: 'lib/src/lake.rs', lines 1075:0-1075:85 -/
+    Source: 'lib/src/lake.rs', lines 560:0-560:85 -/
 @[reducible]
 def lake.encrypt_message_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -619,7 +619,7 @@ def
 
 
 /-- [lakers::lake::decrypt_message_3::pre]:
-    Source: 'lib/src/lake.rs', lines 1105:0-1105:43 -/
+    Source: 'lib/src/lake.rs', lines 590:0-590:43 -/
 @[reducible]
 def lake.decrypt_message_3.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -633,7 +633,7 @@ def lake.decrypt_message_3.pre
   lakers_shared.buffer.LakeBuffer.invariant message_3
 
 /-- [lakers::lake::decrypt_message_3::post]:
-    Source: 'lib/src/lake.rs', lines 1106:0-1106:85 -/
+    Source: 'lib/src/lake.rs', lines 591:0-591:85 -/
 @[reducible]
 def lake.decrypt_message_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -673,7 +673,7 @@ def
 
 
 /-- [lakers::lake::encrypt_message_4::pre]:
-    Source: 'lib/src/lake.rs', lines 1129:0-1129:45 -/
+    Source: 'lib/src/lake.rs', lines 614:0-614:45 -/
 @[reducible]
 def lake.encrypt_message_4.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -685,7 +685,7 @@ def lake.encrypt_message_4.pre
   lakers_shared.buffer.LakeBuffer.invariant plaintext_4
 
 /-- [lakers::lake::encrypt_message_4::post]:
-    Source: 'lib/src/lake.rs', lines 1130:0-1130:85 -/
+    Source: 'lib/src/lake.rs', lines 615:0-615:85 -/
 @[reducible]
 def lake.encrypt_message_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -721,7 +721,7 @@ def
 
 
 /-- [lakers::lake::decrypt_message_4::pre]:
-    Source: 'lib/src/lake.rs', lines 1159:0-1159:43 -/
+    Source: 'lib/src/lake.rs', lines 644:0-644:43 -/
 @[reducible]
 def lake.decrypt_message_4.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -733,7 +733,7 @@ def lake.decrypt_message_4.pre
   lakers_shared.buffer.LakeBuffer.invariant message_4
 
 /-- [lakers::lake::decrypt_message_4::post]:
-    Source: 'lib/src/lake.rs', lines 1160:0-1160:85 -/
+    Source: 'lib/src/lake.rs', lines 645:0-645:85 -/
 @[reducible]
 def lake.decrypt_message_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -769,7 +769,7 @@ def
 
 
 /-- [lakers::lake::encode_kdf_context::pre]:
-    Source: 'lib/src/lake.rs', lines 1182:0-1185:3 -/
+    Source: 'lib/src/lake.rs', lines 667:0-670:3 -/
 @[reducible]
 def lake.encode_kdf_context.pre
   (c_r : core.option.Option lakers_shared.conn_id.ConnId)
@@ -787,7 +787,7 @@ def lake.encode_kdf_context.pre
   else ok false
 
 /-- [lakers::lake::encode_kdf_context::post]:
-    Source: 'lib/src/lake.rs', lines 1186:0-1189:3 -/
+    Source: 'lib/src/lake.rs', lines 671:0-674:3 -/
 @[reducible]
 def lake.encode_kdf_context.post
   (c_r : core.option.Option lakers_shared.conn_id.ConnId)
@@ -814,7 +814,7 @@ def lake.encode_kdf_context.spec
 
 
 /-- [lakers::lake::compute_mac_3::pre]:
-    Source: 'lib/src/lake.rs', lines 1228:0-1228:85 -/
+    Source: 'lib/src/lake.rs', lines 713:0-713:85 -/
 @[reducible]
 def lake.compute_mac_3.pre
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
@@ -832,7 +832,7 @@ def lake.compute_mac_3.pre
     else ok false
 
 /-- [lakers::lake::compute_mac_3::post]:
-    Source: 'lib/src/lake.rs', lines 1229:0-1229:29 -/
+    Source: 'lib/src/lake.rs', lines 714:0-714:29 -/
 @[reducible]
 def lake.compute_mac_3.post
   {C : Type} {Clause0_SignKey : Type} {N : Std.Usize}
@@ -866,7 +866,7 @@ def
 
 
 /-- [lakers::lake::compute_mac_2::pre]:
-    Source: 'lib/src/lake.rs', lines 1256:0-1256:104 -/
+    Source: 'lib/src/lake.rs', lines 741:0-741:104 -/
 @[reducible]
 def lake.compute_mac_2.pre
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
@@ -893,7 +893,7 @@ def lake.compute_mac_2.pre
     else ok false
 
 /-- [lakers::lake::compute_mac_2::post]:
-    Source: 'lib/src/lake.rs', lines 1257:0-1257:29 -/
+    Source: 'lib/src/lake.rs', lines 742:0-742:29 -/
 @[reducible]
 def lake.compute_mac_2.post
   {C : Type} {Clause0_SignKey : Type} {N : Std.Usize}
@@ -929,7 +929,7 @@ def
 
 
 /-- [lakers::lake::encode_plaintext_2::pre]:
-    Source: 'lib/src/lake.rs', lines 1280:0-1283:3 -/
+    Source: 'lib/src/lake.rs', lines 765:0-768:3 -/
 @[reducible]
 def lake.encode_plaintext_2.pre
   (c_r : lakers_shared.conn_id.ConnId)
@@ -952,7 +952,7 @@ def lake.encode_plaintext_2.pre
   else ok false
 
 /-- [lakers::lake::encode_plaintext_2::post]:
-    Source: 'lib/src/lake.rs', lines 1284:0-1287:3 -/
+    Source: 'lib/src/lake.rs', lines 769:0-772:3 -/
 @[reducible]
 def lake.encode_plaintext_2.post
   (c_r : lakers_shared.conn_id.ConnId)
@@ -978,14 +978,14 @@ def lake.encode_plaintext_2.spec (c_r : lakers_shared.conn_id.ConnId)
 
 
 /-- [lakers::lake::encode_ciphertext_3a::pre]:
-    Source: 'lib/src/lake.rs', lines 1318:0-1318:44 -/
+    Source: 'lib/src/lake.rs', lines 803:0-803:44 -/
 @[reducible]
 def lake.encode_ciphertext_3a.pre
   (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize) : RustM Bool := do
   lakers_shared.buffer.LakeBuffer.invariant ciphertext
 
 /-- [lakers::lake::encode_ciphertext_3a::post]:
-    Source: 'lib/src/lake.rs', lines 1319:0-1322:3 -/
+    Source: 'lib/src/lake.rs', lines 804:0-807:3 -/
 @[reducible]
 def lake.encode_ciphertext_3a.post
   (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize)
@@ -1008,7 +1008,7 @@ def lake.encode_ciphertext_3a.spec
 
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_2::pre]:
-    Source: 'lib/src/lake.rs', lines 1337:0-1337:46 -/
+    Source: 'lib/src/lake.rs', lines 822:0-822:46 -/
 @[reducible]
 def lake.encrypt_decrypt_ciphertext_2.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1020,7 +1020,7 @@ def lake.encrypt_decrypt_ciphertext_2.pre
   lakers_shared.buffer.LakeBuffer.invariant ciphertext_2
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_2::post]:
-    Source: 'lib/src/lake.rs', lines 1338:0-1338:48 -/
+    Source: 'lib/src/lake.rs', lines 823:0-823:48 -/
 @[reducible]
 def lake.encrypt_decrypt_ciphertext_2.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1053,7 +1053,7 @@ def
 
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_3a::pre]:
-    Source: 'lib/src/lake.rs', lines 1359:0-1359:47 -/
+    Source: 'lib/src/lake.rs', lines 844:0-844:47 -/
 @[reducible]
 def lake.encrypt_decrypt_ciphertext_3a.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1065,7 +1065,7 @@ def lake.encrypt_decrypt_ciphertext_3a.pre
   lakers_shared.buffer.LakeBuffer.invariant ciphertext_3a
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_3a::post]:
-    Source: 'lib/src/lake.rs', lines 1360:0-1360:48 -/
+    Source: 'lib/src/lake.rs', lines 845:0-845:48 -/
 @[reducible]
 def lake.encrypt_decrypt_ciphertext_3a.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1098,7 +1098,7 @@ def
 
 
 /-- [lakers::lake::compute_salt_4e3m::post]:
-    Source: 'lib/src/lake.rs', lines 1387:0-1387:29 -/
+    Source: 'lib/src/lake.rs', lines 872:0-872:29 -/
 @[reducible]
 def lake.compute_salt_4e3m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1125,7 +1125,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_4e3m::post]:
-    Source: 'lib/src/lake.rs', lines 1396:0-1396:29 -/
+    Source: 'lib/src/lake.rs', lines 881:0-881:29 -/
 @[reducible]
 def lake.compute_prk_4e3m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1154,7 +1154,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_4e3m_psk::pre]:
-    Source: 'lib/src/lake.rs', lines 1409:0-1409:38 -/
+    Source: 'lib/src/lake.rs', lines 894:0-894:38 -/
 @[reducible]
 def lake.compute_prk_4e3m_psk.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1165,7 +1165,7 @@ def lake.compute_prk_4e3m_psk.pre
   lakers_shared.psk.BufferPsk.invariant cred
 
 /-- [lakers::lake::compute_prk_4e3m_psk::post]:
-    Source: 'lib/src/lake.rs', lines 1410:0-1410:29 -/
+    Source: 'lib/src/lake.rs', lines 895:0-895:29 -/
 @[reducible]
 def lake.compute_prk_4e3m_psk.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1194,7 +1194,7 @@ def
 
 
 /-- [lakers::lake::compute_salt_3e2m::post]:
-    Source: 'lib/src/lake.rs', lines 1419:0-1419:29 -/
+    Source: 'lib/src/lake.rs', lines 904:0-904:29 -/
 @[reducible]
 def lake.compute_salt_3e2m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1221,7 +1221,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_3e2m::post]:
-    Source: 'lib/src/lake.rs', lines 1428:0-1428:29 -/
+    Source: 'lib/src/lake.rs', lines 913:0-913:29 -/
 @[reducible]
 def lake.compute_prk_3e2m.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1250,7 +1250,7 @@ def
 
 
 /-- [lakers::lake::compute_prk_2e::post]:
-    Source: 'lib/src/lake.rs', lines 1441:0-1441:29 -/
+    Source: 'lib/src/lake.rs', lines 926:0-926:29 -/
 @[reducible]
 def lake.compute_prk_2e.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1279,7 +1279,7 @@ def
 
 
 /-- [lakers::lake::{lakers::lake::SignatureOrMac}::invariant::post]:
-    Source: 'lib/src/lake.rs', lines 95:4-95:33 -/
+    Source: 'lib/src/lake.rs', lines 76:4-76:33 -/
 @[reducible]
 def lake.SignatureOrMac.invariant.post
   (self_ : lake.SignatureOrMac) (b : Bool) : RustM Bool := do
@@ -1294,14 +1294,14 @@ def lake.SignatureOrMac.invariant.spec (self : lake.SignatureOrMac) : Prop :=
 
 
 /-- [lakers::lake::{lakers::lake::SignatureOrMac}::as_slice::pre]:
-    Source: 'lib/src/lake.rs', lines 103:4-103:42 -/
+    Source: 'lib/src/lake.rs', lines 84:4-84:42 -/
 @[reducible]
 def lake.SignatureOrMac.as_slice.pre
   (self_ : lake.SignatureOrMac) : RustM Bool := do
   lake.SignatureOrMac.invariant self_
 
 /-- [lakers::lake::{lakers::lake::SignatureOrMac}::as_slice::post]:
-    Source: 'lib/src/lake.rs', lines 104:4-104:33 -/
+    Source: 'lib/src/lake.rs', lines 85:4-85:33 -/
 @[reducible]
 def lake.SignatureOrMac.as_slice.post
   (self_ : lake.SignatureOrMac) (s : Slice Std.U8) : RustM Bool := do
@@ -1316,7 +1316,7 @@ def lake.SignatureOrMac.as_slice.spec (self : lake.SignatureOrMac) : Prop :=
 
 
 /-- [lakers::lake::{lakers::state::Completed}::lake_exporter::post]:
-    Source: 'lib/src/lake.rs', lines 134:4-134:33 -/
+    Source: 'lib/src/lake.rs', lines 115:4-115:33 -/
 @[reducible]
 def lake.Completed.lake_exporter.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1347,7 +1347,7 @@ def
 
 
 /-- [lakers::lake::{lakers::state::Completed}::lake_key_update::pre]:
-    Source: 'lib/src/lake.rs', lines 149:4-149:62 -/
+    Source: 'lib/src/lake.rs', lines 130:4-130:62 -/
 @[reducible]
 def lake.Completed.lake_key_update.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1359,7 +1359,7 @@ def lake.Completed.lake_key_update.pre
   ok (i <= lakers_shared.consts.MAX_KDF_CONTEXT_LEN)
 
 /-- [lakers::lake::{lakers::state::Completed}::lake_key_update::post]:
-    Source: 'lib/src/lake.rs', lines 150:4-150:33 -/
+    Source: 'lib/src/lake.rs', lines 131:4-131:33 -/
 @[reducible]
 def lake.Completed.lake_key_update.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
