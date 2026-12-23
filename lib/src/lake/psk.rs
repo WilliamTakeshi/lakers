@@ -5,7 +5,7 @@ use super::{
     Th4Input, VerifiedMessage2, VerifiedMessage3,
 };
 use crate::state::{
-    ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics, ProcessingM2,
+    ParsedM3Psk, ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics, ProcessingM2,
     ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
     WaitM3MethodSpecifics,
 };
@@ -44,20 +44,13 @@ pub(crate) fn r_prepare_message_2_psk<C: Cal>(
     })
 }
 
-/// Parse PSK message 3, resolving `ID_CRED_PSK` through the caller-supplied `resolve_cred_i`.
-///
-/// PSK mode deliberately has no resolver-free variant: the PSK can only come from local storage,
-/// so the application has to supply the lookup.
-pub(crate) fn r_parse_message_3_psk_with_cred_resolver<F>(
+/// Decrypts the outer layer of a PSK message_3, which has the identifier of the PSK.
+pub(crate) fn r_parse_message_3_psk<C: Cal>(
     state: &WaitM3,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     message_3: &BufferMessage3,
     cred_r: &Credential,
-    resolve_cred_i: F,
-) -> Result<ParsedMessage3, LAKEError>
-where
-    F: Fn(&IdCred) -> Result<Credential, LAKEError>,
-{
+) -> Result<ParsedM3Psk, LAKEError> {
     let res = parse_message_3(message_3)?;
     let plaintext_3a = encrypt_decrypt_ciphertext_3a(crypto, &state.prk_3e2m, &state.th_3, &res);
     let mut decoder = CBORDecoder::new(plaintext_3a.as_slice());
@@ -67,10 +60,9 @@ where
     let id_cred_psk = IdCred::from_encoded_value(id_cred_psk_encoded)?;
     // ID_CRED_PSK must merely *identify* a PSK we already hold; it may never carry the credential
     // by value. Such a message would put the shared secret itself on the wire, and accepting it
-    // would let the peer pick the key this handshake authenticates with. Checked here, before
-    // `resolve_cred_i` runs, so that an application-supplied resolver cannot reintroduce the
-    // problem; `IdCred::get_ccs` enforces the same rule for direct callers of the credential
-    // lookup helpers.
+    // would let the peer pick the key this handshake authenticates with. Checked here, before the
+    // application looks up the credential, so that its lookup cannot reintroduce the problem;
+    // `IdCred::get_ccs` enforces the same rule for direct callers of the credential lookup helpers.
     if !id_cred_psk.reference_only()? {
         return Err(LAKEError::WrongCredentialType);
     }
@@ -78,13 +70,27 @@ where
         .remaining_buffer()
         .map_err(|_| LAKEError::ParsingError)?;
 
-    let cred_i = resolve_cred_i(&id_cred_psk)?;
-
     let mut ciphertext_3b = BufferCiphertext3::new();
     ciphertext_3b
         .fill_with_slice(ciphertext_3b_bytes)
         .map_err(|_| LAKEError::ParsingError)?;
 
+    Ok(ParsedM3Psk {
+        y: state.y,
+        prk_3e2m: state.prk_3e2m,
+        th_3: state.th_3,
+        cred_r: cred_r.clone(),
+        id_cred_psk,
+        ciphertext_3b,
+    })
+}
+
+/// Decrypts the inner layer of a PSK message_3, with the PSK in `cred_i`.
+pub(crate) fn r_decrypt_message_3_psk<C: Cal>(
+    state: &ParsedM3Psk,
+    crypto: &mut C,
+    cred_i: &Credential,
+) -> Result<ParsedMessage3, LAKEError> {
     let salt_4e3m = compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3);
     let prk_4e3m = match &cred_i.key {
         CredentialKey::Symmetric(psk) => compute_prk_4e3m_psk(crypto, &salt_4e3m, psk),
@@ -95,11 +101,11 @@ where
         crypto,
         &prk_4e3m,
         &state.th_3,
-        &ciphertext_3b,
+        &state.ciphertext_3b,
         Some((
-            id_cred_psk.as_encoded_value(),
+            state.id_cred_psk.as_encoded_value(),
             cred_i.bytes.as_slice(),
-            cred_r.bytes.as_slice(),
+            state.cred_r.bytes.as_slice(),
         )),
     )?;
 
@@ -107,10 +113,10 @@ where
 
     Ok(ParsedMessage3 {
         method_specifics: ProcessingM3MethodSpecifics::Psk {
-            id_cred_psk: id_cred_psk.clone(),
-            cred_r: cred_r.clone(),
+            id_cred_psk: state.id_cred_psk.clone(),
+            cred_r: state.cred_r.clone(),
         },
-        id_cred: id_cred_psk,
+        id_cred: state.id_cred_psk.clone(),
         plaintext_3: plaintext_3b, // NOTE: this is needed for th_4, which needs valid_cred_i, which is only available at the 'verify' step
         ead_3,
     })

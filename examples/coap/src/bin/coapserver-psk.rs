@@ -84,10 +84,8 @@ fn main() {
                 let cred_i: Credential =
                     Credential::parse_ccs_symmetric(CRED_I.try_into().unwrap()).unwrap();
                 let cred_table = [cred_i.clone()];
-                let Ok((responder, id_cred_i, _ead_3)) = responder
-                    .parse_message_3_with_credential_lookup(&mut crypto, &message_3, |id| {
-                        credential_lookup_or_fetch(&cred_table, id.clone())
-                    })
+                let Ok((responder, id_cred_i)) =
+                    responder.parse_message_3_psk(&mut crypto, &message_3)
                 else {
                     println!("LAKE error at parse_message_3: {:?}", message_3);
                     // We don't get another chance, it's popped and can't be used any further
@@ -95,7 +93,16 @@ fn main() {
                     continue;
                 };
                 println!("message_3 parsed");
-                let valid_cred_i = credential_lookup_or_fetch(&cred_table, id_cred_i).unwrap();
+                let Ok(valid_cred_i) = credential_lookup_or_fetch(&cred_table, id_cred_i) else {
+                    println!("No credential for the ID_CRED_PSK of message_3");
+                    continue;
+                };
+                let Ok((responder, _ead_3)) =
+                    responder.decrypt_message_3(&mut crypto, &valid_cred_i)
+                else {
+                    println!("LAKE error at decrypt_message_3: {:?}", message_3);
+                    continue;
+                };
                 // println!("valid_cred_i: 0x{}", encode(valid_cred_i.bytes.as_slice()));
 
                 let Ok((responder, prk_out)) =

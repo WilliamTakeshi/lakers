@@ -14,6 +14,9 @@
 //! | [`WaitM4`] | [`ProcessedM3`] |
 //! | [`Completed`] | [`Completed`] |
 //!
+//! With the PSK method, the Responder goes from [`WaitM3`] to [`ParsedM3Psk`], and then to
+//! [`ProcessingM3`]: it needs the PSK in the middle of message_3.
+//!
 //! The key material is exported from [`Completed`], with [`Completed::lake_exporter`].
 //!
 //! The states don't hold the cryptographic backend: it is passed to every method.
@@ -640,11 +643,24 @@ mod test {
             )
             .unwrap();
 
-        let (responder, _id_cred_i, r_ead_3) = responder
-            .parse_message_3_with_credential_lookup(&mut crypto, &message_3, |id| {
-                credential_check_or_fetch(Some(cred_i.clone()), id.clone())
-            })
+        let (responder, id_cred_psk) = responder
+            .parse_message_3_psk(&mut crypto, &message_3)
             .unwrap();
+        assert!(id_cred_psk.reference_only().unwrap());
+        let mut cred_same_kid = CRED_I_PSK.to_vec();
+        *cred_same_kid.last_mut().unwrap() ^= 1;
+        let cred_same_kid = Credential::parse_ccs_symmetric(&cred_same_kid).unwrap();
+        assert_eq!(
+            cred_same_kid.by_kid().unwrap().as_full_value(),
+            id_cred_psk.as_full_value()
+        );
+        assert_eq!(
+            responder
+                .decrypt_message_3(&mut crypto, &cred_same_kid)
+                .unwrap_err(),
+            LAKEError::MacVerificationFailed
+        );
+        let (responder, r_ead_3) = responder.decrypt_message_3(&mut crypto, &cred_i).unwrap();
         assert_eq!(r_ead_3.len(), 2);
         let (_responder, r_prk_out) = responder.verify_message_3(&mut crypto, cred_i).unwrap();
 
@@ -734,13 +750,23 @@ mod test {
 
         let empty_message_3 = BufferMessage3::new();
         let err = responder
-            .parse_message_3_with_credential_lookup(
-                &mut crypto,
-                &empty_message_3,
-                |_| unreachable!(),
-            )
+            .parse_message_3_psk(&mut crypto, &empty_message_3)
             .unwrap_err();
         assert_eq!(err, LAKEError::ParsingError);
+    }
+
+    #[test]
+    fn test_parse_message_3_psk_with_statstat_returns_error() {
+        let responder = WaitM3 {
+            method_specifics: WaitM3MethodSpecifics::StatStat {},
+            y: [0; 32],
+            prk_3e2m: [0; 32],
+            th_3: [0; 32],
+        };
+        let err = responder
+            .parse_message_3_psk(&mut default_crypto(), &BufferMessage3::new())
+            .unwrap_err();
+        assert_eq!(err, LAKEError::UnsupportedMethod);
     }
 
     #[test]

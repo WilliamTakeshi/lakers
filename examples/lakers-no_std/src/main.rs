@@ -202,12 +202,11 @@ fn main() -> ! {
             )
             .unwrap();
 
-        let (responder, id_cred_i, _ead_3) = responder
-            .parse_message_3_with_credential_lookup(crypto_r, &message_3, |id| {
-                credential_check_or_fetch(Some(cred_i.clone()), id.clone())
-            })
-            .unwrap();
+        let (responder, id_cred_i) = responder.parse_message_3_psk(crypto_r, &message_3).unwrap();
         let valid_cred_i = credential_check_or_fetch(Some(cred_i), id_cred_i).unwrap();
+        let (responder, _ead_3) = responder
+            .decrypt_message_3(crypto_r, &valid_cred_i)
+            .unwrap();
         let (responder, r_prk_out) = responder.verify_message_3(crypto_r, valid_cred_i).unwrap();
 
         let initiator = initiator.completed_without_message_4().unwrap();

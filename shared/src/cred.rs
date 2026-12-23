@@ -188,9 +188,9 @@ impl IdCred {
     /// `WrongCredentialType` if it carries a symmetric key.
     ///
     /// Note that for the PSK method the same rule is enforced earlier, in
-    /// `r_parse_message_3_psk_with_cred_resolver`, which rejects a by-value `ID_CRED_PSK` before
-    /// any resolver runs. Neither check subsumes the other: that one protects handshakes that use
-    /// an application-supplied resolver, this one protects direct callers of
+    /// `r_parse_message_3_psk`, which rejects a by-value `ID_CRED_PSK` before
+    /// the application looks up the credential. Neither check subsumes the other: that one protects
+    /// handshakes with an application-supplied lookup, this one protects direct callers of
     /// `credential_lookup_or_fetch` and `credential_check_or_fetch`.
     #[hax_lib::requires(self.invariant())]
     #[hax_lib::ensures(|r| match r {

@@ -223,6 +223,19 @@ impl<Crypto: Cal> core::fmt::Debug for ProcessedM2<Crypto> {
             .finish()
     }
 }
+/// The Responder knows the identifier of the PSK, but doesn't have the PSK yet.
+///
+/// Only used by the PSK method.
+#[derive(Debug)]
+pub struct ParsedM3Psk {
+    pub y: BytesP256ElemLen, // ephemeral private key of the responder
+    pub prk_3e2m: BytesHashLen,
+    pub th_3: BytesHashLen,
+    pub cred_r: Credential,
+    pub id_cred_psk: IdCred,
+    pub ciphertext_3b: BufferCiphertext3,
+}
+
 #[derive(Debug)]
 pub enum ProcessingM3MethodSpecifics {
     StatStat {

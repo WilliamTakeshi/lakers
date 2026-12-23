@@ -1,5 +1,5 @@
 use super::psk::{
-    r_parse_message_3_psk_with_cred_resolver, r_prepare_message_2_psk, r_verify_message_3_psk,
+    r_decrypt_message_3_psk, r_parse_message_3_psk, r_prepare_message_2_psk, r_verify_message_3_psk,
 };
 use super::sig::{r_parse_message_3_sig, r_prepare_message_2_sig, r_verify_message_3_sig};
 use super::stat::{r_parse_message_3_stat, r_prepare_message_2_stat, r_verify_message_3_stat};
@@ -10,7 +10,7 @@ use super::{
 #[cfg(doc)]
 use crate::credential_lookup_or_fetch;
 use crate::state::{
-    Completed, ProcessedM3, ProcessingM1, ProcessingM3, ProcessingM3MethodSpecifics,
+    Completed, ParsedM3Psk, ProcessedM3, ProcessingM1, ProcessingM3, ProcessingM3MethodSpecifics,
     ResponderStart, WaitM3, WaitM3MethodSpecifics,
 };
 use crate::{generate_connection_identifier_cbor, ResponderIdentity};
@@ -168,7 +168,7 @@ impl WaitM3 {
     ///
     /// Not supported for the PSK method, where it fails with `UnsupportedMethod`: resolving
     /// `ID_CRED_PSK` requires a lookup against locally stored credentials, which this entry point
-    /// has no way to perform. Use [`Self::parse_message_3_with_credential_lookup`] instead.
+    /// has no way to perform. Use [`Self::parse_message_3_psk`] instead.
     #[hax_lib::requires(self.invariant() && message_3.invariant())]
     #[hax_lib::ensures(|res| match res {
         Ok((state, id_cred_i, ead_3)) => state.invariant() && id_cred_i.invariant() && ead_3.invariant(),
@@ -204,9 +204,34 @@ impl WaitM3 {
         ))
     }
 
-    /// Parse message 3, using `resolve_cred_i` to find the credential of an `ID_CRED_I`.
+    /// Parse message 3 of the PSK method, recovering `ID_CRED_PSK`.
     ///
-    /// [`credential_lookup_or_fetch`] does this for a list of known credentials.
+    /// The application looks up the credential that belongs to it, and passes it to
+    /// [`ParsedM3Psk::decrypt_message_3`]. [`credential_lookup_or_fetch`] does the lookup for a list
+    /// of known credentials.
+    ///
+    /// Fails with `UnsupportedMethod` for the other methods, which use [`Self::parse_message_3`].
+    pub fn parse_message_3_psk<C: Cal>(
+        self,
+        crypto: &mut C,
+        message_3: &BufferMessage3,
+    ) -> Result<(ParsedM3Psk, IdCred), LAKEError> {
+        trace!("Enter parse_message_3_psk");
+        let parsed = match &self.method_specifics {
+            WaitM3MethodSpecifics::Psk { cred_r } => {
+                r_parse_message_3_psk(&self, crypto, message_3, cred_r)?
+            }
+            _ => return Err(LAKEError::UnsupportedMethod),
+        };
+        let id_cred_psk = parsed.id_cred_psk.clone();
+
+        Ok((parsed, id_cred_psk))
+    }
+
+    /// Parse message 3, using `resolve_cred_i` to find the credential of an `ID_CRED_PSK`.
+    ///
+    /// For the PSK method, this is [`Self::parse_message_3_psk`] and
+    /// [`ParsedM3Psk::decrypt_message_3`] in one call, for a single candidate credential.
     pub fn parse_message_3_with_credential_lookup<F>(
         self,
         crypto: &mut impl Cal,
@@ -224,13 +249,11 @@ impl WaitM3 {
             WaitM3MethodSpecifics::SigSig { .. } => {
                 r_parse_message_3_sig(&self, crypto, message_3)?
             }
-            WaitM3MethodSpecifics::Psk { cred_r } => r_parse_message_3_psk_with_cred_resolver(
-                &self,
-                crypto,
-                message_3,
-                cred_r,
-                resolve_cred_i,
-            )?,
+            WaitM3MethodSpecifics::Psk { cred_r } => {
+                let parsed = r_parse_message_3_psk(&self, crypto, message_3, cred_r)?;
+                let cred_i = resolve_cred_i(&parsed.id_cred_psk)?;
+                r_decrypt_message_3_psk(&parsed, crypto, &cred_i)?
+            }
         };
 
         Ok((
@@ -243,6 +266,34 @@ impl WaitM3 {
                 ead_3: parsed.ead_3.clone(),
             },
             parsed.id_cred,
+            parsed.ead_3,
+        ))
+    }
+}
+
+#[hax_lib::attributes]
+impl ParsedM3Psk {
+    /// Decrypts the rest of message 3 with the PSK in `cred_i`.
+    ///
+    /// Fails if `cred_i` is not the credential that the Initiator used. The state is not consumed, so
+    /// that another candidate can be tried when `ID_CRED_PSK` belongs to more than one credential.
+    pub fn decrypt_message_3<C: Cal>(
+        &self,
+        crypto: &mut C,
+        cred_i: &Credential,
+    ) -> Result<(ProcessingM3, EadItems), LAKEError> {
+        trace!("Enter decrypt_message_3");
+        let parsed = r_decrypt_message_3_psk(self, crypto, cred_i)?;
+
+        Ok((
+            ProcessingM3 {
+                method_specifics: parsed.method_specifics,
+                y: self.y,
+                prk_3e2m: self.prk_3e2m,
+                th_3: self.th_3,
+                plaintext_3: parsed.plaintext_3,
+                ead_3: parsed.ead_3.clone(),
+            },
             parsed.ead_3,
         ))
     }
