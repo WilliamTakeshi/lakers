@@ -5336,126 +5336,8 @@ def lake.responder.WaitM3.parse_message_3_psk
           (core.convert.From.Blanket lakers_shared.error.LAKEError) residual
       ok (r1, crypto1)
 
-/-- [lakers::lake::responder::{lakers::state::WaitM3}::parse_message_3_with_credential_lookup]:
-    Source: 'lib/src/lake/responder.rs', lines 240:4-276:5
-    Visibility: public -/
-def lake.responder.WaitM3.parse_message_3_with_credential_lookup
-  {F : Type} {T1 : Type} {Clause1_SignKey : Type}
-  (coreopsfunctionFnFTupleShared0IdCredResultCredentialLAKEErrorInst :
-  core.ops.function.Fn F lakers_shared.cred.IdCred (core.result.Result
-  lakers_shared.cred.Credential lakers_shared.error.LAKEError))
-  (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal T1
-  Clause1_SignKey) (self : state.WaitM3) (crypto : T1)
-  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) (resolve_cred_i : F)
-  :
-  RustM ((core.result.Result (state.ProcessingM3 × lakers_shared.cred.IdCred
-    × lakers_shared.ead.EadItems) lakers_shared.error.LAKEError) × T1)
-  := do
-  match self.method_specifics with
-  | state.WaitM3MethodSpecifics.StatStat =>
-    let (r, crypto1) ←
-      lake.stat.r_parse_message_3_stat lakers_sharedcryptocalCalInst self
-        crypto message_3
-    let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-    match cf with
-    | core.ops.control_flow.ControlFlow.Continue val =>
-      let ei ←
-        lakers_shared.ead.EadItems.Insts.CoreCloneClone.clone val.ead_3
-      ok (core.result.Result.Ok
-        ({
-           method_specifics := val.method_specifics,
-           y := self.y,
-           prk_3e2m := self.prk_3e2m,
-           th_3 := self.th_3,
-           plaintext_3 := val.plaintext_3,
-           ead_3 := ei
-         }, val.id_cred, val.ead_3), crypto1)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ←
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-          (state.ProcessingM3 × lakers_shared.cred.IdCred ×
-          lakers_shared.ead.EadItems) (core.convert.From.Blanket
-          lakers_shared.error.LAKEError) residual
-      ok (r1, crypto1)
-  | state.WaitM3MethodSpecifics.SigSig =>
-    let (r, crypto1) ←
-      lake.sig.r_parse_message_3_sig lakers_sharedcryptocalCalInst self crypto
-        message_3
-    let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-    match cf with
-    | core.ops.control_flow.ControlFlow.Continue val =>
-      let ei ←
-        lakers_shared.ead.EadItems.Insts.CoreCloneClone.clone val.ead_3
-      ok (core.result.Result.Ok
-        ({
-           method_specifics := val.method_specifics,
-           y := self.y,
-           prk_3e2m := self.prk_3e2m,
-           th_3 := self.th_3,
-           plaintext_3 := val.plaintext_3,
-           ead_3 := ei
-         }, val.id_cred, val.ead_3), crypto1)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ←
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-          (state.ProcessingM3 × lakers_shared.cred.IdCred ×
-          lakers_shared.ead.EadItems) (core.convert.From.Blanket
-          lakers_shared.error.LAKEError) residual
-      ok (r1, crypto1)
-  | state.WaitM3MethodSpecifics.Psk cred_r =>
-    let (r, crypto1) ←
-      lake.psk.r_parse_message_3_psk lakers_sharedcryptocalCalInst self crypto
-        message_3 cred_r
-    let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
-    match cf with
-    | core.ops.control_flow.ControlFlow.Continue val =>
-      let r1 ←
-        coreopsfunctionFnFTupleShared0IdCredResultCredentialLAKEErrorInst.call
-          resolve_cred_i val.id_cred_psk
-      let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
-      match cf1 with
-      | core.ops.control_flow.ControlFlow.Continue val1 =>
-        let (r2, crypto2) ←
-          lake.psk.r_decrypt_message_3_psk lakers_sharedcryptocalCalInst val
-            crypto1 val1
-        let cf2 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
-        match cf2 with
-        | core.ops.control_flow.ControlFlow.Continue val2 =>
-          let ei ←
-            lakers_shared.ead.EadItems.Insts.CoreCloneClone.clone val2.ead_3
-          ok (core.result.Result.Ok
-            ({
-               method_specifics := val2.method_specifics,
-               y := self.y,
-               prk_3e2m := self.prk_3e2m,
-               th_3 := self.th_3,
-               plaintext_3 := val2.plaintext_3,
-               ead_3 := ei
-             }, val2.id_cred, val2.ead_3), crypto2)
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          let r3 ←
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-              (state.ProcessingM3 × lakers_shared.cred.IdCred ×
-              lakers_shared.ead.EadItems) (core.convert.From.Blanket
-              lakers_shared.error.LAKEError) residual
-          ok (r3, crypto2)
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        let r2 ←
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-            (state.ProcessingM3 × lakers_shared.cred.IdCred ×
-            lakers_shared.ead.EadItems) (core.convert.From.Blanket
-            lakers_shared.error.LAKEError) residual
-        ok (r2, crypto1)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ←
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
-          (state.ProcessingM3 × lakers_shared.cred.IdCred ×
-          lakers_shared.ead.EadItems) (core.convert.From.Blanket
-          lakers_shared.error.LAKEError) residual
-      ok (r1, crypto1)
-
 /-- [lakers::lake::responder::{lakers::state::ParsedM3Psk}::decrypt_message_3]:
-    Source: 'lib/src/lake/responder.rs', lines 290:4-309:5
+    Source: 'lib/src/lake/responder.rs', lines 248:4-267:5
     Visibility: public -/
 def lake.responder.ParsedM3Psk.decrypt_message_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5605,7 +5487,7 @@ def lake.sig.r_verify_message_3_sig
       ok (r1, crypto1)
 
 /-- [lakers::lake::responder::{lakers::state::ProcessingM3}::verify_message_3]:
-    Source: 'lib/src/lake/responder.rs', lines 316:4-366:5
+    Source: 'lib/src/lake/responder.rs', lines 274:4-324:5
     Visibility: public -/
 def lake.responder.ProcessingM3.verify_message_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5839,7 +5721,7 @@ def lake.encode_plaintext_4
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::prepare_message_4]:
-    Source: 'lib/src/lake/responder.rs', lines 376:4-393:5
+    Source: 'lib/src/lake/responder.rs', lines 334:4-351:5
     Visibility: public -/
 def lake.responder.ProcessedM3.prepare_message_4
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5876,7 +5758,7 @@ def lake.responder.ProcessedM3.prepare_message_4
     ok (r1, crypto)
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::completed_without_message_4]:
-    Source: 'lib/src/lake/responder.rs', lines 396:4-402:5
+    Source: 'lib/src/lake/responder.rs', lines 354:4-360:5
     Visibility: public -/
 def lake.responder.ProcessedM3.completed_without_message_4
   (self : state.ProcessedM3) :

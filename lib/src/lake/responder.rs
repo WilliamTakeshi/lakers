@@ -232,48 +232,6 @@ impl WaitM3 {
 
         Ok((parsed, id_cred_psk))
     }
-
-    /// Parse message 3, using `resolve_cred_i` to find the credential of an `ID_CRED_PSK`.
-    ///
-    /// For the PSK method, this is [`Self::parse_message_3_psk`] and
-    /// [`ParsedM3Psk::decrypt_message_3`] in one call, for a single candidate credential.
-    pub fn parse_message_3_with_credential_lookup<F>(
-        self,
-        crypto: &mut impl Cal,
-        message_3: &BufferMessage3,
-        resolve_cred_i: F,
-    ) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError>
-    where
-        F: Fn(&IdCred) -> Result<Credential, LAKEError>,
-    {
-        trace!("Enter parse_message_3_with_credential_lookup");
-        let parsed = match &self.method_specifics {
-            WaitM3MethodSpecifics::StatStat { .. } => {
-                r_parse_message_3_stat(&self, crypto, message_3)?
-            }
-            WaitM3MethodSpecifics::SigSig { .. } => {
-                r_parse_message_3_sig(&self, crypto, message_3)?
-            }
-            WaitM3MethodSpecifics::Psk { cred_r } => {
-                let parsed = r_parse_message_3_psk(&self, crypto, message_3, cred_r)?;
-                let cred_i = resolve_cred_i(&parsed.id_cred_psk)?;
-                r_decrypt_message_3_psk(&parsed, crypto, &cred_i)?
-            }
-        };
-
-        Ok((
-            ProcessingM3 {
-                method_specifics: parsed.method_specifics,
-                y: self.y,
-                prk_3e2m: self.prk_3e2m,
-                th_3: self.th_3,
-                plaintext_3: parsed.plaintext_3,
-                ead_3: parsed.ead_3.clone(),
-            },
-            parsed.id_cred,
-            parsed.ead_3,
-        ))
-    }
 }
 
 #[hax_lib::attributes]

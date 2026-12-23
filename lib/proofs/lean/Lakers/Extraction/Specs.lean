@@ -3509,7 +3509,7 @@ def
 
 
 /-- [lakers::lake::responder::{lakers::state::ParsedM3Psk}::decrypt_message_3::pre]:
-    Source: 'lib/src/lake/responder.rs', lines 285:4-285:64 -/
+    Source: 'lib/src/lake/responder.rs', lines 243:4-243:64 -/
 @[reducible]
 def lake.responder.ParsedM3Psk.decrypt_message_3.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3523,7 +3523,7 @@ def lake.responder.ParsedM3Psk.decrypt_message_3.pre
   else ok false
 
 /-- [lakers::lake::responder::{lakers::state::ParsedM3Psk}::decrypt_message_3::post]:
-    Source: 'lib/src/lake/responder.rs', lines 286:4-289:7 -/
+    Source: 'lib/src/lake/responder.rs', lines 244:4-247:7 -/
 @[reducible]
 def lake.responder.ParsedM3Psk.decrypt_message_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3565,7 +3565,7 @@ def
 
 
 /-- [lakers::lake::responder::{lakers::state::ProcessingM3}::verify_message_3::pre]:
-    Source: 'lib/src/lake/responder.rs', lines 314:4-314:70 -/
+    Source: 'lib/src/lake/responder.rs', lines 272:4-272:70 -/
 @[reducible]
 def lake.responder.ProcessingM3.verify_message_3.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3579,7 +3579,7 @@ def lake.responder.ProcessingM3.verify_message_3.pre
   else ok false
 
 /-- [lakers::lake::responder::{lakers::state::ProcessingM3}::verify_message_3::post]:
-    Source: 'lib/src/lake/responder.rs', lines 315:4-315:33 -/
+    Source: 'lib/src/lake/responder.rs', lines 273:4-273:33 -/
 @[reducible]
 def lake.responder.ProcessingM3.verify_message_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3613,7 +3613,7 @@ def
 
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::prepare_message_4::pre]:
-    Source: 'lib/src/lake/responder.rs', lines 371:4-371:43 -/
+    Source: 'lib/src/lake/responder.rs', lines 329:4-329:43 -/
 @[reducible]
 def lake.responder.ProcessedM3.prepare_message_4.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3624,7 +3624,7 @@ def lake.responder.ProcessedM3.prepare_message_4.pre
   lakers_shared.ead.EadItems.invariant ead_4
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::prepare_message_4::post]:
-    Source: 'lib/src/lake/responder.rs', lines 372:4-375:7 -/
+    Source: 'lib/src/lake/responder.rs', lines 330:4-333:7 -/
 @[reducible]
 def lake.responder.ProcessedM3.prepare_message_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3664,7 +3664,7 @@ def
 
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::completed_without_message_4::post]:
-    Source: 'lib/src/lake/responder.rs', lines 395:4-395:33 -/
+    Source: 'lib/src/lake/responder.rs', lines 353:4-353:33 -/
 @[reducible]
 def lake.responder.ProcessedM3.completed_without_message_4.post
   (self_ : state.ProcessedM3)

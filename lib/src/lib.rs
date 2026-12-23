@@ -553,12 +553,12 @@ mod test {
             )
             .unwrap();
 
-        let (responder, id_cred_i, _ead_3) = responder
-            .parse_message_3_with_credential_lookup(&mut crypto, &message_3, |id| {
-                credential_check_or_fetch(Some(cred_i.clone()), id.clone())
-            })
+        let (responder, id_cred_psk) = responder
+            .parse_message_3_psk(&mut crypto, &message_3)
             .unwrap();
-        assert!(id_cred_i.reference_only().unwrap());
+        assert!(id_cred_psk.reference_only().unwrap());
+        let cred_i = credential_check_or_fetch(Some(cred_i), id_cred_psk).unwrap();
+        let (responder, _ead_3) = responder.decrypt_message_3(&mut crypto, &cred_i).unwrap();
         let (responder, r_prk_out) = responder
             .verify_message_3(&mut crypto, cred_i.clone())
             .unwrap();
