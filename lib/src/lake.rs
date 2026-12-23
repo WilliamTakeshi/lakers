@@ -1,10 +1,9 @@
 use crate::state::{
-    Completed, InitiatorStart, ParsedMessage2Details, PrepareMessage2Details, ProcessedM2,
-    ProcessedM2MethodSpecifics, ProcessedM3, ProcessingM1, ProcessingM2,
-    ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, ResponderStart, WaitM2,
-    WaitM3, WaitM3MethodSpecifics, WaitM4,
+    Completed, InitiatorStart, ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics,
+    ProcessedM3, ProcessingM1, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
+    ProcessingM3MethodSpecifics, ResponderStart, WaitM2, WaitM3, WaitM3MethodSpecifics, WaitM4,
 };
-use crate::InitiatorIdentity;
+use crate::{credential_check_or_fetch, InitiatorIdentity, ResponderIdentity};
 use lakers_shared::crypto::{
     aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, sha256_digest, Cal,
     Sha256,
@@ -201,44 +200,42 @@ impl ProcessingM1 {
     pub fn prepare_message_2<C: Cal>(
         self,
         crypto: &mut C,
+        identity: &ResponderIdentity<C>,
         cred_r: Credential,
-        method_details: PrepareMessage2Details<'_, C>,
+        cred_transfer: CredentialTransfer,
         c_r: ConnId,
         ead_2: &EadItems,
     ) -> Result<(WaitM3, BufferMessage2), LAKEError> {
         let th_2 = compute_th_2(crypto, &self.g_y, &self.h_message_1);
         let prk_2e = compute_prk_2e(crypto, &self.y, &self.g_x, &th_2)?;
 
-        let prepared = match (self.method, method_details) {
-            (LAKEMethod::StatStat, PrepareMessage2Details::StatStat { r, cred_transfer }) => {
-                r_prepare_message_2_stat(
-                    &self,
-                    crypto,
-                    cred_r,
-                    r,
-                    c_r,
-                    cred_transfer,
-                    ead_2,
-                    &th_2,
-                    &prk_2e,
-                )?
-            }
-            (LAKEMethod::SigSig, PrepareMessage2Details::SigSig { r, cred_transfer }) => {
-                r_prepare_message_2_sig(
-                    crypto,
-                    cred_r,
-                    r,
-                    c_r,
-                    cred_transfer,
-                    ead_2,
-                    &th_2,
-                    &prk_2e,
-                )?
-            }
-            (LAKEMethod::PSK, PrepareMessage2Details::Psk) => {
+        let prepared = match (self.method, identity) {
+            (LAKEMethod::StatStat, ResponderIdentity::StatStat { r }) => r_prepare_message_2_stat(
+                &self,
+                crypto,
+                cred_r,
+                r,
+                c_r,
+                cred_transfer,
+                ead_2,
+                &th_2,
+                &prk_2e,
+            )?,
+            (LAKEMethod::SigSig, ResponderIdentity::SigSig { r }) => r_prepare_message_2_sig(
+                crypto,
+                cred_r,
+                r,
+                c_r,
+                cred_transfer,
+                ead_2,
+                &th_2,
+                &prk_2e,
+            )?,
+            (LAKEMethod::PSK, ResponderIdentity::Psk) => {
                 r_prepare_message_2_psk(crypto, cred_r, c_r, ead_2, &th_2, &prk_2e)?
             }
-            _ => return Err(LAKEError::UnsupportedMethod),
+            // FIXME: Distinguish `MissingIdentity` from `MethodIdentityMismatch` here;
+            _ => return Err(LAKEError::MissingIdentity), // or UnsupportedMethod
         };
 
         let mut ct: BufferCiphertext2 = BufferCiphertext2::new();
@@ -476,9 +473,19 @@ impl ProcessingM2 {
     pub fn verify_message_2<C: Cal>(
         self,
         crypto: &mut C,
-        valid_cred_r: Credential,
+        cred_expected: Option<Credential>,
         i: InitiatorIdentity<C>, // I's private authentication key when required by method
     ) -> Result<ProcessedM2<C>, LAKEError> {
+        let valid_cred_r = match &self.method_specifics {
+            ProcessingM2MethodSpecifics::StatStat { id_cred_r, .. }
+            | ProcessingM2MethodSpecifics::SigSig { id_cred_r, .. } => {
+                credential_check_or_fetch(cred_expected, id_cred_r.clone())?
+            }
+            ProcessingM2MethodSpecifics::Psk {} => {
+                cred_expected.ok_or(LAKEError::MissingIdentity)?
+            }
+        };
+
         // The overall verification flow is shared across methods, but `prk_3e2m`,
         // `th_3`, and `prk_4e3m` still depend on the LAKE method, so the match keeps
         // the method-specific derivation in the child modules and only shares the final

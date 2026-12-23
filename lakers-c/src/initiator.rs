@@ -191,19 +191,9 @@ pub unsafe extern "C" fn initiator_verify_message_2(
         Some((*cred_expected).to_rust())
     };
 
-    let valid_cred_r = match &state.method_specifics {
-        ProcessingM2MethodSpecifics::StatStat { id_cred_r, .. }
-        | ProcessingM2MethodSpecifics::SigSig { id_cred_r, .. } => {
-            lakers::credential_check_or_fetch(cred_expected, id_cred_r.clone())
-        }
-        ProcessingM2MethodSpecifics::Psk {} => cred_expected.ok_or(LAKEError::MissingIdentity),
-    };
-
     let keep_signing_key = matches!(identity, InitiatorIdentity::SigSig { .. });
 
-    match valid_cred_r
-        .and_then(|valid_cred_r| state.verify_message_2(crypto, valid_cred_r, identity))
-    {
+    match state.verify_message_2(crypto, cred_expected, identity) {
         Ok(state) => {
             ProcessedM2C::copy_into_c(state, &mut (*initiator_c).processed_m2);
             (*initiator_c).cred_i = cred_i;

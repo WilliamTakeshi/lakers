@@ -177,7 +177,7 @@ impl PyLakeInitiator {
 
         let state = self.take_processing_m2()?.verify_message_2(
             &mut default_crypto(),
-            valid_cred_r,
+            Some(valid_cred_r),
             identity,
         )?;
         self.processed_m2 = Some(state);

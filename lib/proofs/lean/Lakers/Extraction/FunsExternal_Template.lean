@@ -29,7 +29,7 @@ set_option maxRecDepth 2048
 open lakers
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::PreparedMessage2}::fmt]:
-    Source: 'lib/src/lake.rs', lines 42:9-42:14
+    Source: 'lib/src/lake.rs', lines 41:9-41:14
     Visibility: public -/
 axiom lake.PreparedMessage2.Insts.CoreFmtDebug.fmt
   :
@@ -38,7 +38,7 @@ axiom lake.PreparedMessage2.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::ParsedMessage3}::fmt]:
-    Source: 'lib/src/lake.rs', lines 49:9-49:14
+    Source: 'lib/src/lake.rs', lines 48:9-48:14
     Visibility: public -/
 axiom lake.ParsedMessage3.Insts.CoreFmtDebug.fmt
   :
@@ -47,7 +47,7 @@ axiom lake.ParsedMessage3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::DecodedMessage2}::fmt]:
-    Source: 'lib/src/lake.rs', lines 56:9-56:14
+    Source: 'lib/src/lake.rs', lines 55:9-55:14
     Visibility: public -/
 axiom lake.DecodedMessage2.Insts.CoreFmtDebug.fmt
   :
@@ -56,7 +56,7 @@ axiom lake.DecodedMessage2.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::PreparedMessage3}::fmt]:
-    Source: 'lib/src/lake.rs', lines 70:9-70:14
+    Source: 'lib/src/lake.rs', lines 69:9-69:14
     Visibility: public -/
 axiom lake.PreparedMessage3.Insts.CoreFmtDebug.fmt
   :
@@ -65,7 +65,7 @@ axiom lake.PreparedMessage3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::VerifiedMessage3}::fmt]:
-    Source: 'lib/src/lake.rs', lines 75:9-75:14
+    Source: 'lib/src/lake.rs', lines 74:9-74:14
     Visibility: public -/
 axiom lake.VerifiedMessage3.Insts.CoreFmtDebug.fmt
   :
@@ -74,7 +74,7 @@ axiom lake.VerifiedMessage3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::SignatureOrMac}::fmt]:
-    Source: 'lib/src/lake.rs', lines 81:9-81:14
+    Source: 'lib/src/lake.rs', lines 80:9-80:14
     Visibility: public -/
 axiom lake.SignatureOrMac.Insts.CoreFmtDebug.fmt
   :
@@ -137,7 +137,7 @@ axiom state.WaitM3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM2MethodSpecifics}::fmt]:
-    Source: 'lib/src/state.rs', lines 92:9-92:14
+    Source: 'lib/src/state.rs', lines 50:9-50:14
     Visibility: public -/
 axiom state.ProcessingM2MethodSpecifics.Insts.CoreFmtDebug.fmt
   :
@@ -146,7 +146,7 @@ axiom state.ProcessingM2MethodSpecifics.Insts.CoreFmtDebug.fmt
     (core.fmt.Formatter → core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM2}::fmt]:
-    Source: 'lib/src/state.rs', lines 105:9-105:14
+    Source: 'lib/src/state.rs', lines 63:9-63:14
     Visibility: public -/
 axiom state.ProcessingM2.Insts.CoreFmtDebug.fmt
   :
@@ -155,7 +155,7 @@ axiom state.ProcessingM2.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ParsedMessage2Details}::fmt]:
-    Source: 'lib/src/state.rs', lines 118:9-118:14
+    Source: 'lib/src/state.rs', lines 76:9-76:14
     Visibility: public -/
 axiom state.ParsedMessage2Details.Insts.CoreFmtDebug.fmt
   :
@@ -164,7 +164,7 @@ axiom state.ParsedMessage2Details.Insts.CoreFmtDebug.fmt
     (core.fmt.Formatter → core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM3MethodSpecifics}::fmt]:
-    Source: 'lib/src/state.rs', lines 165:9-165:14
+    Source: 'lib/src/state.rs', lines 123:9-123:14
     Visibility: public -/
 axiom state.ProcessingM3MethodSpecifics.Insts.CoreFmtDebug.fmt
   :
@@ -173,7 +173,7 @@ axiom state.ProcessingM3MethodSpecifics.Insts.CoreFmtDebug.fmt
     (core.fmt.Formatter → core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM3}::fmt]:
-    Source: 'lib/src/state.rs', lines 180:9-180:14
+    Source: 'lib/src/state.rs', lines 138:9-138:14
     Visibility: public -/
 axiom state.ProcessingM3.Insts.CoreFmtDebug.fmt
   :
@@ -182,7 +182,7 @@ axiom state.ProcessingM3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessedM3}::fmt]:
-    Source: 'lib/src/state.rs', lines 190:9-190:14
+    Source: 'lib/src/state.rs', lines 148:9-148:14
     Visibility: public -/
 axiom state.ProcessedM3.Insts.CoreFmtDebug.fmt
   :
@@ -191,7 +191,7 @@ axiom state.ProcessedM3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::WaitM4}::fmt]:
-    Source: 'lib/src/state.rs', lines 198:9-198:14
+    Source: 'lib/src/state.rs', lines 156:9-156:14
     Visibility: public -/
 axiom state.WaitM4.Insts.CoreFmtDebug.fmt
   :
@@ -200,7 +200,7 @@ axiom state.WaitM4.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::Completed}::fmt]:
-    Source: 'lib/src/state.rs', lines 207:9-207:14
+    Source: 'lib/src/state.rs', lines 165:9-165:14
     Visibility: public -/
 axiom state.Completed.Insts.CoreFmtDebug.fmt
   :

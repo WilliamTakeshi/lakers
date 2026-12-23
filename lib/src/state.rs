@@ -47,48 +47,6 @@ pub struct WaitM3 {
     pub th_3: BytesHashLen,
 }
 
-/// Method-specific details required to prepare LAKE message_2.
-pub enum PrepareMessage2Details<'a, Crypto: Cal> {
-    StatStat {
-        r: &'a BytesP256ElemLen,
-        cred_transfer: CredentialTransfer,
-    },
-    SigSig {
-        r: &'a SignSecretKeyOf<Crypto>,
-        cred_transfer: CredentialTransfer,
-    },
-    Psk,
-}
-
-// Can't be derived: #[derive] would require `Crypto: Clone`/`Crypto: Copy`, although the variants
-// only hold references and are always `Copy`.
-// Replace with a derive once minimal derives land.
-impl<Crypto: Cal> Clone for PrepareMessage2Details<'_, Crypto> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<Crypto: Cal> Copy for PrepareMessage2Details<'_, Crypto> {}
-
-// Hand-written so that the private key `r` is not printed.
-#[cfg(not(hax))]
-impl<Crypto: Cal> core::fmt::Debug for PrepareMessage2Details<'_, Crypto> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Self::StatStat { cred_transfer, .. } => f
-                .debug_struct("StatStat")
-                .field("cred_transfer", cred_transfer)
-                .finish_non_exhaustive(),
-            Self::SigSig { cred_transfer, .. } => f
-                .debug_struct("SigSig")
-                .field("cred_transfer", cred_transfer)
-                .finish_non_exhaustive(),
-            Self::Psk => f.write_str("Psk"),
-        }
-    }
-}
-
 #[derive(Debug)]
 #[repr(C)]
 pub enum ProcessingM2MethodSpecifics {

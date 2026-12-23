@@ -207,3 +207,13 @@ def test_sigsig_initiator_requires_i():
         initiator.verify_message_2(None, CRED_I, valid_cred_r)
     assert str(err.value) == "SigSig requires initiator private key I"
 
+def test_initiator_rejects_cred_r_not_matching_id_cred_r():
+    initiator = LakeInitiator()
+    responder = LakeResponder(CRED_R, R)
+    message_1 = initiator.prepare_message_1()
+    responder.process_message_1(message_1)
+    message_2 = responder.prepare_message_2(CredentialTransfer.ByReference)
+    initiator.parse_message_2(message_2)
+    with pytest.raises(ValueError) as err:
+        initiator.verify_message_2(I, CRED_I, CRED_I)
+    assert str(err.value) == "LAKEError::UnexpectedCredential"

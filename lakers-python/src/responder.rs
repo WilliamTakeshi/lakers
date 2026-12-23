@@ -120,21 +120,12 @@ impl PyLakeResponder {
         };
         let ead_2 = ead_2.try_into()?;
         let processing_m1 = self.as_ref_processing_m1()?;
-        let method_details = match (processing_m1.method, &self.r) {
-            (LAKEMethod::StatStat, ResponderIdentity::StatStat { r }) => {
-                PrepareMessage2Details::StatStat { r, cred_transfer }
-            }
-            (LAKEMethod::SigSig, ResponderIdentity::SigSig { r }) => {
-                PrepareMessage2Details::SigSig { r, cred_transfer }
-            }
-            (LAKEMethod::PSK, ResponderIdentity::Psk) => PrepareMessage2Details::Psk,
-            _ => return Err(LAKEError::MissingIdentity.into()),
-        };
         let (state, message_2) = ProcessingM1 { ..*processing_m1 }.prepare_message_2(
             &mut default_crypto(),
+            &self.r,
             // FIXME: take as reference rather than cloning
             self.cred_r.clone(),
-            method_details,
+            cred_transfer,
             c_r,
             &ead_2,
         )?;

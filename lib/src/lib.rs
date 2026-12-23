@@ -223,22 +223,11 @@ impl<Crypto: Cal> LakeResponderProcessedM1<Crypto> {
             None => generate_connection_identifier_cbor(&mut self.crypto),
         };
 
-        let method_details = match (self.state.method, &self.r) {
-            (LAKEMethod::StatStat, ResponderIdentity::StatStat { r }) => {
-                PrepareMessage2Details::StatStat { r, cred_transfer }
-            }
-            (LAKEMethod::SigSig, ResponderIdentity::SigSig { r }) => {
-                PrepareMessage2Details::SigSig { r, cred_transfer }
-            }
-            (LAKEMethod::PSK, ResponderIdentity::Psk) => PrepareMessage2Details::Psk {},
-            // FIXME: Distinguish `MissingIdentity` from `MethodIdentityMismatch` here;
-            _ => return Err(LAKEError::MissingIdentity), // or UnsupportedMethod
-        };
-
         match self.state.prepare_message_2(
             &mut self.crypto,
+            &self.r,
             self.cred_r,
-            method_details,
+            cred_transfer,
             c_r,
             ead_2,
         ) {
@@ -491,18 +480,9 @@ impl<'a, Crypto: Cal> LakeInitiatorProcessingM2<Crypto> {
     ) -> Result<LakeInitiatorProcessedM2<Crypto>, LAKEError> {
         trace!("Enter verify_message_2");
         let i = self.i.ok_or(LAKEError::MissingIdentity)?;
-        let valid_cred_r = match &self.state.method_specifics {
-            ProcessingM2MethodSpecifics::StatStat { id_cred_r, .. }
-            | ProcessingM2MethodSpecifics::SigSig { id_cred_r, .. } => {
-                credential_check_or_fetch(cred_expected, id_cred_r.clone())?
-            }
-            ProcessingM2MethodSpecifics::Psk {} => {
-                cred_expected.ok_or(LAKEError::MissingIdentity)?
-            }
-        };
         match self
             .state
-            .verify_message_2(&mut self.crypto, valid_cred_r, i)
+            .verify_message_2(&mut self.crypto, cred_expected, i)
         {
             Ok(state) => Ok(LakeInitiatorProcessedM2 {
                 state,
