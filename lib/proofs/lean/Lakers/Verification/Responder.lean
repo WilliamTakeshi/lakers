@@ -2,6 +2,7 @@ module
 public import Aeneas
 public import CoreModels
 public import Lakers.Verification.Stat
+public import Lakers.Verification.ConnectionId
 public import Lakers.Verification.Sig
 public import Lakers.Verification.Psk
 public import Lakers.Verification.Suites
@@ -87,11 +88,11 @@ theorem lake.responder.ResponderStart.process_message_1.spec.proof {C : Type} {C
 theorem lake.responder.ProcessingM1.prepare_message_2.triple {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (lakers_sharedcryptocalTryCryptoRngInst : lakers_shared.crypto.cal.TryCryptoRng C) (self : state.ProcessingM1) (crypto : C) (identity : ResponderIdentity C Clause0_SignKey) (cred_r : lakers_shared.cred.Credential) (cred_transfer : lakers_shared.CredentialTransfer) (c_r : core.option.Option lakers_shared.conn_id.ConnId) (ead_2 : lakers_shared.ead.EadItems)
     (h0 : cred.Credential.valid cred_r)
     (h1 : ead.EadItems.valid ead_2)
-    (h2 : ∃ c, c_r = core.option.Option.Some c ∧ conn_id.ConnId.valid c) :
+    (h2 : ∀ c, c_r = core.option.Option.Some c → conn_id.ConnId.valid c) :
     ⦃ ⌜ True ⌝ ⦄ lake.responder.ProcessingM1.prepare_message_2 lakers_sharedcryptocalCalInst lakers_sharedcryptocalTryCryptoRngInst self crypto identity cred_r cred_transfer c_r ead_2
     ⦃ ⇓ r => ⌜ ∀ v, r.1 = core.result.Result.Ok v → state.WaitM3.valid v.1 ∧ v.2.length.val ≤ 192 ⌝ ⦄ := by
   unfold lake.responder.ProcessingM1.prepare_message_2
-  step_mvcgen [lake.stat.r_prepare_message_2_stat.triple, lake.sig.r_prepare_message_2_sig.triple, lake.psk.r_prepare_message_2_psk.triple, fill_with_slice_fits_triple, array_default_triple, buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index, LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from, core.slice.Slice.len]
+  step_mvcgen [generate_connection_identifier_cbor.triple, lake.stat.r_prepare_message_2_stat.triple, lake.sig.r_prepare_message_2_sig.triple, lake.psk.r_prepare_message_2_psk.triple, fill_with_slice_fits_triple, array_default_triple, buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index, LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from, core.slice.Slice.len]
   all_goals first
     | (simp [Array.to_slice, Array.to_slice_mut]; done)
     | grind [

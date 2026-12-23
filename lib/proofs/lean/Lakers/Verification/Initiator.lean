@@ -2,6 +2,7 @@ module
 public import Aeneas
 public import CoreModels
 public import Lakers.Verification.Stat
+public import Lakers.Verification.ConnectionId
 public import Lakers.Verification.Sig
 public import Lakers.Verification.Psk
 public import Lakers.Verification.CredentialCheck
@@ -110,12 +111,12 @@ theorem lake.initiator.InitiatorStart.selected_cipher_suite.spec.proof (self : s
 
 theorem lake.initiator.InitiatorStart.prepare_message_1.triple {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (lakers_sharedcryptocalTryCryptoRngInst : lakers_shared.crypto.cal.TryCryptoRng C) (self : state.InitiatorStart) (crypto : C) (c_i : core.option.Option lakers_shared.conn_id.ConnId) (ead_1 : lakers_shared.ead.EadItems)
     (h0 : state.InitiatorStart.valid self)
-    (h1 : ∃ c, c_i = core.option.Option.Some c ∧ conn_id.ConnId.valid c)
+    (h1 : ∀ c, c_i = core.option.Option.Some c → conn_id.ConnId.valid c)
     (h2 : ead.EadItems.valid ead_1) :
     ⦃ ⌜ True ⌝ ⦄ lake.initiator.InitiatorStart.prepare_message_1 lakers_sharedcryptocalCalInst lakers_sharedcryptocalTryCryptoRngInst self crypto c_i ead_1
     ⦃ ⇓ r => ⌜ ∀ v, r.1 = core.result.Result.Ok v → v.2.length.val ≤ 192 ⌝ ⦄ := by
   unfold lake.initiator.InitiatorStart.prepare_message_1
-  step_mvcgen [array_default_triple, buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index, LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from, core.slice.Slice.len]
+  step_mvcgen [generate_connection_identifier_cbor.triple, array_default_triple, buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index, LAKEMethod.Insts.CoreConvertTryFromU8LAKEError.try_from, core.slice.Slice.len]
   all_goals first
     | (simp [Array.to_slice, Array.to_slice_mut]; done)
     | grind [

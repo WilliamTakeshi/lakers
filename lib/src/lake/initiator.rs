@@ -57,7 +57,7 @@ impl InitiatorStart {
     /// A `C_I` is generated if none is given.
     #[hax_lib::requires(self.invariant() && ead_1.invariant() && match &c_i {
         Some(c_i) => c_i.invariant(),
-        None => false,
+        None => true,
     })]
     #[hax_lib::ensures(|res| match res {
         Ok((_, message_1)) => message_1.invariant(),

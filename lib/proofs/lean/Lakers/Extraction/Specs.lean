@@ -31,8 +31,64 @@ noncomputable section
 namespace lakers
 
 
+/-- [lakers::generate_connection_identifier_cbor::post]:
+    Source: 'lib/src/lib.rs', lines 68:0-68:38 -/
+@[reducible]
+def generate_connection_identifier_cbor.post
+  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
+  (p : (lakers_shared.conn_id.ConnId × Crypto)) :
+  RustM Bool
+  := do
+  let (r, _) := p
+  lakers_shared.conn_id.ConnId.invariant r
+
+@[reducible]
+def
+  generate_connection_identifier_cbor.spec {Crypto : Type}
+                                          (lakers_sharedcryptocalTryCryptoRngInst
+                                          :
+                                          lakers_shared.crypto.cal.TryCryptoRng
+                                          Crypto) (crypto : Crypto) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  generate_connection_identifier_cbor lakers_sharedcryptocalTryCryptoRngInst
+  crypto
+  ⦃ ⇓ res =>
+  ⌜
+  (generate_connection_identifier_cbor.post
+  lakers_sharedcryptocalTryCryptoRngInst crypto res).holds ⌝ ⦄
+
+
+/-- [lakers::generate_connection_identifier::post]:
+    Source: 'lib/src/lib.rs', lines 85:0-85:44 -/
+@[reducible]
+def generate_connection_identifier.post
+  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
+  (p : (Std.I8 × Crypto)) :
+  RustM Bool
+  := do
+  let (r, _) := p
+  if r >= (-24)#i8
+  then ok (r <= 23#i8)
+  else ok false
+
+@[reducible]
+def
+  generate_connection_identifier.spec {Crypto : Type}
+                                     (lakers_sharedcryptocalTryCryptoRngInst :
+                                     lakers_shared.crypto.cal.TryCryptoRng
+                                     Crypto) (crypto : Crypto) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  generate_connection_identifier lakers_sharedcryptocalTryCryptoRngInst crypto
+  ⦃ ⇓ res =>
+  ⌜
+  (generate_connection_identifier.post lakers_sharedcryptocalTryCryptoRngInst
+  crypto res).holds ⌝ ⦄
+
+
 /-- [lakers::credential_check_or_fetch::pre]:
-    Source: 'lib/src/lib.rs', lines 97:0-100:3 -/
+    Source: 'lib/src/lib.rs', lines 99:0-102:3 -/
 @[reducible]
 def credential_check_or_fetch.pre
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -49,7 +105,7 @@ def credential_check_or_fetch.pre
   else ok false
 
 /-- [lakers::credential_check_or_fetch::post]:
-    Source: 'lib/src/lib.rs', lines 101:0-104:3 -/
+    Source: 'lib/src/lib.rs', lines 103:0-106:3 -/
 @[reducible]
 def credential_check_or_fetch.post
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -75,7 +131,7 @@ def credential_check_or_fetch.spec
 
 
 /-- [lakers::credential_lookup_or_fetch::pre]:
-    Source: 'lib/src/lib.rs', lines 168:0-168:88 -/
+    Source: 'lib/src/lib.rs', lines 170:0-170:88 -/
 @[reducible]
 def credential_lookup_or_fetch.pre
   (credentials : Slice lakers_shared.cred.Credential)
@@ -88,7 +144,7 @@ def credential_lookup_or_fetch.pre
   else ok false
 
 /-- [lakers::credential_lookup_or_fetch::post]:
-    Source: 'lib/src/lib.rs', lines 169:0-172:3 -/
+    Source: 'lib/src/lib.rs', lines 171:0-174:3 -/
 @[reducible]
 def credential_lookup_or_fetch.post
   (credentials : Slice lakers_shared.cred.Credential)
@@ -2733,7 +2789,7 @@ def lake.initiator.InitiatorStart.prepare_message_1.pre
     if b1
     then
       match c_i with
-      | core.option.Option.None => ok false
+      | core.option.Option.None => ok true
       | core.option.Option.Some c_i1 =>
         lakers_shared.conn_id.ConnId.invariant c_i1
     else ok false
@@ -3155,7 +3211,7 @@ def lake.responder.ProcessingM1.prepare_message_2.pre
     if b1
     then
       match c_r with
-      | core.option.Option.None => ok false
+      | core.option.Option.None => ok true
       | core.option.Option.Some c_r1 =>
         lakers_shared.conn_id.ConnId.invariant c_r1
     else ok false

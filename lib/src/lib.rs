@@ -65,6 +65,7 @@ impl<Crypto: Cal> core::fmt::Debug for InitiatorIdentity<Crypto> {
     }
 }
 
+#[hax_lib::ensures(|r| r.invariant())]
 pub fn generate_connection_identifier_cbor<Crypto: TryCryptoRng>(crypto: &mut Crypto) -> ConnId {
     let c_i = generate_connection_identifier(crypto);
     #[allow(deprecated)]
@@ -81,6 +82,7 @@ pub fn generate_connection_identifier_cbor<Crypto: TryCryptoRng>(crypto: &mut Cr
 const MAX_CONN_ID_DRAWS: usize = 1000;
 
 /// generates an identifier that can be serialized as a single CBOR integer, i.e. -24 <= x <= 23
+#[hax_lib::ensures(|r| r >= -24 && r <= 23)]
 pub fn generate_connection_identifier<Crypto: TryCryptoRng>(crypto: &mut Crypto) -> i8 {
     // TODO: find a better way. The bound is only there to prove that this function terminates, and
     // the fallback below is slightly biased. A working RNG practically never reaches it.

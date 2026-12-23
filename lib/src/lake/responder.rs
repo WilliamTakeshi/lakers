@@ -88,7 +88,7 @@ impl ProcessingM1 {
     /// A `C_R` is generated if none is given.
     #[hax_lib::requires(cred_r.invariant() && ead_2.invariant() && match &c_r {
         Some(c_r) => c_r.invariant(),
-        None => false,
+        None => true,
     })]
     #[hax_lib::ensures(|res| match res {
         Ok((state, message_2)) => state.invariant() && message_2.invariant(),

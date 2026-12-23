@@ -88,11 +88,11 @@ def lake.initiator.InitiatorStart.selected_cipher_suite
     self.suites_i i1
 
 /-- [lakers::MAX_CONN_ID_DRAWS]
-    Source: 'lib/src/lib.rs', lines 81:0-81:38 -/
+    Source: 'lib/src/lib.rs', lines 82:0-82:38 -/
 @[global_simps, irreducible] def MAX_CONN_ID_DRAWS : Std.Usize := 1000#usize
 
 /-- [lakers::generate_connection_identifier]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 1:0-94:1
+    Source: 'lib/src/lib.rs', lines 1:0-96:1
     Visibility: public -/
 @[rust_loop_body]
 def generate_connection_identifier_loop.body
@@ -127,7 +127,7 @@ def generate_connection_identifier_loop.body
     else ok (cont (iter1, crypto1))
 
 /-- [lakers::generate_connection_identifier]: loop 0:
-    Source: 'lib/src/lib.rs', lines 1:0-94:1
+    Source: 'lib/src/lib.rs', lines 1:0-96:1
     Visibility: public -/
 @[rust_loop]
 def generate_connection_identifier_loop
@@ -142,7 +142,7 @@ def generate_connection_identifier_loop
     (iter, crypto)
 
 /-- [lakers::generate_connection_identifier]:
-    Source: 'lib/src/lib.rs', lines 84:0-94:1
+    Source: 'lib/src/lib.rs', lines 86:0-96:1
     Visibility: public -/
 @[reducible]
 def generate_connection_identifier
@@ -154,7 +154,7 @@ def generate_connection_identifier
     { start := 0#usize, «end» := MAX_CONN_ID_DRAWS } crypto
 
 /-- [lakers::generate_connection_identifier_cbor]:
-    Source: 'lib/src/lib.rs', lines 68:0-79:1
+    Source: 'lib/src/lib.rs', lines 69:0-80:1
     Visibility: public -/
 def generate_connection_identifier_cbor
   {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
@@ -792,7 +792,7 @@ def state.ProcessedM2.invariant
     self.method_specifics
 
 /-- [lakers::credential_check_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 105:0-151:1
+    Source: 'lib/src/lib.rs', lines 107:0-153:1
     Visibility: public -/
 def credential_check_or_fetch
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -5941,7 +5941,7 @@ def lake.MAX_SIG_STRUCTURE_LEN : RustM Std.Usize := do
   i5 + i6
 
 /-- [lakers::credentials_invariant]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 155:4-161:1 -/
+    Source: 'lib/src/lib.rs', lines 157:4-163:1 -/
 @[rust_loop_body]
 def credentials_invariant_loop.body
   (credentials : Slice lakers_shared.cred.Credential)
@@ -5961,7 +5961,7 @@ def credentials_invariant_loop.body
     else ok (done false)
 
 /-- [lakers::credentials_invariant]: loop 0:
-    Source: 'lib/src/lib.rs', lines 155:4-161:1 -/
+    Source: 'lib/src/lib.rs', lines 157:4-163:1 -/
 @[rust_loop]
 def credentials_invariant_loop
   (iter : core.ops.range.Range Std.Usize)
@@ -5973,14 +5973,14 @@ def credentials_invariant_loop
     iter
 
 /-- [lakers::credentials_invariant]:
-    Source: 'lib/src/lib.rs', lines 154:0-161:1 -/
+    Source: 'lib/src/lib.rs', lines 156:0-163:1 -/
 def credentials_invariant
   (credentials : Slice lakers_shared.cred.Credential) : RustM Bool := do
   let i ← core.slice.Slice.len credentials
   credentials_invariant_loop { start := 0#usize, «end» := i } credentials
 
 /-- [lakers::credential_lookup_or_fetch]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 1:0-192:1
+    Source: 'lib/src/lib.rs', lines 1:0-194:1
     Visibility: public -/
 @[rust_loop_body]
 def credential_lookup_or_fetch_loop.body
@@ -6027,7 +6027,7 @@ def credential_lookup_or_fetch_loop.body
       ok (done r1)
 
 /-- [lakers::credential_lookup_or_fetch]: loop 0:
-    Source: 'lib/src/lib.rs', lines 1:0-192:1
+    Source: 'lib/src/lib.rs', lines 1:0-194:1
     Visibility: public -/
 @[rust_loop]
 def credential_lookup_or_fetch_loop
@@ -6041,7 +6041,7 @@ def credential_lookup_or_fetch_loop
     iter
 
 /-- [lakers::credential_lookup_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 173:0-192:1
+    Source: 'lib/src/lib.rs', lines 175:0-194:1
     Visibility: public -/
 def credential_lookup_or_fetch
   (credentials : Slice lakers_shared.cred.Credential)

@@ -31,6 +31,28 @@ noncomputable section
 namespace lakers
 
 @[spec]
+theorem
+  generate_connection_identifier_cbor.spec.proof {Crypto : Type}
+                                                (lakers_sharedcryptocalTryCryptoRngInst
+                                                :
+                                                lakers_shared.crypto.cal.TryCryptoRng
+                                                Crypto) (crypto : Crypto) :
+  generate_connection_identifier_cbor.spec
+  lakers_sharedcryptocalTryCryptoRngInst crypto
+  := by sorry
+
+@[spec]
+theorem
+  generate_connection_identifier.spec.proof {Crypto : Type}
+                                           (lakers_sharedcryptocalTryCryptoRngInst
+                                           :
+                                           lakers_shared.crypto.cal.TryCryptoRng
+                                           Crypto) (crypto : Crypto) :
+  generate_connection_identifier.spec lakers_sharedcryptocalTryCryptoRngInst
+  crypto
+  := by sorry
+
+@[spec]
 theorem credential_check_or_fetch.spec.proof
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
   (id_cred_received : lakers_shared.cred.IdCred) :
