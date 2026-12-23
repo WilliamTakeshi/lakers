@@ -29,7 +29,7 @@ open lakers_shared
 /-- `hax_mvcgen` with the lemmas that every encoder needs. -/
 local macro "encoder_mvcgen" "[" ls:term,* "]" : tactic =>
   `(tactic| hax_mvcgen [
-    -buffer.LakeBuffer.new_from_slice.triple, conn_id_invariant_triple,
+    -buffer.LakeBuffer.new_from_slice.triple, conn_id.ConnId.invariant.iff_triple,
     lakers_shared.ead.EadItems.invariant.iff_triple, as_cbor_triple, ead_encode_triple,
     new_triple, as_slice_triple, encode_bstr_header_triple, buffer.LakeBuffer.invariant,
     buffer.LakeBuffer.push.len_triple, buffer.LakeBuffer.extend_from_slice.len_triple,

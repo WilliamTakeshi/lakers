@@ -32,26 +32,9 @@ namespace lakers
 
 open lakers_shared
 
-theorem invariant_iff_holds {m : RustM Bool} (h : ⦃ ⌜ True ⌝ ⦄ m ⦃ ⇓ _ => ⌜ True ⌝ ⦄) :
-    ⦃ ⌜ True ⌝ ⦄ m ⦃ ⇓ r => ⌜ r = true ↔ m.holds ⌝ ⦄ := by
-  obtain ⟨v, hv⟩ := Hax.triple_noThrow_exists_ok h
-  rw [hv]
-  simp [Triple, WP.wp, PredTrans.apply, RustM.holds, Functor.map]
-
-/-- `hax_mvcgen` unpacks every hypothesis of the form `(..).holds`; the name hides it. -/
-@[irreducible]
-def ConnIdValid (c : conn_id.ConnId) : Prop := (conn_id.ConnId.invariant c).holds
-
-theorem conn_id_invariant_triple (c : conn_id.ConnId) :
-    ⦃ ⌜ True ⌝ ⦄ conn_id.ConnId.invariant c
-    ⦃ ⇓ r => ⌜ r = true ↔ ConnIdValid c ⌝ ⦄ := by
-  unfold ConnIdValid
-  apply invariant_iff_holds
-  hax_mvcgen [conn_id.ConnId.invariant.spec.proof]
-
-theorem as_cbor_triple (c : conn_id.ConnId) (h : ConnIdValid c) :
+theorem as_cbor_triple (c : conn_id.ConnId) (h : conn_id.ConnId.valid c) :
     ⦃ ⌜ True ⌝ ⦄ conn_id.ConnId.as_cbor c ⦃ ⇓ s => ⌜ s.val.length ≤ 8 ⌝ ⦄ := by
-  unfold ConnIdValid at h
+  unfold conn_id.ConnId.valid at h
   unfold conn_id.ConnId.as_cbor conn_id.ConnId.classify
   obtain ⟨b, hb⟩ := conn_id.ConnId.index_zero_ok c
   have hp := conn_id.ConnId.invariant.byte c b h hb
@@ -112,7 +95,7 @@ theorem encode_bstr_header_triple {N : Std.Usize} (b : buffer.LakeBuffer N) (len
 
 theorem encode_kdf_context_triple (c_r : core.option.Option conn_id.ConnId) (id_cred : Slice Std.U8)
     (th : Array Std.U8 32#usize) (cred : Slice Std.U8) (e : ead.EadItems)
-    (hc : ∀ c, c_r = core.option.Option.Some c → ConnIdValid c)
+    (hc : ∀ c, c_r = core.option.Option.Some c → conn_id.ConnId.valid c)
     (he : ead.EadItems.valid e) :
     ⦃ ⌜ True ⌝ ⦄ lake.encode_kdf_context c_r id_cred th cred e
     ⦃ ⇓ r => ⌜ ∀ b, r = core.result.Result.Ok b → b.length.val ≤ 256 ⌝ ⦄ := by

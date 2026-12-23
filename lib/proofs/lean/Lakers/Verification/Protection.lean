@@ -164,7 +164,7 @@ theorem parse_bstr_message_triple (m : buffer.LakeBuffer 192#usize) (h : m.lengt
 local macro "protection_mvcgen" "[" ls:term,* "]" : tactic =>
   `(tactic| hax_mvcgen [
     build_external_aad_triple, encode_enc_structure_triple, compute_k_3_iv_3_triple,
-    compute_k_4_iv_4_triple, encode_kdf_context_triple, conn_id_invariant_triple,
+    compute_k_4_iv_4_triple, encode_kdf_context_triple, conn_id.ConnId.invariant.iff_triple,
     lakers_shared.ead.EadItems.invariant.iff_triple, new_triple, as_slice_triple,
     buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, encode_bstr_header_triple,
     buffer.LakeBuffer.extend_from_slice.len_triple, core.result.Result.map_err,
