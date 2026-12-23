@@ -32,7 +32,7 @@ namespace lakers
 
 
 /-- [lakers::credential_check_or_fetch::pre]:
-    Source: 'lib/src/lib.rs', lines 91:0-94:3 -/
+    Source: 'lib/src/lib.rs', lines 97:0-100:3 -/
 @[reducible]
 def credential_check_or_fetch.pre
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -49,7 +49,7 @@ def credential_check_or_fetch.pre
   else ok false
 
 /-- [lakers::credential_check_or_fetch::post]:
-    Source: 'lib/src/lib.rs', lines 95:0-98:3 -/
+    Source: 'lib/src/lib.rs', lines 101:0-104:3 -/
 @[reducible]
 def credential_check_or_fetch.post
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -75,7 +75,7 @@ def credential_check_or_fetch.spec
 
 
 /-- [lakers::credential_lookup_or_fetch::pre]:
-    Source: 'lib/src/lib.rs', lines 162:0-162:88 -/
+    Source: 'lib/src/lib.rs', lines 168:0-168:88 -/
 @[reducible]
 def credential_lookup_or_fetch.pre
   (credentials : Slice lakers_shared.cred.Credential)
@@ -88,7 +88,7 @@ def credential_lookup_or_fetch.pre
   else ok false
 
 /-- [lakers::credential_lookup_or_fetch::post]:
-    Source: 'lib/src/lib.rs', lines 163:0-166:3 -/
+    Source: 'lib/src/lib.rs', lines 169:0-172:3 -/
 @[reducible]
 def credential_lookup_or_fetch.post
   (credentials : Slice lakers_shared.cred.Credential)

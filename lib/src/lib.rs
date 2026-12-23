@@ -78,13 +78,19 @@ pub fn generate_connection_identifier_cbor<Crypto: TryCryptoRng>(crypto: &mut Cr
     })
 }
 
+const MAX_CONN_ID_DRAWS: usize = 1000;
+
 /// generates an identifier that can be serialized as a single CBOR integer, i.e. -24 <= x <= 23
 pub fn generate_connection_identifier<Crypto: TryCryptoRng>(crypto: &mut Crypto) -> i8 {
-    let mut conn_id = get_random_byte(crypto) as i8;
-    while conn_id < -24 || conn_id > 23 {
-        conn_id = get_random_byte(crypto) as i8;
+    // TODO: find a better way. The bound is only there to prove that this function terminates, and
+    // the fallback below is slightly biased. A working RNG practically never reaches it.
+    for _ in 0..MAX_CONN_ID_DRAWS {
+        let conn_id = get_random_byte(crypto) as i8;
+        if conn_id >= -24 && conn_id <= 23 {
+            return conn_id;
+        }
     }
-    conn_id
+    (get_random_byte(crypto) % 48) as i8 - 24
 }
 
 // Implements auth credential checking according to draft-tiloca-lake-implem-cons
@@ -341,6 +347,39 @@ mod test {
     fn test_generate_connection_identifier() {
         let conn_id = generate_connection_identifier(&mut default_crypto());
         assert!(conn_id >= -24 && conn_id <= 23);
+    }
+
+    struct ConstantRng(u8);
+
+    impl rand_core::TryRng for ConstantRng {
+        type Error = core::convert::Infallible;
+
+        fn try_next_u32(&mut self) -> Result<u32, Self::Error> {
+            Ok(u32::from_ne_bytes([self.0; 4]))
+        }
+
+        fn try_next_u64(&mut self) -> Result<u64, Self::Error> {
+            Ok(u64::from_ne_bytes([self.0; 8]))
+        }
+
+        fn try_fill_bytes(&mut self, dst: &mut [u8]) -> Result<(), Self::Error> {
+            dst.fill(self.0);
+            Ok(())
+        }
+    }
+
+    impl rand_core::TryCryptoRng for ConstantRng {}
+
+    #[test]
+    fn test_generate_connection_identifier_terminates() {
+        for byte in 0..=u8::MAX {
+            let conn_id = generate_connection_identifier(&mut ConstantRng(byte));
+            assert!((-24..=23).contains(&conn_id));
+            if (-24..=23).contains(&(byte as i8)) {
+                assert_eq!(conn_id, byte as i8);
+            }
+            generate_connection_identifier_cbor(&mut ConstantRng(byte));
+        }
     }
 
     #[cfg(feature = "test-ead-none")]

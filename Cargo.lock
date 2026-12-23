@@ -1706,6 +1706,7 @@ dependencies = [
  "lakers-ead-authz",
  "lakers-shared",
  "log",
+ "rand_core 0.10.1",
 ]
 
 [[package]]

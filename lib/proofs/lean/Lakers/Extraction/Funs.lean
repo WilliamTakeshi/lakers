@@ -87,62 +87,71 @@ def lake.initiator.InitiatorStart.selected_cipher_suite
   lakers_shared.buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index
     self.suites_i i1
 
+/-- [lakers::MAX_CONN_ID_DRAWS]
+    Source: 'lib/src/lib.rs', lines 81:0-81:38 -/
+@[global_simps, irreducible] def MAX_CONN_ID_DRAWS : Std.Usize := 1000#usize
+
 /-- [lakers::generate_connection_identifier]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 84:4-86:5
+    Source: 'lib/src/lib.rs', lines 1:0-94:1
     Visibility: public -/
 @[rust_loop_body]
 def generate_connection_identifier_loop.body
   {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
-  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
-  (conn_id : Std.I8) :
-  RustM (ControlFlow (Crypto × Std.I8) (Std.I8 × Crypto))
+  lakers_shared.crypto.cal.TryCryptoRng Crypto)
+  (iter : core.ops.range.Range Std.Usize) (crypto : Crypto) :
+  RustM (ControlFlow ((core.ops.range.Range Std.Usize) × Crypto) (Std.I8 ×
+    Crypto))
   := do
-  if conn_id < (-24)#i8
-  then
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None =>
     let (i, crypto1) ←
       lakers_shared.crypto.cal.get_random_byte
         lakers_sharedcryptocalTryCryptoRngInst crypto
-    let conn_id1 ← lift (UScalar.hcast .I8 i)
-    ok (cont (crypto1, conn_id1))
-  else
-    if conn_id > 23#i8
+    let i1 ← i % 48#u8
+    let i2 ← lift (UScalar.hcast .I8 i1)
+    let conn_id ← i2 - 24#i8
+    ok (done (conn_id, crypto1))
+  | core.option.Option.Some _ =>
+    let (i, crypto1) ←
+      lakers_shared.crypto.cal.get_random_byte
+        lakers_sharedcryptocalTryCryptoRngInst crypto
+    let conn_id ← lift (UScalar.hcast .I8 i)
+    if conn_id >= (-24)#i8
     then
-      let (i, crypto1) ←
-        lakers_shared.crypto.cal.get_random_byte
-          lakers_sharedcryptocalTryCryptoRngInst crypto
-      let conn_id1 ← lift (UScalar.hcast .I8 i)
-      ok (cont (crypto1, conn_id1))
-    else ok (done (conn_id, crypto))
+      if conn_id <= 23#i8
+      then ok (done (conn_id, crypto1))
+      else ok (cont (iter1, crypto1))
+    else ok (cont (iter1, crypto1))
 
 /-- [lakers::generate_connection_identifier]: loop 0:
-    Source: 'lib/src/lib.rs', lines 84:4-86:5
+    Source: 'lib/src/lib.rs', lines 1:0-94:1
     Visibility: public -/
 @[rust_loop]
 def generate_connection_identifier_loop
   {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
-  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
-  (conn_id : Std.I8) :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto)
+  (iter : core.ops.range.Range Std.Usize) (crypto : Crypto) :
   RustM (Std.I8 × Crypto)
   := do
   loop
-    (fun (crypto1, conn_id1) => generate_connection_identifier_loop.body
-      lakers_sharedcryptocalTryCryptoRngInst crypto1 conn_id1)
-    (crypto, conn_id)
+    (fun (iter1, crypto1) => generate_connection_identifier_loop.body
+      lakers_sharedcryptocalTryCryptoRngInst iter1 crypto1)
+    (iter, crypto)
 
 /-- [lakers::generate_connection_identifier]:
-    Source: 'lib/src/lib.rs', lines 82:0-88:1
+    Source: 'lib/src/lib.rs', lines 84:0-94:1
     Visibility: public -/
+@[reducible]
 def generate_connection_identifier
   {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
   lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto) :
   RustM (Std.I8 × Crypto)
   := do
-  let (i, crypto1) ←
-    lakers_shared.crypto.cal.get_random_byte
-      lakers_sharedcryptocalTryCryptoRngInst crypto
-  let conn_id ← lift (UScalar.hcast .I8 i)
   generate_connection_identifier_loop lakers_sharedcryptocalTryCryptoRngInst
-    crypto1 conn_id
+    { start := 0#usize, «end» := MAX_CONN_ID_DRAWS } crypto
 
 /-- [lakers::generate_connection_identifier_cbor]:
     Source: 'lib/src/lib.rs', lines 68:0-79:1
@@ -783,7 +792,7 @@ def state.ProcessedM2.invariant
     self.method_specifics
 
 /-- [lakers::credential_check_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 99:0-145:1
+    Source: 'lib/src/lib.rs', lines 105:0-151:1
     Visibility: public -/
 def credential_check_or_fetch
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -5932,7 +5941,7 @@ def lake.MAX_SIG_STRUCTURE_LEN : RustM Std.Usize := do
   i5 + i6
 
 /-- [lakers::credentials_invariant]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 149:4-155:1 -/
+    Source: 'lib/src/lib.rs', lines 155:4-161:1 -/
 @[rust_loop_body]
 def credentials_invariant_loop.body
   (credentials : Slice lakers_shared.cred.Credential)
@@ -5952,7 +5961,7 @@ def credentials_invariant_loop.body
     else ok (done false)
 
 /-- [lakers::credentials_invariant]: loop 0:
-    Source: 'lib/src/lib.rs', lines 149:4-155:1 -/
+    Source: 'lib/src/lib.rs', lines 155:4-161:1 -/
 @[rust_loop]
 def credentials_invariant_loop
   (iter : core.ops.range.Range Std.Usize)
@@ -5964,14 +5973,14 @@ def credentials_invariant_loop
     iter
 
 /-- [lakers::credentials_invariant]:
-    Source: 'lib/src/lib.rs', lines 148:0-155:1 -/
+    Source: 'lib/src/lib.rs', lines 154:0-161:1 -/
 def credentials_invariant
   (credentials : Slice lakers_shared.cred.Credential) : RustM Bool := do
   let i ← core.slice.Slice.len credentials
   credentials_invariant_loop { start := 0#usize, «end» := i } credentials
 
 /-- [lakers::credential_lookup_or_fetch]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 1:0-186:1
+    Source: 'lib/src/lib.rs', lines 1:0-192:1
     Visibility: public -/
 @[rust_loop_body]
 def credential_lookup_or_fetch_loop.body
@@ -6018,7 +6027,7 @@ def credential_lookup_or_fetch_loop.body
       ok (done r1)
 
 /-- [lakers::credential_lookup_or_fetch]: loop 0:
-    Source: 'lib/src/lib.rs', lines 1:0-186:1
+    Source: 'lib/src/lib.rs', lines 1:0-192:1
     Visibility: public -/
 @[rust_loop]
 def credential_lookup_or_fetch_loop
@@ -6032,7 +6041,7 @@ def credential_lookup_or_fetch_loop
     iter
 
 /-- [lakers::credential_lookup_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 167:0-186:1
+    Source: 'lib/src/lib.rs', lines 173:0-192:1
     Visibility: public -/
 def credential_lookup_or_fetch
   (credentials : Slice lakers_shared.cred.Credential)

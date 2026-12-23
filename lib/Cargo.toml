@@ -26,6 +26,7 @@ log = { version = "0.4", optional = true }
 defmt = { version = "0.3", optional = true }
 
 [dev-dependencies]
+rand_core = { version = "0.10", default-features = false }
 lakers-ead-authz = { workspace = true }
 lakers-crypto.workspace = true
 hexlit = "0.5.3"
