@@ -49,6 +49,16 @@ jobs:
         cargo hax -C --manifest-path shared/Cargo.toml \; into lean
         shared/proofs/lean/specialise-universes.sh
 
+    - name: Extract lakers into Lean
+      run: |
+        cargo hax -C --manifest-path lib/Cargo.toml \; into lean --charon-args="--include lakers_shared"
+        lib/proofs/lean/specialise-universes.sh
+
+    - name: Check the committed extraction of lakers is up to date
+      run: |
+        git add --intent-to-add lib/proofs/lean
+        git diff --exit-code lib/proofs/lean
+
     - name: Install Lean
       uses: leanprover/lean-action@v1
       with:
@@ -61,5 +71,8 @@ jobs:
         sudo apt-get install -y bubblewrap
         sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
-    - name: Check every proof obligation is proven
+    - name: Check every proof obligation of lakers-shared is proven
       run: shared/proofs/lean/check-comparator.sh
+
+    - name: Check every proof obligation of lakers is proven
+      run: lib/proofs/lean/check-comparator.sh

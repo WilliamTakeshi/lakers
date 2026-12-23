@@ -98,4 +98,5 @@ the proofs that call them unfold them.
 - `#[cfg(not(hax))]` code: the `deprecated` module.
 - Features other than the default ones: `python-bindings` (`python_bindings` module), and
   `defmt`/`log` (`trace!` expands to nothing under hax).
-- Crates other than `lakers-shared` (`lib/`, `crypto/`, `ead/`).
+- Crates other than `lakers-shared`. `lib/` has [its own proofs](../../../lib/proofs/lean/README.md);
+  `crypto/` and `ead/` have none.

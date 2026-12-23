@@ -1,6 +1,7 @@
 name = "lakers"
 version = "0.1.0"
 defaultTargets = ["Lakers"]
+packagesDir = "../../../shared/proofs/lean/.lake/packages"
 
 [[lean_lib]]
 name = "Lakers"
