@@ -193,7 +193,10 @@ impl IdCred {
     /// an application-supplied resolver, this one protects direct callers of
     /// `credential_lookup_or_fetch` and `credential_check_or_fetch`.
     #[hax_lib::requires(self.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn get_ccs(&self) -> Result<Credential, LAKEError> {
         if self.item_type() == Ok(IdCredType::KCCS) {
             let cred = Credential::parse_ccs(&self.bytes.as_slice()[2..])?;
@@ -240,6 +243,10 @@ impl Credential {
                 Some(kid) => kid.invariant(),
                 None => true,
             }
+            && match &self.key {
+                CredentialKey::Symmetric(psk) => psk.invariant(),
+                CredentialKey::EC2Compact(_) => true,
+            }
     }
 
     /// Creates a new CCS credential with the given bytes and public key
@@ -257,7 +264,7 @@ impl Credential {
     /// Creates a new CCS credential with the given bytes and a pre-shared key
     ///
     /// NOTE: For now this is only useful for the experimental PSK method.
-    #[hax_lib::requires(bytes.invariant())]
+    #[hax_lib::requires(bytes.invariant() && symmetric_key.invariant())]
     #[hax_lib::ensures(|r| r.invariant())]
     pub fn new_ccs_symmetric(bytes: BufferCred, symmetric_key: BufferPsk) -> Self {
         Self {
@@ -289,7 +296,10 @@ impl Credential {
     ///
     /// If the given value matches the shape lakers expects of a CCS, i.e. credentials from RFC9529,
     /// its public key and key ID are extracted into a full credential.
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_ccs(value: &[u8]) -> Result<Self, LAKEError> {
         let mut decoder = CBORDecoder::new(value);
         let mut x_kid = None;
@@ -357,7 +367,10 @@ impl Credential {
     }
 
     /// Parse a CCS style credential, but the key is a symmetric key.
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_ccs_symmetric(value: &[u8]) -> Result<Self, LAKEError> {
         // This function  checks whether the parsed credential actually contains a symmetric key
         let cred = Self::parse_ccs(value)?;
@@ -477,7 +490,10 @@ impl Credential {
     /// // This is true for all dressed naked COSE keys
     /// assert!(ccs.bytes.as_slice().starts_with(&hex!("a108a101")));
     /// ```
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(c) => c.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_and_dress_naked_cosekey(cosekey: &[u8]) -> Result<Self, LAKEError> {
         let mut decoder = CBORDecoder::new(cosekey);
         let (key, kid) = Self::parse_cosekey(&mut decoder)?;

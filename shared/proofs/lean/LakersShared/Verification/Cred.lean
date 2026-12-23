@@ -158,7 +158,7 @@ theorem cred.Credential.invariant.spec.proof (self : cred.Credential) :
   cred.Credential.invariant.spec self
   := by
   unfold cred.Credential.invariant.spec cred.Credential.invariant
-  hax_mvcgen [buffer.LakeBuffer.invariant]
+  hax_mvcgen [buffer.LakeBuffer.invariant, psk.BufferPsk.invariant]
 
 theorem cred.IdCred.from_full_value.spec.proof (value : Slice Std.U8) :
   cred.IdCred.from_full_value.spec value
@@ -166,7 +166,7 @@ theorem cred.IdCred.from_full_value.spec.proof (value : Slice Std.U8) :
   unfold cred.IdCred.from_full_value.spec cred.IdCred.from_full_value
   hax_mvcgen [cred.IdCred.from_full_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -193,7 +193,7 @@ theorem cred.IdCred.as_full_value.spec.proof (self : cred.IdCred) :
   unfold cred.IdCred.as_full_value.spec cred.IdCred.as_full_value
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -220,7 +220,7 @@ theorem cred.IdCred.as_encoded_value.spec.proof (self : cred.IdCred) :
   unfold cred.IdCred.as_encoded_value.spec cred.IdCred.as_encoded_value
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -247,7 +247,7 @@ theorem cred.IdCred.item_type.spec.proof (self : cred.IdCred) :
   unfold cred.IdCred.item_type.spec cred.IdCred.item_type
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -275,7 +275,7 @@ theorem cred.Credential.new_ccs.spec.proof
   unfold cred.Credential.new_ccs.spec cred.Credential.new_ccs
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -302,7 +302,7 @@ theorem cred.Credential.new_ccs_symmetric.spec.proof
   unfold cred.Credential.new_ccs_symmetric.spec cred.Credential.new_ccs_symmetric
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -328,7 +328,7 @@ theorem cred.Credential.with_kid.spec.proof (self : cred.Credential)
   unfold cred.Credential.with_kid.spec cred.Credential.with_kid
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -347,13 +347,14 @@ theorem cred.Credential.with_kid.spec.proof (self : cred.Credential)
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
     core.option.Option.as_ref, consts.KID_LABEL, consts.KCCS_LABEL, consts.CBOR_MAJOR_MAP,
     consts.CBOR_MAJOR_BYTE_STRING, core.result.Result.unwrap, core.result.Result.expect, core.num.Usize.MAX]
+  all_goals grind
 
 theorem cred.Credential.public_key.spec.proof (self : cred.Credential) :
   cred.Credential.public_key.spec self
   := by
   unfold cred.Credential.public_key.spec cred.Credential.public_key
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -380,7 +381,7 @@ theorem cred.Credential.by_value.spec.proof (self : cred.Credential) :
   intro hpre
   hax_mvcgen [cred.Credential.by_value.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once, cred.Credential.by_value.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -408,7 +409,7 @@ theorem cred.Credential.by_kid.spec.proof (self : cred.Credential) :
   intro hpre
   hax_mvcgen [cred.Credential.by_kid.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -439,7 +440,7 @@ theorem cred.IdCred.from_encoded_value.spec.proof (value : Slice Std.U8) :
     core.ops.range.after_start, core.ops.range.before_end, core.ops.range.bound_le,
     core.U8.Insts.CoreCmpPartialOrdU8, core.mkUPartialOrd,
     buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -478,6 +479,65 @@ theorem cred.IdCred.from_encoded_value.spec.proof (value : Slice Std.U8) :
     | grind [Array.to_slice]
     | scalar_tac
 
+def cred.kidOk (kid : core.option.Option (buffer.LakeBuffer 16#usize)) : Prop :=
+  ∀ b, kid = core.option.Option.Some b → b.length.val ≤ 16
+
+@[grind =]
+theorem cred.kidOk_some (b : buffer.LakeBuffer 16#usize) :
+    cred.kidOk (core.option.Option.Some b) ↔ b.length.val ≤ 16 := by
+  simp [cred.kidOk]
+
+theorem buffer.LakeBuffer.new_from_slice.len_triple (N : Std.Usize) (s : Slice Std.U8) :
+    ⦃ ⌜ True ⌝ ⦄ buffer.LakeBuffer.new_from_slice N s
+    ⦃ ⇓ r => ⌜ ∀ b, r = core.result.Result.Ok b → b.length.val ≤ N.val ⌝ ⦄ := by
+  unfold buffer.LakeBuffer.new_from_slice
+  hax_mvcgen [buffer.LakeBuffer.fill_with_slice,
+    core.slice.Slice.len, buffer.LakeBuffer.new, core.array.Array.as_mut_slice,
+    buffer.copy_into_longer, core.result.Result.is_ok]
+  all_goals grind
+
+def cred.pskOk (k : core.option.Option psk.BufferPsk) : Prop :=
+  ∀ p, k = core.option.Option.Some p → p.inner.length.val ≤ 32
+
+@[grind =]
+theorem cred.pskOk_some (p : psk.BufferPsk) :
+    cred.pskOk (core.option.Option.Some p) ↔ p.inner.length.val ≤ 32 := by
+  simp [cred.pskOk]
+
+def cred.keyOk (k : cred.CredentialKey) : Prop :=
+  ∀ p, k = cred.CredentialKey.Symmetric p → p.inner.length.val ≤ 32
+
+@[grind =]
+theorem cred.keyOk_symmetric (p : psk.BufferPsk) :
+    cred.keyOk (cred.CredentialKey.Symmetric p) ↔ p.inner.length.val ≤ 32 := by
+  simp [cred.keyOk]
+
+@[grind .]
+theorem cred.keyOk_ec2 (k : Std.Array Std.U8 32#usize) :
+    cred.keyOk (cred.CredentialKey.EC2Compact k) := by
+  simp [cred.keyOk]
+
+/-- What `parse_cosekey` has read so far is valid. -/
+def cred.cosekeyOk (x : core.option.Option cred.CredentialKey)
+    (kid : core.option.Option (buffer.LakeBuffer 16#usize))
+    (k : core.option.Option psk.BufferPsk) : Prop :=
+  (∀ y, x = core.option.Option.Some y → cred.keyOk y) ∧ cred.kidOk kid ∧ cred.pskOk k
+
+def cred.xKidOk (x_kid : core.option.Option (cred.CredentialKey ×
+    core.option.Option (buffer.LakeBuffer 16#usize))) : Prop :=
+  ∀ p, x_kid = core.option.Option.Some p → cred.keyOk p.1 ∧ cred.kidOk p.2
+
+def cred.Credential.valid (c : cred.Credential) : Prop :=
+  c.bytes.length.val ≤ 192 ∧ cred.kidOk c.kid ∧ cred.keyOk c.key
+
+theorem cred.Credential.invariant.iff_triple (c : cred.Credential) :
+    ⦃ ⌜ True ⌝ ⦄ cred.Credential.invariant c
+    ⦃ ⇓ r => ⌜ r = true ↔ cred.Credential.valid c ⌝ ⦄ := by
+  rcases c with ⟨b, _ | key, _ | kid, ty⟩
+  all_goals hax_mvcgen [cred.Credential.invariant, psk.BufferPsk.invariant,
+    buffer.LakeBuffer.invariant]
+  all_goals grind [cred.Credential.valid, cred.kidOk]
+
 @[spec]
 theorem cred.Credential.parse_cosekey_entry.pos_triple (decoder : cbor_decoder.CBORDecoder)
     (x : core.option.Option cred.CredentialKey)
@@ -485,10 +545,12 @@ theorem cred.Credential.parse_cosekey_entry.pos_triple (decoder : cbor_decoder.C
     (kty : core.option.Option Std.U8) (k : core.option.Option psk.BufferPsk)
     (h : decoder.pos.val ≤ decoder.buf.val.length) :
     ⦃ ⌜ True ⌝ ⦄ cred.Credential.parse_cosekey_entry decoder x kid kty k
-    ⦃ ⇓ res => ⌜ res.2.1.pos.val ≤ res.2.1.buf.val.length ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.1.pos.val ≤ res.2.1.buf.val.length ∧
+      (cred.cosekeyOk x kid k → cred.cosekeyOk res.2.2.1 res.2.2.2.1 res.2.2.2.2.2) ⌝ ⦄ := by
   unfold cred.Credential.parse_cosekey_entry
-  hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+  hax_mvcgen [-buffer.LakeBuffer.new_from_slice.triple,
+    buffer.LakeBuffer.new_from_slice.len_triple, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -501,7 +563,7 @@ theorem cred.Credential.parse_cosekey_entry.pos_triple (decoder : cbor_decoder.C
     core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch.eq_def,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,
     core.convert.From.Blanket.from, core.result.Result.map_err,
-    buffer.LakeBuffer.new_from_slice, buffer.LakeBuffer.fill_with_slice, buffer.LakeBuffer.new,
+    buffer.LakeBuffer.fill_with_slice, buffer.LakeBuffer.new,
     core.array.Array.as_mut_slice, buffer.copy_into_longer, core.result.Result.is_ok,
     buffer.LakeBuffer.extend_from_slice.len_triple, buffer.LakeBuffer.push.len_triple,
     cred.IdCred.new, cred.IdCredType.Insts.CoreConvertTryFromU8LAKEError.try_from,
@@ -523,7 +585,12 @@ theorem cred.Credential.parse_cosekey_entry.pos_triple (decoder : cbor_decoder.C
     core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from]
-  all_goals grind [Array.to_slice]
+  all_goals first
+    | grind [Array.to_slice, cred.kidOk, cred.pskOk, cred.cosekeyOk]
+    | (refine ⟨by grind, fun hok => ?_⟩
+       obtain ⟨hx, hkid, hk⟩ := hok
+       refine ⟨?_, ?_, ?_⟩
+       all_goals grind [cred.kidOk, cred.pskOk])
 
 theorem cred.Credential.parse_cosekey_entry.spec.proof (decoder : cbor_decoder.CBORDecoder)
   (x : core.option.Option cred.CredentialKey)
@@ -550,24 +617,27 @@ theorem cred.Credential.parse_cosekey_loop.pos_triple (k0 e : Std.Usize)
     (kid : core.option.Option (buffer.LakeBuffer 16#usize))
     (kty : core.option.Option Std.U8) (k : core.option.Option psk.BufferPsk)
     (result : core.result.Result Unit error.LAKEError)
-    (hk : k0.val ≤ e.val) (h : decoder.pos.val ≤ decoder.buf.val.length) :
+    (hk : k0.val ≤ e.val) (h : decoder.pos.val ≤ decoder.buf.val.length)
+    (hkid : cred.cosekeyOk x kid k) :
     ⦃ ⌜ True ⌝ ⦄
     cred.Credential.parse_cosekey_loop { start := k0, «end» := e } decoder x kid kty k result
-    ⦃ ⇓ res => ⌜ res.2.1.val ≤ res.1.val.length ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.1.val ≤ res.1.val.length ∧
+      cred.cosekeyOk res.2.2.1 res.2.2.2.1 res.2.2.2.2.2.1 ⌝ ⦄ := by
   unfold cred.Credential.parse_cosekey_loop
   apply loop_spec
     (inv := fun (p : core.ops.range.Range Std.Usize × cbor_decoder.CBORDecoder ×
         core.option.Option cred.CredentialKey × core.option.Option (buffer.LakeBuffer 16#usize) ×
         core.option.Option Std.U8 × core.option.Option psk.BufferPsk ×
         core.result.Result Unit error.LAKEError) =>
-      p.1.«end» = e ∧ p.1.start.val ≤ e.val ∧ p.2.1.pos.val ≤ p.2.1.buf.val.length)
+      p.1.«end» = e ∧ p.1.start.val ≤ e.val ∧ p.2.1.pos.val ≤ p.2.1.buf.val.length ∧
+        cred.cosekeyOk p.2.2.1 p.2.2.2.1 p.2.2.2.2.2.1)
     (rel := (· < ·)) (termination := fun p => e.val - p.1.start.val)
     (hwf := wellFounded_lt)
-  · exact ⟨rfl, hk, h⟩
+  · exact ⟨rfl, hk, h, hkid⟩
   · intro p hp
     obtain ⟨⟨i, e'⟩, d, x1, kid1, kty1, k1, r1⟩ := p
-    obtain ⟨he, hi, hd⟩ := hp
-    simp only at he hi hd
+    obtain ⟨he, hi, hd, hki⟩ := hp
+    simp only at he hi hd hki
     subst he
     unfold cred.Credential.parse_cosekey_loop.body
     hax_mvcgen [core.result.Result.is_ok]
@@ -577,10 +647,11 @@ theorem cred.Credential.parse_cosekey_loop.pos_triple (k0 e : Std.Usize)
 theorem cred.Credential.parse_cosekey.pos_triple (decoder : cbor_decoder.CBORDecoder)
     (h : decoder.pos.val ≤ decoder.buf.val.length) :
     ⦃ ⌜ True ⌝ ⦄ cred.Credential.parse_cosekey decoder
-    ⦃ ⇓ res => ⌜ res.2.pos.val ≤ res.2.buf.val.length ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.pos.val ≤ res.2.buf.val.length ∧
+      ∀ p, res.1 = core.result.Result.Ok p → cred.keyOk p.1 ∧ cred.kidOk p.2 ⌝ ⦄ := by
   unfold cred.Credential.parse_cosekey
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -615,7 +686,7 @@ theorem cred.Credential.parse_cosekey.pos_triple (decoder : cbor_decoder.CBORDec
     core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from]
-  grind
+  all_goals grind [cred.kidOk, cred.pskOk, cred.cosekeyOk]
 
 theorem cred.Credential.parse_cosekey.spec.proof (decoder : cbor_decoder.CBORDecoder) :
   cred.Credential.parse_cosekey.spec decoder
@@ -637,10 +708,11 @@ theorem cred.Credential.parse_ccs_entry.pos_triple (decoder : cbor_decoder.CBORD
     (x_kid : core.option.Option (cred.CredentialKey × core.option.Option (buffer.LakeBuffer 16#usize)))
     (h : decoder.pos.val ≤ decoder.buf.val.length) :
     ⦃ ⌜ True ⌝ ⦄ cred.Credential.parse_ccs_entry decoder x_kid
-    ⦃ ⇓ res => ⌜ res.2.1.pos.val ≤ res.2.1.buf.val.length ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.1.pos.val ≤ res.2.1.buf.val.length ∧
+      (cred.xKidOk x_kid → cred.xKidOk res.2.2) ⌝ ⦄ := by
   unfold cred.Credential.parse_ccs_entry
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -675,6 +747,7 @@ theorem cred.Credential.parse_ccs_entry.pos_triple (decoder : cbor_decoder.CBORD
     core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from]
+  all_goals grind [cred.xKidOk]
 
 theorem cred.Credential.parse_ccs_entry.spec.proof
   (decoder : cbor_decoder.CBORDecoder)
@@ -698,22 +771,24 @@ theorem cred.Credential.parse_ccs_entry.spec.proof
 theorem cred.Credential.parse_ccs_loop.pos_triple (k0 e : Std.Usize)
     (decoder : cbor_decoder.CBORDecoder) (x_kid : core.option.Option (cred.CredentialKey × core.option.Option (buffer.LakeBuffer 16#usize)))
     (result : core.result.Result Unit error.LAKEError)
-    (hk : k0.val ≤ e.val) (h : decoder.pos.val ≤ decoder.buf.val.length) :
+    (hk : k0.val ≤ e.val) (h : decoder.pos.val ≤ decoder.buf.val.length)
+    (hx : cred.xKidOk x_kid) :
     ⦃ ⌜ True ⌝ ⦄
     cred.Credential.parse_ccs_loop { start := k0, «end» := e } decoder x_kid result
-    ⦃ ⇓ res => ⌜ res.2.1.val ≤ res.1.val.length ⌝ ⦄ := by
+    ⦃ ⇓ res => ⌜ res.2.1.val ≤ res.1.val.length ∧ cred.xKidOk res.2.2.1 ⌝ ⦄ := by
   unfold cred.Credential.parse_ccs_loop
   apply loop_spec
     (inv := fun (p : core.ops.range.Range Std.Usize × cbor_decoder.CBORDecoder ×
         core.option.Option (cred.CredentialKey × core.option.Option (buffer.LakeBuffer 16#usize)) × core.result.Result Unit error.LAKEError) =>
-      p.1.«end» = e ∧ p.1.start.val ≤ e.val ∧ p.2.1.pos.val ≤ p.2.1.buf.val.length)
+      p.1.«end» = e ∧ p.1.start.val ≤ e.val ∧ p.2.1.pos.val ≤ p.2.1.buf.val.length ∧
+        cred.xKidOk p.2.2.1)
     (rel := (· < ·)) (termination := fun p => e.val - p.1.start.val)
     (hwf := wellFounded_lt)
-  · exact ⟨rfl, hk, h⟩
+  · exact ⟨rfl, hk, h, hx⟩
   · intro p hp
     obtain ⟨⟨i, e'⟩, d, xk, r1⟩ := p
-    obtain ⟨he, hi, hd⟩ := hp
-    simp only at he hi hd
+    obtain ⟨he, hi, hd, hki⟩ := hp
+    simp only at he hi hd hki
     subst he
     unfold cred.Credential.parse_ccs_loop.body
     hax_mvcgen [core.result.Result.is_ok]
@@ -724,7 +799,7 @@ theorem cred.Credential.parse_ccs.spec.proof (value : Slice Std.U8) :
   := by
   unfold cred.Credential.parse_ccs.spec cred.Credential.parse_ccs
   hax_mvcgen [cbor_decoder.CBORDecoder.new, cbor_decoder.CBORDecoder.finished, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -759,24 +834,26 @@ theorem cred.Credential.parse_ccs.spec.proof (value : Slice Std.U8) :
     core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from]
-  all_goals grind
+  all_goals grind [cred.xKidOk, cred.kidOk, cred.Credential.valid]
 
 @[spec]
 theorem cred.Credential.parse_ccs.triple (value : Slice Std.U8) :
-    ⦃ ⌜ True ⌝ ⦄ cred.Credential.parse_ccs value ⦃ ⇓ _ => ⌜ True ⌝ ⦄ := by
-  have hs := cred.Credential.parse_ccs.spec.proof value
-  unfold cred.Credential.parse_ccs.spec at hs
-  obtain ⟨r, hr⟩ := Hax.triple_noThrow_exists_ok hs
-  clear hs
-  rw [hr]
-  hax_mvcgen
+    ⦃ ⌜ True ⌝ ⦄ cred.Credential.parse_ccs value
+    ⦃ ⇓ r => ⌜ ∀ c, r = core.result.Result.Ok c → cred.Credential.valid c ⌝ ⦄ :=
+  Triple.of_entails_right _ (cred.Credential.parse_ccs.spec.proof value) (by
+    simp only [cred.Credential.parse_ccs.post]
+    simp
+    intro r hr c hc
+    subst hc
+    hax_mvcgen [cred.Credential.invariant.iff_triple] at hr
+    grind)
 
 theorem cred.Credential.parse_ccs_symmetric.spec.proof (value : Slice Std.U8) :
   cred.Credential.parse_ccs_symmetric.spec value
   := by
   unfold cred.Credential.parse_ccs_symmetric.spec cred.Credential.parse_ccs_symmetric
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -811,6 +888,7 @@ theorem cred.Credential.parse_ccs_symmetric.spec.proof (value : Slice Std.U8) :
     core.result.Result.Insts.CoreOpsTry_traitTry.branch,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from]
+  all_goals grind [cred.Credential.valid, cred.kidOk]
 
 theorem cred.IdCred.reference_only.spec.proof (self : cred.IdCred) :
   cred.IdCred.reference_only.spec self
@@ -818,7 +896,7 @@ theorem cred.IdCred.reference_only.spec.proof (self : cred.IdCred) :
   unfold cred.IdCred.reference_only.spec cred.IdCred.reference_only
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -862,7 +940,7 @@ theorem cred.IdCred.get_ccs.spec.proof (self : cred.IdCred) :
   unfold cred.IdCred.get_ccs.spec cred.IdCred.get_ccs
   intro hpre
   hax_mvcgen [buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,
@@ -898,7 +976,7 @@ theorem cred.IdCred.get_ccs.spec.proof (self : cred.IdCred) :
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual,
     error.LAKEError.Insts.CoreConvertFromCBORError.from, cred.IdCred.item_type, core.result.Result.Insts.CoreCmpPartialEqResult.eq,
     cred.IdCredType.Insts.CoreCmpPartialEqIdCredType.eq, error.LAKEError.Insts.CoreCmpPartialEqLAKEError.eq]
-  all_goals grind [Array.to_slice]
+  all_goals grind [Array.to_slice, cred.Credential.valid, cred.kidOk]
 
 theorem cred.Credential.parse_and_dress_naked_cosekey.spec.proof (cosekey : Slice Std.U8) :
   cred.Credential.parse_and_dress_naked_cosekey.spec cosekey
@@ -906,7 +984,7 @@ theorem cred.Credential.parse_and_dress_naked_cosekey.spec.proof (cosekey : Slic
   unfold cred.Credential.parse_and_dress_naked_cosekey.spec
     cred.Credential.parse_and_dress_naked_cosekey
   hax_mvcgen [cbor_decoder.CBORDecoder.new, cbor_decoder.CBORDecoder.finished, buffer.LakeBuffer.invariant, buffer.LakeBuffer.len, cred.IdCred.invariant,
-    cred.Credential.invariant, core.slice.Slice.len, core.array.Array.as_slice,
+    cred.Credential.invariant, psk.BufferPsk.invariant, core.slice.Slice.len, core.array.Array.as_slice,
     buffer.LakeBuffer.as_slice, core.Array.Insts.CoreOpsIndexIndex.index,
     core.Slice.Insts.CoreOpsIndexIndex.index,
     core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.index,

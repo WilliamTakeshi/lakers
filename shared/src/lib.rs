@@ -307,7 +307,7 @@ mod lake_parser {
 
     #[hax_lib::requires(decoder.invariant())]
     #[hax_lib::ensures(|r| match r {
-        Ok((suites, decoder)) => suites.invariant() && decoder.invariant(),
+        Ok((suites, decoder)) => suites.invariant() && suites.len() > 0 && decoder.invariant(),
         Err(_) => true,
     })]
     pub fn parse_suites_i(
@@ -350,7 +350,15 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(rcvd_message_1.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((_, suites_i, _, c_i, ead_1)) => {
+            suites_i.invariant()
+                && suites_i.len() > 0
+                && c_i.invariant()
+                && ead_1.invariant()
+        }
+        Err(_) => true,
+    })]
     pub fn parse_message_1(
         rcvd_message_1: &BufferMessage1,
     ) -> Result<
@@ -391,7 +399,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(rcvd_message_2.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((_, ciphertext_2)) => ciphertext_2.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_message_2(
         rcvd_message_2: &BufferMessage2,
     ) -> Result<(BytesP256ElemLen, BufferCiphertext2), LAKEError> {
@@ -436,7 +447,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(rcvd_message_3.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(ciphertext_3) => ciphertext_3.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_message_3(
         rcvd_message_3: &BufferMessage3,
     ) -> Result<BufferCiphertext3, LAKEError> {
@@ -446,7 +460,14 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_2.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((c_r, id_cred_r, _, ead_2)) => {
+            c_r.invariant()
+                && id_cred_r.invariant()
+                && ead_2.invariant()
+        }
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_2(
         plaintext_2: &BufferCiphertext2,
     ) -> Result<(ConnId, IdCred, BytesMac2, EadItems), LAKEError> {
@@ -456,7 +477,15 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_2.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((c_r, id_cred_r, signature_2, ead_2)) => {
+            c_r.invariant()
+                && id_cred_r.invariant()
+                && signature_2.invariant()
+                && ead_2.invariant()
+        }
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_2_sig(
         plaintext_2: &BufferCiphertext2,
         suite: LAKESuite,
@@ -469,7 +498,14 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_2.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((c_r, id_cred_r, _, ead_2)) => {
+            c_r.invariant()
+                && id_cred_r.invariant()
+                && ead_2.invariant()
+        }
+        Err(_) => true,
+    })]
     fn decode_plaintext_2_sized(
         plaintext_2: &BufferCiphertext2,
         sig_or_mac_len: usize,
@@ -498,7 +534,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_2.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((c_r, ead_2)) => c_r.invariant() && ead_2.invariant(),
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_2_psk(
         plaintext_2: &BufferCiphertext2,
     ) -> Result<(ConnId, EadItems), LAKEError> {
@@ -521,7 +560,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_3.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((id_cred_i, _, ead_3)) => id_cred_i.invariant() && ead_3.invariant(),
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_3(
         plaintext_3: &BufferPlaintext3,
     ) -> Result<(IdCred, BytesMac3, EadItems), LAKEError> {
@@ -531,7 +573,14 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_3.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((id_cred_i, signature_3, ead_3)) => {
+            id_cred_i.invariant()
+                && signature_3.invariant()
+                && ead_3.invariant()
+        }
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_3_sig(
         plaintext_3: &BufferPlaintext3,
         suite: LAKESuite,
@@ -544,7 +593,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_3.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok((id_cred_i, _, ead_3)) => id_cred_i.invariant() && ead_3.invariant(),
+        Err(_) => true,
+    })]
     fn decode_plaintext_3_sized(
         plaintext_3: &BufferPlaintext3,
         sig_or_mac_len: usize,
@@ -571,7 +623,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_3.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(ead_3) => ead_3.invariant(),
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_3_psk(plaintext_3: &BufferPlaintext3) -> Result<EadItems, LAKEError> {
         trace!("Enter decode_plaintext_3");
         let decoder = CBORDecoder::new(plaintext_3.as_slice());
@@ -599,7 +654,10 @@ mod lake_parser {
     }
 
     #[hax_lib::requires(plaintext_4.invariant())]
-    #[hax_lib::ensures(|_| true)]
+    #[hax_lib::ensures(|r| match r {
+        Ok(ead_4) => ead_4.invariant(),
+        Err(_) => true,
+    })]
     pub fn decode_plaintext_4(plaintext_4: &BufferPlaintext4) -> Result<EadItems, LAKEError> {
         trace!("Enter decode_plaintext_4");
         let decoder = CBORDecoder::new(plaintext_4.as_slice());

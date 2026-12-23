@@ -217,20 +217,85 @@ theorem conn_id.ConnId.from_slice.spec.proof (input : Slice Std.U8) :
        unfold conn_id.ConnId.valid_first_byte
        grind [conn_id.ConnId.or_64_valid])
 
-theorem conn_id.ConnId.from_decoder.post_eq (d : cbor_decoder.CBORDecoder)
-    (p : core.result.Result conn_id.ConnId cbor_decoder.CBORError × cbor_decoder.CBORDecoder) :
-    conn_id.ConnId.from_decoder.post d p = cbor_decoder.CBORDecoder.invariant p.2 := by
-  cases p; rfl
+/-- `hax_mvcgen` unpacks every hypothesis of the form `(..).holds`; the name hides it. -/
+@[irreducible]
+def conn_id.ConnId.valid (c : conn_id.ConnId) : Prop := (conn_id.ConnId.invariant c).holds
 
-theorem conn_id.ConnId.from_decoder.spec.proof (decoder : cbor_decoder.CBORDecoder) :
-  conn_id.ConnId.from_decoder.spec decoder
-  := by
-  unfold conn_id.ConnId.from_decoder.spec conn_id.ConnId.from_decoder.pre
-  simp only [conn_id.ConnId.from_decoder.post_eq, cbor_decoder.CBORDecoder.invariant.holds_iff]
-  intro h
-  unfold conn_id.ConnId.from_decoder
+theorem conn_id.ConnId.invariant.iff_triple (c : conn_id.ConnId) :
+    ⦃ ⌜ True ⌝ ⦄ conn_id.ConnId.invariant c
+    ⦃ ⇓ r => ⌜ r = true ↔ conn_id.ConnId.valid c ⌝ ⦄ := by
+  have h := conn_id.ConnId.invariant.spec.proof c
+  unfold conn_id.ConnId.invariant.spec at h
+  obtain ⟨v, hv⟩ := Hax.triple_noThrow_exists_ok h
+  unfold conn_id.ConnId.valid
+  rw [hv]
+  simp [Triple, WP.wp, PredTrans.apply, RustM.holds, Functor.map]
+
+theorem conn_id.ConnId.valid.of_first (c : conn_id.ConnId)
+    (h : conn_id.ConnId.valid_first_byte c.val[0]!) : conn_id.ConnId.valid c := by
+  unfold conn_id.ConnId.valid
+  exact conn_id.ConnId.invariant.of_first c h
+
+theorem cbor_decoder.CBORDecoder.current.first_triple (self : cbor_decoder.CBORDecoder) :
+    ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.current self
+    ⦃ ⇓ r => ⌜ ∀ b, r = core.result.Result.Ok b → b = self.buf.val[self.pos.val]! ⌝ ⦄ := by
   hax_mvcgen [cbor_decoder.CBORDecoder.current, core.slice.Slice.get,
-    core.Usize.Insts.CoreSliceIndexSliceIndexSliceT.get,
+    core.Usize.Insts.CoreSliceIndexSliceIndexSliceT.get, core.slice.Slice.len]
+  all_goals grind
+
+theorem cbor_decoder.CBORDecoder.read_slice.first_triple (self : cbor_decoder.CBORDecoder)
+    (n : Std.Usize) (h : self.pos.val ≤ self.buf.val.length) :
+    ⦃ ⌜ True ⌝ ⦄ cbor_decoder.CBORDecoder.read_slice self n
+    ⦃ ⇓ res => ⌜ res.2.pos.val ≤ res.2.buf.val.length ∧
+      ∀ b, res.1 = core.result.Result.Ok b → b.val.length = n.val ∧
+        (0 < n.val → b.val[0]! = self.buf.val[self.pos.val]!) ⌝ ⦄ := by
+  have hov := UScalar.overflowing_add_eq self.pos n
+  simp only at hov
+  unfold cbor_decoder.CBORDecoder.read_slice
+  hax_mvcgen [core.slice.Slice.get, core.num.Usize.checked_add, core.num.Usize.overflowing_add,
+    core.ops.range.RangeUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.get]
+  all_goals grind
+
+theorem Array.prefix_first {n : Std.Usize} (a : Std.Array Std.U8 n) (t : Slice Std.U8)
+    (h : (a.to_slice_mut.1.val.setSlice! 0 t.val).length ≤ Usize.max)
+    (ht : 0 < t.val.length) (hn : t.val.length ≤ n.val) :
+    (a.to_slice_mut.2 (Slice.from (a.to_slice_mut.1.val.setSlice! 0 t.val) h)).val[0]! =
+      t.val[0]! := by
+  have ha : a.val.length = n.val := by simp
+  simp only [Array.to_slice_mut, Array.to_slice]
+  rw [Array.from_slice_val _ _ (by simp)]
+  simp only [Slice.from_val]
+  rw [List.getElem!_setSlice!_middle _ _ _ _ (by simp; omega)]
+
+theorem conn_id.ConnId.valid_first_byte.of_int (x r : Std.U8)
+    (hr : r.val = x.val >>> 5#i32.toNat) (h : r ≤ 1#u8) (hx : x &&& 31#u8 < 24#u8) :
+    conn_id.ConnId.valid_first_byte x := by
+  unfold conn_id.ConnId.valid_first_byte
+  have h5 : (5#i32).toNat = 5 := by decide
+  rw [h5] at hr
+  left
+  constructor <;> scalar_tac
+
+theorem conn_id.ConnId.valid_first_byte.of_bstr (x r : Std.U8) (n : Std.Usize)
+    (hr : r.val = x.val >>> 5#i32.toNat) (h : r = 2#u8)
+    (hn : n.val = 1 + (UScalar.cast UScalarTy.Usize (x &&& 31#u8)).val) (hle : ¬ n > 8#usize) :
+    conn_id.ConnId.valid_first_byte x := by
+  unfold conn_id.ConnId.valid_first_byte
+  have h5 : (5#i32).toNat = 5 := by decide
+  rw [h5] at hr
+  have hc : (UScalar.cast UScalarTy.Usize (x &&& 31#u8)).val = (x &&& 31#u8).val := by
+    simp
+  right
+  constructor <;> scalar_tac
+
+theorem conn_id.ConnId.from_decoder.valid_triple (decoder : cbor_decoder.CBORDecoder)
+    (h : decoder.pos.val ≤ decoder.buf.val.length) :
+    ⦃ ⌜ True ⌝ ⦄ conn_id.ConnId.from_decoder decoder
+    ⦃ ⇓ res => ⌜ res.2.pos.val ≤ res.2.buf.val.length ∧
+      ∀ c, res.1 = core.result.Result.Ok c → conn_id.ConnId.valid c ⌝ ⦄ := by
+  unfold conn_id.ConnId.from_decoder
+  hax_mvcgen [-cbor_decoder.CBORDecoder.read_slice.triple,
+    cbor_decoder.CBORDecoder.current.first_triple, cbor_decoder.CBORDecoder.read_slice.first_triple,
     core.result.Result.Insts.CoreOpsTry_traitTryTResultInfallibleE.branch.eq_def,
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResultInfallibleE.from_residual,
     core.convert.From.Blanket.from, core.option.Option.ok_or,
@@ -238,6 +303,35 @@ theorem conn_id.ConnId.from_decoder.spec.proof (decoder : cbor_decoder.CBORDecod
     core.slice.Slice.len, core.Array.Insts.CoreOpsIndexIndexMut.index_mut,
     core.array.Array.as_mut_slice, core.Slice.Insts.CoreOpsIndexIndexMut.index_mut,
     core.ops.range.RangeToUsize.Insts.CoreSliceIndexSliceIndexSliceSlice.get_unchecked_mut]
-  all_goals first | grind [Array.to_slice_mut, Array.to_slice] | scalar_tac
+  all_goals first
+    | grind [Array.to_slice_mut, Array.to_slice]
+    | scalar_tac
+    | (rename_i back r r2 b hb s hs hcopy
+       refine ⟨by simp_all, fun c hc => ?_⟩
+       apply conn_id.ConnId.valid.of_first
+       simp only [core.result.Result.Ok.injEq] at hc
+       have hlen := (r2.2 b hb).1
+       have hpos : 0 < b.val.length := by rw [hlen]; scalar_tac
+       have hle : b.val.length ≤ (8#usize).val := by rw [hlen]; scalar_tac
+       have hfst := (r2.2 b hb).2 (by scalar_tac)
+       subst hs
+       rw [← hc]
+       have hp : (back s).val[0]! = s.val[0]! := Array.prefix_first _ s _ hpos hle
+       rw [hp, hfst]
+       grind [conn_id.ConnId.valid_first_byte.of_int, conn_id.ConnId.valid_first_byte.of_bstr])
+
+theorem conn_id.ConnId.from_decoder.spec.proof (decoder : cbor_decoder.CBORDecoder) :
+  conn_id.ConnId.from_decoder.spec decoder
+  := by
+  unfold conn_id.ConnId.from_decoder.spec conn_id.ConnId.from_decoder.pre
+  simp only [cbor_decoder.CBORDecoder.invariant.holds_iff]
+  intro h
+  refine Triple.of_entails_right _ (conn_id.ConnId.from_decoder.valid_triple decoder h) ?_
+  simp
+  rintro r d hd hc
+  rcases r with c | e
+  all_goals hax_mvcgen [conn_id.ConnId.from_decoder.post, cbor_decoder.CBORDecoder.invariant,
+    conn_id.ConnId.invariant.iff_triple, core.slice.Slice.len]
+  all_goals grind
 
 end lakers_shared

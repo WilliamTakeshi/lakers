@@ -16,7 +16,7 @@ use crate::{LAKEError, LAKESuite, LakeBuffer, MAX_SUITES_LEN};
 /// - an ordered list of preferred suites in the first positions
 #[hax_lib::requires(supported_suites.invariant())]
 #[hax_lib::ensures(|r| match r {
-    Ok(b) => b.invariant(),
+    Ok(b) => b.invariant() && b.len() > 0,
     Err(_) => true,
 })]
 pub fn prepare_suites_i(

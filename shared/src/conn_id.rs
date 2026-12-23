@@ -99,7 +99,10 @@ impl ConnId {
     /// exceed the maximum allowed ConnId length, or to contain a byte string that should have been
     /// encoded as a small integer.
     #[hax_lib::requires(decoder.invariant())]
-    #[hax_lib::ensures(|_| future(decoder).invariant())]
+    #[hax_lib::ensures(|r| future(decoder).invariant() && match r {
+        Ok(c_x) => c_x.invariant(),
+        Err(_) => true,
+    })]
     pub fn from_decoder(decoder: &mut CBORDecoder<'_>) -> Result<Self, CBORError> {
         let mut s = [0; MAX_CONNID_ENCODED_LEN];
         let len = ConnIdType::classify(decoder.current()?)
