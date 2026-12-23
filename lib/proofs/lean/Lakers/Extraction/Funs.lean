@@ -5931,8 +5931,47 @@ def lake.MAX_SIG_STRUCTURE_LEN : RustM Std.Usize := do
   let i6 ← 2#usize + lakers_shared.consts.MAC_LENGTH_SIG
   i5 + i6
 
+/-- [lakers::credentials_invariant]: loop body 0:
+    Source: 'lib/src/lib.rs', lines 149:4-155:1 -/
+@[rust_loop_body]
+def credentials_invariant_loop.body
+  (credentials : Slice lakers_shared.cred.Credential)
+  (iter : core.ops.range.Range Std.Usize) :
+  RustM (ControlFlow (core.ops.range.Range Std.Usize) Bool)
+  := do
+  let (o, iter1) ←
+    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.next
+      core.Usize.Insts.CoreIterRangeStep iter
+  match o with
+  | core.option.Option.None => ok (done true)
+  | core.option.Option.Some i =>
+    let c ← Slice.index_usize credentials i
+    let b ← lakers_shared.cred.Credential.invariant c
+    if b
+    then ok (cont iter1)
+    else ok (done false)
+
+/-- [lakers::credentials_invariant]: loop 0:
+    Source: 'lib/src/lib.rs', lines 149:4-155:1 -/
+@[rust_loop]
+def credentials_invariant_loop
+  (iter : core.ops.range.Range Std.Usize)
+  (credentials : Slice lakers_shared.cred.Credential) :
+  RustM Bool
+  := do
+  loop
+    (fun iter1 => credentials_invariant_loop.body credentials iter1)
+    iter
+
+/-- [lakers::credentials_invariant]:
+    Source: 'lib/src/lib.rs', lines 148:0-155:1 -/
+def credentials_invariant
+  (credentials : Slice lakers_shared.cred.Credential) : RustM Bool := do
+  let i ← core.slice.Slice.len credentials
+  credentials_invariant_loop { start := 0#usize, «end» := i } credentials
+
 /-- [lakers::credential_lookup_or_fetch]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 1:0-171:1
+    Source: 'lib/src/lib.rs', lines 1:0-186:1
     Visibility: public -/
 @[rust_loop_body]
 def credential_lookup_or_fetch_loop.body
@@ -5979,7 +6018,7 @@ def credential_lookup_or_fetch_loop.body
       ok (done r1)
 
 /-- [lakers::credential_lookup_or_fetch]: loop 0:
-    Source: 'lib/src/lib.rs', lines 1:0-171:1
+    Source: 'lib/src/lib.rs', lines 1:0-186:1
     Visibility: public -/
 @[rust_loop]
 def credential_lookup_or_fetch_loop
@@ -5993,7 +6032,7 @@ def credential_lookup_or_fetch_loop
     iter
 
 /-- [lakers::credential_lookup_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 152:0-171:1
+    Source: 'lib/src/lib.rs', lines 167:0-186:1
     Visibility: public -/
 def credential_lookup_or_fetch
   (credentials : Slice lakers_shared.cred.Credential)

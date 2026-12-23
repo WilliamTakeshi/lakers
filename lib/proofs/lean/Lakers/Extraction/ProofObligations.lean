@@ -38,6 +38,13 @@ theorem credential_check_or_fetch.spec.proof
   := by sorry
 
 @[spec]
+theorem credential_lookup_or_fetch.spec.proof
+  (credentials : Slice lakers_shared.cred.Credential)
+  (id_cred_received : lakers_shared.cred.IdCred) :
+  credential_lookup_or_fetch.spec credentials id_cred_received
+  := by sorry
+
+@[spec]
 theorem lake.encode_message_1.spec.proof (method : lakers_shared.LAKEMethod)
   (suites : lakers_shared.buffer.LakeBuffer 9#usize)
   (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)

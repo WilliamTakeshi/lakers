@@ -144,11 +144,26 @@ pub fn credential_check_or_fetch(
     // IMPL,TODO: we just skip this step for now
 }
 
+#[cfg(hax)]
+fn credentials_invariant(credentials: &[Credential]) -> bool {
+    for i in 0..credentials.len() {
+        if !credentials[i].invariant() {
+            return false;
+        }
+    }
+    true
+}
+
 /// Resolve an authentication credential from a local table of trusted credentials.
 ///
 /// This is useful when receiving ID_CRED by reference (for example `kid`): each candidate
 /// credential is converted to the matching ID_CRED form and compared against `id_cred_received`.
 /// If no entry matches and `id_cred_received` carries a full CCS by value, that CCS is returned.
+#[hax_lib::requires(credentials_invariant(credentials) && id_cred_received.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(cred) => cred.invariant(),
+    Err(_) => true,
+})]
 pub fn credential_lookup_or_fetch(
     credentials: &[Credential],
     id_cred_received: IdCred,

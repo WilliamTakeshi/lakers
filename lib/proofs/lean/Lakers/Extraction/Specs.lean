@@ -74,6 +74,45 @@ def credential_check_or_fetch.spec
   ⌝ ⦄
 
 
+/-- [lakers::credential_lookup_or_fetch::pre]:
+    Source: 'lib/src/lib.rs', lines 162:0-162:88 -/
+@[reducible]
+def credential_lookup_or_fetch.pre
+  (credentials : Slice lakers_shared.cred.Credential)
+  (id_cred_received : lakers_shared.cred.IdCred) :
+  RustM Bool
+  := do
+  let b ← credentials_invariant credentials
+  if b
+  then lakers_shared.cred.IdCred.invariant id_cred_received
+  else ok false
+
+/-- [lakers::credential_lookup_or_fetch::post]:
+    Source: 'lib/src/lib.rs', lines 163:0-166:3 -/
+@[reducible]
+def credential_lookup_or_fetch.post
+  (credentials : Slice lakers_shared.cred.Credential)
+  (id_cred_received : lakers_shared.cred.IdCred)
+  (res : core.result.Result lakers_shared.cred.Credential
+  lakers_shared.error.LAKEError) :
+  RustM Bool
+  := do
+  match res with
+  | core.result.Result.Ok cred => lakers_shared.cred.Credential.invariant cred
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def credential_lookup_or_fetch.spec
+  (credentials : Slice lakers_shared.cred.Credential)
+  (id_cred_received : lakers_shared.cred.IdCred) : Prop :=
+  (credential_lookup_or_fetch.pre credentials id_cred_received).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  credential_lookup_or_fetch credentials id_cred_received
+  ⦃ ⇓ res =>
+  ⌜ (credential_lookup_or_fetch.post credentials id_cred_received res).holds
+  ⌝ ⦄
+
+
 /-- [lakers::lake::encode_message_1::pre]:
     Source: 'lib/src/lake.rs', lines 194:0-194:80 -/
 @[reducible]
