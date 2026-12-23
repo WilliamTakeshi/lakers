@@ -69,9 +69,9 @@ pub(crate) fn r_prepare_message_2_sig<C: Cal>(
     })
 }
 
-pub(crate) fn r_parse_message_3_sig(
+pub(crate) fn r_parse_message_3_sig<C: Cal>(
     state: &WaitM3,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     message_3: &BufferMessage3,
 ) -> Result<ParsedMessage3, LAKEError> {
     let plaintext_3 = decrypt_message_3(crypto, &state.prk_3e2m, &state.th_3, message_3, None)?;
@@ -88,9 +88,9 @@ pub(crate) fn r_parse_message_3_sig(
     })
 }
 
-pub(crate) fn r_verify_message_3_sig(
+pub(crate) fn r_verify_message_3_sig<C: Cal>(
     state: &ProcessingM3,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     valid_cred_i: Credential,
     signature_3: &BufferSignature,
     id_cred_i: &IdCred,

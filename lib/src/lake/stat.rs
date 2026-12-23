@@ -16,9 +16,9 @@ use lakers_shared::{
     BytesMac3, BytesP256ElemLen, ConnId, Credential, CredentialKey, CredentialTransfer, EadItems,
     IdCred, LAKEError,
 };
-pub(crate) fn r_prepare_message_2_stat(
+pub(crate) fn r_prepare_message_2_stat<C: Cal>(
     state: &ProcessingM1,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     cred_r: Credential,
     r: &BytesP256ElemLen, // R's static private DH key
     c_r: ConnId,
@@ -65,9 +65,9 @@ pub(crate) fn r_prepare_message_2_stat(
     })
 }
 
-pub(crate) fn r_parse_message_3_stat(
+pub(crate) fn r_parse_message_3_stat<C: Cal>(
     state: &WaitM3,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     message_3: &BufferMessage3,
 ) -> Result<ParsedMessage3, LAKEError> {
     let plaintext_3 = decrypt_message_3(crypto, &state.prk_3e2m, &state.th_3, message_3, None)?;
@@ -84,9 +84,9 @@ pub(crate) fn r_parse_message_3_stat(
     })
 }
 
-pub(crate) fn r_verify_message_3_stat(
+pub(crate) fn r_verify_message_3_stat<C: Cal>(
     state: &ProcessingM3,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     valid_cred_i: Credential,
     mac_3: BytesMac3,
     id_cred_i: &IdCred,

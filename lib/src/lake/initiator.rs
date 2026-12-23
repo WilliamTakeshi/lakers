@@ -80,9 +80,9 @@ impl InitiatorStart {
 }
 
 impl WaitM2 {
-    pub fn parse_message_2(
+    pub fn parse_message_2<C: Cal>(
         self,
-        crypto: &mut impl Cal,
+        crypto: &mut C,
         message_2: &BufferMessage2,
     ) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
         trace!("Enter parse_message_2");
@@ -202,9 +202,9 @@ impl<C: Cal> ProcessedM2<C> {
 }
 
 impl WaitM4 {
-    pub fn process_message_4(
+    pub fn process_message_4<C: Cal>(
         self,
-        crypto: &mut impl Cal,
+        crypto: &mut C,
         message_4: &BufferMessage4,
     ) -> Result<(Completed, EadItems), LAKEError> {
         trace!("Enter process_message_4");

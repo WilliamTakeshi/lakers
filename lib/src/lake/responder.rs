@@ -31,9 +31,9 @@ impl ResponderStart {
         Self { y, g_y }
     }
 
-    pub fn process_message_1(
+    pub fn process_message_1<C: Cal>(
         self,
-        crypto: &mut impl Cal,
+        crypto: &mut C,
         message_1: &BufferMessage1,
     ) -> Result<(ProcessingM1, ConnId, EadItems), LAKEError> {
         trace!("Enter process_message_1");
@@ -152,9 +152,9 @@ impl WaitM3 {
     /// Not supported for the PSK method, where it fails with `UnsupportedMethod`: resolving
     /// `ID_CRED_PSK` requires a lookup against locally stored credentials, which this entry point
     /// has no way to perform. Use [`Self::parse_message_3_with_credential_lookup`] instead.
-    pub fn parse_message_3(
+    pub fn parse_message_3<C: Cal>(
         self,
-        crypto: &mut impl Cal,
+        crypto: &mut C,
         message_3: &BufferMessage3,
     ) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError> {
         trace!("Enter parse_message_3");
@@ -227,9 +227,9 @@ impl WaitM3 {
 }
 
 impl ProcessingM3 {
-    pub fn verify_message_3(
+    pub fn verify_message_3<C: Cal>(
         self,
-        crypto: &mut impl Cal,
+        crypto: &mut C,
         valid_cred_i: Credential,
     ) -> Result<(ProcessedM3, BytesHashLen), LAKEError> {
         trace!("Enter verify_message_3");
@@ -281,9 +281,9 @@ impl ProcessingM3 {
 }
 
 impl ProcessedM3 {
-    pub fn prepare_message_4(
+    pub fn prepare_message_4<C: Cal>(
         self,
-        crypto: &mut impl Cal,
+        crypto: &mut C,
         ead_4: &EadItems,
     ) -> Result<(Completed, BufferMessage4), LAKEError> {
         trace!("Enter prepare_message_4");

@@ -16,8 +16,8 @@ use lakers_shared::{
     CredentialTransfer, EadItems, IdCred, LAKEError,
 };
 
-pub(crate) fn r_prepare_message_2_psk(
-    crypto: &mut impl Cal,
+pub(crate) fn r_prepare_message_2_psk<C: Cal>(
+    crypto: &mut C,
     cred_r: Credential,
     c_r: ConnId,
     ead_2: &EadItems,
@@ -111,9 +111,9 @@ where
     })
 }
 
-pub(crate) fn r_verify_message_3_psk(
+pub(crate) fn r_verify_message_3_psk<C: Cal>(
     state: &ProcessingM3,
-    crypto: &mut impl Cal,
+    crypto: &mut C,
     valid_cred_i: Credential,
     id_cred_psk: &IdCred,
     cred_r: &Credential,
