@@ -396,6 +396,33 @@ theorem
 
 @[spec]
 theorem
+  lake.psk.r_parse_message_3_psk.spec.proof {C : Type} {Clause0_SignKey :
+                                           Type}
+                                           (lakers_sharedcryptocalCalInst :
+                                           lakers_shared.crypto.cal.Cal C
+                                           Clause0_SignKey)
+  (state1 : state.WaitM3) (crypto : C)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : lakers_shared.cred.Credential) :
+  lake.psk.r_parse_message_3_psk.spec lakers_sharedcryptocalCalInst state1
+  crypto message_3 cred_r
+  := by sorry
+
+@[spec]
+theorem
+  lake.psk.r_decrypt_message_3_psk.spec.proof {C : Type} {Clause0_SignKey :
+                                             Type}
+                                             (lakers_sharedcryptocalCalInst :
+                                             lakers_shared.crypto.cal.Cal C
+                                             Clause0_SignKey)
+  (state1 : state.ParsedM3Psk) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential) :
+  lake.psk.r_decrypt_message_3_psk.spec lakers_sharedcryptocalCalInst state1
+  crypto cred_i
+  := by sorry
+
+@[spec]
+theorem
   lake.psk.r_verify_message_3_psk.spec.proof {C : Type} {Clause0_SignKey :
                                             Type}
                                             (lakers_sharedcryptocalCalInst :
@@ -728,6 +755,11 @@ theorem
   := by sorry
 
 @[spec]
+theorem state.ParsedM3Psk.invariant.spec.proof (self : state.ParsedM3Psk) :
+  state.ParsedM3Psk.invariant.spec self
+  := by sorry
+
+@[spec]
 theorem state.ProcessingM3MethodSpecifics.invariant.spec.proof
   (self : state.ProcessingM3MethodSpecifics) :
   state.ProcessingM3MethodSpecifics.invariant.spec self
@@ -922,6 +954,36 @@ theorem
   (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
   lake.responder.WaitM3.parse_message_3.spec lakers_sharedcryptocalCalInst self
   crypto message_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.WaitM3.parse_message_3_psk.spec.proof {C : Type}
+                                                      {Clause0_SignKey :
+                                                      Type}
+                                                      (lakers_sharedcryptocalCalInst
+                                                      :
+                                                      lakers_shared.crypto.cal.Cal
+                                                      C Clause0_SignKey)
+  (self : state.WaitM3) (crypto : C)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.responder.WaitM3.parse_message_3_psk.spec lakers_sharedcryptocalCalInst
+  self crypto message_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.ParsedM3Psk.decrypt_message_3.spec.proof {C : Type}
+                                                         {Clause0_SignKey :
+                                                         Type}
+                                                         (lakers_sharedcryptocalCalInst
+                                                         :
+                                                         lakers_shared.crypto.cal.Cal
+                                                         C Clause0_SignKey)
+  (self : state.ParsedM3Psk) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential) :
+  lake.responder.ParsedM3Psk.decrypt_message_3.spec
+  lakers_sharedcryptocalCalInst self crypto cred_i
   := by sorry
 
 @[spec]

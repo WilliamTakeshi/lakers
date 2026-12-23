@@ -122,6 +122,12 @@ def state.ProcessingM3MethodSpecifics.Insts.CoreFmtDebug.fmt
   RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   ok (core.result.Result.Ok (), fmt)
 
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ParsedM3Psk}::fmt] -/
+def state.ParsedM3Psk.Insts.CoreFmtDebug.fmt
+  (_ : state.ParsedM3Psk) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM3}::fmt] -/
 def state.ProcessingM3.Insts.CoreFmtDebug.fmt
   (_ : state.ProcessingM3) (fmt : core.fmt.Formatter) :

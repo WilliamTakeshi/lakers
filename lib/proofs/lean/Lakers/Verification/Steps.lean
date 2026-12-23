@@ -62,9 +62,9 @@ macro "step_mvcgen" "[" ls:term,* "]" : tactic =>
     lake.psk.i_prepare_message_3_psk.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     lake.psk.i_prepare_message_3_psk.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     lake.psk.i_prepare_message_3_psk.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
-    lake.psk.r_parse_message_3_psk_with_cred_resolver.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once,
-    lake.psk.r_parse_message_3_psk_with_cred_resolver.closure_1.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once,
-    lake.psk.r_parse_message_3_psk_with_cred_resolver.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
+    lake.psk.r_parse_message_3_psk.closure.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once,
+    lake.psk.r_parse_message_3_psk.closure_1.Insts.CoreOpsFunctionFnOnceTupleCBORErrorLAKEError.call_once,
+    lake.psk.r_parse_message_3_psk.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once,
     $[$ls:term],*])
 
 /-- `hax_mvcgen` with the invariants as propositions, to unpack a generated statement. -/
@@ -80,7 +80,7 @@ macro "contract_mvcgen" "[" ls:term,* "]" : tactic =>
     state.ProcessedM2MethodSpecifics.invariant.iff_triple,
     state.ProcessedM2.invariant.iff_triple,
     state.ProcessingM3MethodSpecifics.invariant.iff_triple,
-    state.ProcessingM3.invariant.iff_triple, lake.PreparedMessage2.invariant.iff_triple,
+    state.ParsedM3Psk.invariant.iff_triple, state.ProcessingM3.invariant.iff_triple, lake.PreparedMessage2.invariant.iff_triple,
     lake.ParsedMessage3.invariant.iff_triple, lake.DecodedMessage2.invariant.iff_triple,
     lake.VerifiedMessage2.invariant.iff_triple, lake.PreparedMessage3.invariant.iff_triple,
     lake.SignatureOrMac.invariant.iff_triple,
@@ -99,7 +99,7 @@ macro "contract_mvcgen_at" "[" ls:term,* "]" h:ident : tactic =>
     state.ProcessedM2MethodSpecifics.invariant.iff_triple,
     state.ProcessedM2.invariant.iff_triple,
     state.ProcessingM3MethodSpecifics.invariant.iff_triple,
-    state.ProcessingM3.invariant.iff_triple, lake.PreparedMessage2.invariant.iff_triple,
+    state.ParsedM3Psk.invariant.iff_triple, state.ProcessingM3.invariant.iff_triple, lake.PreparedMessage2.invariant.iff_triple,
     lake.ParsedMessage3.invariant.iff_triple, lake.DecodedMessage2.invariant.iff_triple,
     lake.VerifiedMessage2.invariant.iff_triple, lake.PreparedMessage3.invariant.iff_triple,
     lake.SignatureOrMac.invariant.iff_triple,

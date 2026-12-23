@@ -45,6 +45,11 @@ pub(crate) fn r_prepare_message_2_psk<C: Cal>(
 }
 
 /// Decrypts the outer layer of a PSK message_3, which has the identifier of the PSK.
+#[hax_lib::requires(state.invariant() && message_3.invariant() && cred_r.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(parsed) => parsed.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn r_parse_message_3_psk<C: Cal>(
     state: &WaitM3,
     crypto: &mut C,
@@ -86,6 +91,11 @@ pub(crate) fn r_parse_message_3_psk<C: Cal>(
 }
 
 /// Decrypts the inner layer of a PSK message_3, with the PSK in `cred_i`.
+#[hax_lib::requires(state.invariant() && cred_i.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(parsed) => parsed.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn r_decrypt_message_3_psk<C: Cal>(
     state: &ParsedM3Psk,
     crypto: &mut C,

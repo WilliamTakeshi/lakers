@@ -213,7 +213,7 @@ def lake.encode_sig_structure.closure_1 := Unit
 def lake.encode_sig_structure.closure := Unit
 
 /-- [lakers::state::WaitM4]
-    Source: 'lib/src/state.rs', lines 302:0-307:1
+    Source: 'lib/src/state.rs', lines 311:0-316:1
     Visibility: public -/
 structure state.WaitM4 where
   prk_4e3m : Array Std.U8 32#usize
@@ -307,28 +307,28 @@ inductive lake.Th4Input where
 def lake.encode_ciphertext_3a.closure := Unit
 
 /-- [lakers::lake::psk::i_prepare_message_3_psk::{closure#2}]
-    Source: 'lib/src/lake/psk.rs', lines 258:17-258:45 -/
+    Source: 'lib/src/lake/psk.rs', lines 268:17-268:45 -/
 @[reducible]
 def lake.psk.i_prepare_message_3_psk.closure_2 (C : Type) (Clause0_SignKey :
   Type) :=
 Unit
 
 /-- [lakers::lake::psk::i_prepare_message_3_psk::{closure#1}]
-    Source: 'lib/src/lake/psk.rs', lines 251:17-251:45 -/
+    Source: 'lib/src/lake/psk.rs', lines 261:17-261:45 -/
 @[reducible]
 def lake.psk.i_prepare_message_3_psk.closure_1 (C : Type) (Clause0_SignKey :
   Type) :=
 Unit
 
 /-- [lakers::lake::psk::i_prepare_message_3_psk::{closure}]
-    Source: 'lib/src/lake/psk.rs', lines 248:17-248:45 -/
+    Source: 'lib/src/lake/psk.rs', lines 258:17-258:45 -/
 @[reducible]
 def lake.psk.i_prepare_message_3_psk.closure (C : Type) (Clause0_SignKey :
   Type) :=
 Unit
 
 /-- [lakers::state::Completed]
-    Source: 'lib/src/state.rs', lines 311:0-314:1
+    Source: 'lib/src/state.rs', lines 320:0-323:1
     Visibility: public -/
 structure state.Completed where
   prk_out : Array Std.U8 32#usize
@@ -351,6 +351,15 @@ structure lake.PreparedMessage2 where
   th_3 : Array Std.U8 32#usize
   method_specifics : state.WaitM3MethodSpecifics
 
+/-- [lakers::state::WaitM3]
+    Source: 'lib/src/state.rs', lines 74:0-79:1
+    Visibility: public -/
+structure state.WaitM3 where
+  method_specifics : state.WaitM3MethodSpecifics
+  y : Array Std.U8 32#usize
+  prk_3e2m : Array Std.U8 32#usize
+  th_3 : Array Std.U8 32#usize
+
 /-- [lakers::state::ParsedM3Psk]
     Source: 'lib/src/state.rs', lines 230:0-237:1
     Visibility: public -/
@@ -362,38 +371,29 @@ structure state.ParsedM3Psk where
   id_cred_psk : lakers_shared.cred.IdCred
   ciphertext_3b : lakers_shared.buffer.LakeBuffer 192#usize
 
-/-- [lakers::state::WaitM3]
-    Source: 'lib/src/state.rs', lines 74:0-79:1
-    Visibility: public -/
-structure state.WaitM3 where
-  method_specifics : state.WaitM3MethodSpecifics
-  y : Array Std.U8 32#usize
-  prk_3e2m : Array Std.U8 32#usize
-  th_3 : Array Std.U8 32#usize
-
 /-- [lakers::lake::psk::r_parse_message_3_psk::{closure#2}]
-    Source: 'lib/src/lake/psk.rs', lines 76:17-76:44 -/
+    Source: 'lib/src/lake/psk.rs', lines 81:17-81:44 -/
 @[reducible]
 def lake.psk.r_parse_message_3_psk.closure_2 (C : Type) (Clause0_SignKey :
   Type) :=
 Unit
 
 /-- [lakers::lake::psk::r_parse_message_3_psk::{closure#1}]
-    Source: 'lib/src/lake/psk.rs', lines 71:17-71:44 -/
+    Source: 'lib/src/lake/psk.rs', lines 76:17-76:44 -/
 @[reducible]
 def lake.psk.r_parse_message_3_psk.closure_1 (C : Type) (Clause0_SignKey :
   Type) :=
 Unit
 
 /-- [lakers::lake::psk::r_parse_message_3_psk::{closure}]
-    Source: 'lib/src/lake/psk.rs', lines 59:17-59:44 -/
+    Source: 'lib/src/lake/psk.rs', lines 64:17-64:44 -/
 @[reducible]
 def lake.psk.r_parse_message_3_psk.closure (C : Type) (Clause0_SignKey :
   Type) :=
 Unit
 
 /-- [lakers::state::ProcessingM3MethodSpecifics]
-    Source: 'lib/src/state.rs', lines 240:0-253:1
+    Source: 'lib/src/state.rs', lines 249:0-262:1
     Visibility: public -/
 @[discriminant isize]
 inductive state.ProcessingM3MethodSpecifics where
@@ -419,7 +419,7 @@ structure lake.ParsedMessage3 where
   ead_3 : lakers_shared.ead.EadItems
 
 /-- [lakers::state::ProcessingM3]
-    Source: 'lib/src/state.rs', lines 274:0-281:1
+    Source: 'lib/src/state.rs', lines 283:0-290:1
     Visibility: public -/
 structure state.ProcessingM3 where
   method_specifics : state.ProcessingM3MethodSpecifics
@@ -473,7 +473,7 @@ def lake.encode_message_2.closure_1 := Unit
 def lake.encode_message_2.closure := Unit
 
 /-- [lakers::state::ProcessedM3]
-    Source: 'lib/src/state.rs', lines 293:0-298:1
+    Source: 'lib/src/state.rs', lines 302:0-307:1
     Visibility: public -/
 structure state.ProcessedM3 where
   prk_4e3m : Array Std.U8 32#usize

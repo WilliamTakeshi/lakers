@@ -181,6 +181,21 @@ theorem state.ProcessedM2.invariant.spec.proof {Crypto : Type} {Clause0_SignKey 
   unfold state.ProcessedM2.invariant.spec
   hax_mvcgen [state.ProcessedM2.invariant.iff_triple]
 
+def state.ParsedM3Psk.valid (s : state.ParsedM3Psk) : Prop :=
+  cred.Credential.valid s.cred_r ∧ s.id_cred_psk.bytes.length.val ≤ 192 ∧
+    s.ciphertext_3b.length.val ≤ 192
+
+theorem state.ParsedM3Psk.invariant.iff_triple (s : state.ParsedM3Psk) :
+    ⦃ ⌜ True ⌝ ⦄ state.ParsedM3Psk.invariant s ⦃ ⇓ r => ⌜ r = true ↔ state.ParsedM3Psk.valid s ⌝ ⦄ := by
+  unfold state.ParsedM3Psk.invariant
+  invariant_mvcgen []
+  all_goals grind [state.ParsedM3Psk.valid]
+
+theorem state.ParsedM3Psk.invariant.spec.proof (self : state.ParsedM3Psk) :
+  state.ParsedM3Psk.invariant.spec self := by
+  unfold state.ParsedM3Psk.invariant.spec
+  hax_mvcgen [state.ParsedM3Psk.invariant.iff_triple]
+
 def state.ProcessingM3MethodSpecifics.valid (s : state.ProcessingM3MethodSpecifics) : Prop :=
   match s with
   | .StatStat _ i => i.bytes.length.val ≤ 192

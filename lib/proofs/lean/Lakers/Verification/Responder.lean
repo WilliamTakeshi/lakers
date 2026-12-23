@@ -154,6 +154,56 @@ theorem lake.responder.WaitM3.parse_message_3.spec.proof {C : Type} {Clause0_Sig
     | contradiction
     | (ensures_from (lake.responder.WaitM3.parse_message_3.triple lakers_sharedcryptocalCalInst self crypto message_3 (by grind) (by grind)) with lake.responder.WaitM3.parse_message_3.post)
 
+theorem lake.responder.WaitM3.parse_message_3_psk.triple {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.WaitM3) (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+    (h0 : state.WaitM3.valid self)
+    (h1 : message_3.length.val ≤ 192) :
+    ⦃ ⌜ True ⌝ ⦄ lake.responder.WaitM3.parse_message_3_psk lakers_sharedcryptocalCalInst self crypto message_3
+    ⦃ ⇓ r => ⌜ ∀ v, r.1 = core.result.Result.Ok v → state.ParsedM3Psk.valid v.1 ∧ v.2.bytes.length.val ≤ 192 ⌝ ⦄ := by
+  unfold lake.responder.WaitM3.parse_message_3_psk
+  step_mvcgen [lake.psk.r_parse_message_3_psk.triple]
+  all_goals first
+    | (simp [Array.to_slice, Array.to_slice_mut]; done)
+    | grind [
+        state.ParsedM3Psk.valid, state.WaitM3.valid, state.WaitM3MethodSpecifics.valid,
+        state.ProcessingM3.valid, state.ProcessingM3MethodSpecifics.valid,
+        lake.ParsedMessage3.valid, cred.Credential.valid, cred.keyOk]
+
+theorem lake.responder.WaitM3.parse_message_3_psk.spec.proof {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.WaitM3) (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.responder.WaitM3.parse_message_3_psk.spec lakers_sharedcryptocalCalInst self crypto message_3
+  := by
+  unfold lake.responder.WaitM3.parse_message_3_psk.spec
+  intro hpre
+  contract_mvcgen_at [lake.responder.WaitM3.parse_message_3_psk.pre] hpre
+  all_goals intros
+  all_goals first
+    | contradiction
+    | (ensures_from (lake.responder.WaitM3.parse_message_3_psk.triple lakers_sharedcryptocalCalInst self crypto message_3 (by grind) (by grind)) with lake.responder.WaitM3.parse_message_3_psk.post)
+
+theorem lake.responder.ParsedM3Psk.decrypt_message_3.triple {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.ParsedM3Psk) (crypto : C) (cred_i : lakers_shared.cred.Credential)
+    (h0 : state.ParsedM3Psk.valid self)
+    (h1 : cred.Credential.valid cred_i) :
+    ⦃ ⌜ True ⌝ ⦄ lake.responder.ParsedM3Psk.decrypt_message_3 lakers_sharedcryptocalCalInst self crypto cred_i
+    ⦃ ⇓ r => ⌜ ∀ v, r.1 = core.result.Result.Ok v → state.ProcessingM3.valid v.1 ∧ ead.EadItems.valid v.2 ⌝ ⦄ := by
+  unfold lake.responder.ParsedM3Psk.decrypt_message_3
+  step_mvcgen [lake.psk.r_decrypt_message_3_psk.triple]
+  all_goals first
+    | (simp [Array.to_slice, Array.to_slice_mut]; done)
+    | grind [
+        state.ParsedM3Psk.valid, state.WaitM3.valid, state.WaitM3MethodSpecifics.valid,
+        state.ProcessingM3.valid, state.ProcessingM3MethodSpecifics.valid,
+        lake.ParsedMessage3.valid, cred.Credential.valid, cred.keyOk]
+
+theorem lake.responder.ParsedM3Psk.decrypt_message_3.spec.proof {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.ParsedM3Psk) (crypto : C) (cred_i : lakers_shared.cred.Credential) :
+  lake.responder.ParsedM3Psk.decrypt_message_3.spec lakers_sharedcryptocalCalInst self crypto cred_i
+  := by
+  unfold lake.responder.ParsedM3Psk.decrypt_message_3.spec
+  intro hpre
+  contract_mvcgen_at [lake.responder.ParsedM3Psk.decrypt_message_3.pre] hpre
+  all_goals intros
+  all_goals first
+    | contradiction
+    | (ensures_from (lake.responder.ParsedM3Psk.decrypt_message_3.triple lakers_sharedcryptocalCalInst self crypto cred_i (by grind) (by grind)) with lake.responder.ParsedM3Psk.decrypt_message_3.post)
+
 theorem lake.responder.ProcessingM3.verify_message_3.triple {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.ProcessingM3) (crypto : C) (valid_cred_i : lakers_shared.cred.Credential)
     (h0 : state.ProcessingM3.valid self)
     (h1 : cred.Credential.valid valid_cred_i) :

@@ -1474,8 +1474,112 @@ def
   cred_r c_r ead_2 th_2 prk_2e res).holds ⌝ ⦄
 
 
+/-- [lakers::lake::psk::r_parse_message_3_psk::pre]:
+    Source: 'lib/src/lake/psk.rs', lines 48:0-48:86 -/
+@[reducible]
+def lake.psk.r_parse_message_3_psk.pre
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (state1 : state.WaitM3)
+  (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : lakers_shared.cred.Credential) :
+  RustM Bool
+  := do
+  let b ← state.WaitM3.invariant state1
+  if b
+  then
+    let b1 ← lakers_shared.buffer.LakeBuffer.invariant message_3
+    if b1
+    then lakers_shared.cred.Credential.invariant cred_r
+    else ok false
+  else ok false
+
+/-- [lakers::lake::psk::r_parse_message_3_psk::post]:
+    Source: 'lib/src/lake/psk.rs', lines 49:0-52:3 -/
+@[reducible]
+def lake.psk.r_parse_message_3_psk.post
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (state1 : state.WaitM3)
+  (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : lakers_shared.cred.Credential)
+  (p : ((core.result.Result state.ParsedM3Psk lakers_shared.error.LAKEError) ×
+  C)) :
+  RustM Bool
+  := do
+  let (res, _) := p
+  match res with
+  | core.result.Result.Ok parsed => state.ParsedM3Psk.invariant parsed
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def
+  lake.psk.r_parse_message_3_psk.spec {C : Type} {Clause0_SignKey : Type}
+                                     (lakers_sharedcryptocalCalInst :
+                                     lakers_shared.crypto.cal.Cal C
+                                     Clause0_SignKey) (state1 : state.WaitM3)
+  (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (cred_r : lakers_shared.cred.Credential) : Prop :=
+  (lake.psk.r_parse_message_3_psk.pre lakers_sharedcryptocalCalInst state1
+  crypto message_3 cred_r).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.psk.r_parse_message_3_psk lakers_sharedcryptocalCalInst state1 crypto
+  message_3 cred_r
+  ⦃ ⇓ res =>
+  ⌜
+  (lake.psk.r_parse_message_3_psk.post lakers_sharedcryptocalCalInst state1
+  crypto message_3 cred_r res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::psk::r_decrypt_message_3_psk::pre]:
+    Source: 'lib/src/lake/psk.rs', lines 94:0-94:61 -/
+@[reducible]
+def lake.psk.r_decrypt_message_3_psk.pre
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (state1 : state.ParsedM3Psk)
+  (crypto : C) (cred_i : lakers_shared.cred.Credential) :
+  RustM Bool
+  := do
+  let b ← state.ParsedM3Psk.invariant state1
+  if b
+  then lakers_shared.cred.Credential.invariant cred_i
+  else ok false
+
+/-- [lakers::lake::psk::r_decrypt_message_3_psk::post]:
+    Source: 'lib/src/lake/psk.rs', lines 95:0-98:3 -/
+@[reducible]
+def lake.psk.r_decrypt_message_3_psk.post
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (state1 : state.ParsedM3Psk)
+  (crypto : C) (cred_i : lakers_shared.cred.Credential)
+  (p : ((core.result.Result lake.ParsedMessage3 lakers_shared.error.LAKEError)
+  × C)) :
+  RustM Bool
+  := do
+  let (res, _) := p
+  match res with
+  | core.result.Result.Ok parsed => lake.ParsedMessage3.invariant parsed
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def
+  lake.psk.r_decrypt_message_3_psk.spec {C : Type} {Clause0_SignKey : Type}
+                                       (lakers_sharedcryptocalCalInst :
+                                       lakers_shared.crypto.cal.Cal C
+                                       Clause0_SignKey)
+  (state1 : state.ParsedM3Psk) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential) : Prop :=
+  (lake.psk.r_decrypt_message_3_psk.pre lakers_sharedcryptocalCalInst state1
+  crypto cred_i).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.psk.r_decrypt_message_3_psk lakers_sharedcryptocalCalInst state1 crypto
+  cred_i
+  ⦃ ⇓ res =>
+  ⌜
+  (lake.psk.r_decrypt_message_3_psk.post lakers_sharedcryptocalCalInst state1
+  crypto cred_i res).holds ⌝ ⦄
+
+
 /-- [lakers::lake::psk::r_verify_message_3_psk::pre]:
-    Source: 'lib/src/lake/psk.rs', lines 125:0-125:116 -/
+    Source: 'lib/src/lake/psk.rs', lines 135:0-135:116 -/
 @[reducible]
 def lake.psk.r_verify_message_3_psk.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1500,7 +1604,7 @@ def lake.psk.r_verify_message_3_psk.pre
   else ok false
 
 /-- [lakers::lake::psk::r_verify_message_3_psk::post]:
-    Source: 'lib/src/lake/psk.rs', lines 126:0-126:29 -/
+    Source: 'lib/src/lake/psk.rs', lines 136:0-136:29 -/
 @[reducible]
 def lake.psk.r_verify_message_3_psk.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1537,14 +1641,14 @@ def
 
 
 /-- [lakers::lake::psk::i_parse_message_2_psk::pre]:
-    Source: 'lib/src/lake/psk.rs', lines 154:0-154:45 -/
+    Source: 'lib/src/lake/psk.rs', lines 164:0-164:45 -/
 @[reducible]
 def lake.psk.i_parse_message_2_psk.pre
   (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize) : RustM Bool := do
   lakers_shared.buffer.LakeBuffer.invariant plaintext_2
 
 /-- [lakers::lake::psk::i_parse_message_2_psk::post]:
-    Source: 'lib/src/lake/psk.rs', lines 155:0-158:3 -/
+    Source: 'lib/src/lake/psk.rs', lines 165:0-168:3 -/
 @[reducible]
 def lake.psk.i_parse_message_2_psk.post
   (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize)
@@ -1567,7 +1671,7 @@ def lake.psk.i_parse_message_2_psk.spec
 
 
 /-- [lakers::lake::psk::i_verify_message_2_psk::pre]:
-    Source: 'lib/src/lake/psk.rs', lines 172:0-172:67 -/
+    Source: 'lib/src/lake/psk.rs', lines 182:0-182:67 -/
 @[reducible]
 def lake.psk.i_verify_message_2_psk.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1581,7 +1685,7 @@ def lake.psk.i_verify_message_2_psk.pre
   else ok false
 
 /-- [lakers::lake::psk::i_verify_message_2_psk::post]:
-    Source: 'lib/src/lake/psk.rs', lines 173:0-176:3 -/
+    Source: 'lib/src/lake/psk.rs', lines 183:0-186:3 -/
 @[reducible]
 def lake.psk.i_verify_message_2_psk.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1617,7 +1721,7 @@ def
 
 
 /-- [lakers::lake::psk::i_prepare_message_3_psk::pre]:
-    Source: 'lib/src/lake/psk.rs', lines 206:0-206:82 -/
+    Source: 'lib/src/lake/psk.rs', lines 216:0-216:82 -/
 @[reducible]
 def lake.psk.i_prepare_message_3_psk.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1638,7 +1742,7 @@ def lake.psk.i_prepare_message_3_psk.pre
   else ok false
 
 /-- [lakers::lake::psk::i_prepare_message_3_psk::post]:
-    Source: 'lib/src/lake/psk.rs', lines 207:0-210:3 -/
+    Source: 'lib/src/lake/psk.rs', lines 217:0-220:3 -/
 @[reducible]
 def lake.psk.i_prepare_message_3_psk.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -2651,8 +2755,22 @@ def
   res).holds ⌝ ⦄
 
 
+/-- [lakers::state::{lakers::state::ParsedM3Psk}::invariant::post]:
+    Source: 'lib/src/state.rs', lines 242:4-242:33 -/
+@[reducible]
+def state.ParsedM3Psk.invariant.post
+  (self_ : state.ParsedM3Psk) (b : Bool) : RustM Bool := do
+  ok true
+
+@[reducible]
+def state.ParsedM3Psk.invariant.spec (self : state.ParsedM3Psk) : Prop :=
+  ⦃ ⌜ True ⌝ ⦄
+  state.ParsedM3Psk.invariant self
+  ⦃ ⇓ res => ⌜ (state.ParsedM3Psk.invariant.post self res).holds ⌝ ⦄
+
+
 /-- [lakers::state::{lakers::state::ProcessingM3MethodSpecifics}::invariant::post]:
-    Source: 'lib/src/state.rs', lines 258:4-258:33 -/
+    Source: 'lib/src/state.rs', lines 267:4-267:33 -/
 @[reducible]
 def state.ProcessingM3MethodSpecifics.invariant.post
   (self_ : state.ProcessingM3MethodSpecifics) (b : Bool) : RustM Bool := do
@@ -2668,7 +2786,7 @@ def state.ProcessingM3MethodSpecifics.invariant.spec
 
 
 /-- [lakers::state::{lakers::state::ProcessingM3}::invariant::post]:
-    Source: 'lib/src/state.rs', lines 286:4-286:33 -/
+    Source: 'lib/src/state.rs', lines 295:4-295:33 -/
 @[reducible]
 def state.ProcessingM3.invariant.post
   (self_ : state.ProcessingM3) (b : Bool) : RustM Bool := do
@@ -3335,8 +3453,119 @@ def
   self crypto message_3 res).holds ⌝ ⦄
 
 
+/-- [lakers::lake::responder::{lakers::state::WaitM3}::parse_message_3_psk::pre]:
+    Source: 'lib/src/lake/responder.rs', lines 214:4-214:67 -/
+@[reducible]
+def lake.responder.WaitM3.parse_message_3_psk.pre
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self_ : state.WaitM3)
+  (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  RustM Bool
+  := do
+  let b ← state.WaitM3.invariant self_
+  if b
+  then lakers_shared.buffer.LakeBuffer.invariant message_3
+  else ok false
+
+/-- [lakers::lake::responder::{lakers::state::WaitM3}::parse_message_3_psk::post]:
+    Source: 'lib/src/lake/responder.rs', lines 215:4-218:7 -/
+@[reducible]
+def lake.responder.WaitM3.parse_message_3_psk.post
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self_ : state.WaitM3)
+  (crypto : C) (message_3 : lakers_shared.buffer.LakeBuffer 192#usize)
+  (p : ((core.result.Result (state.ParsedM3Psk × lakers_shared.cred.IdCred)
+  lakers_shared.error.LAKEError) × C)) :
+  RustM Bool
+  := do
+  let (res, _) := p
+  match res with
+  | core.result.Result.Ok p1 =>
+    let (state1, id_cred_psk) := p1
+    let b ← state.ParsedM3Psk.invariant state1
+    if b
+    then lakers_shared.cred.IdCred.invariant id_cred_psk
+    else ok false
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def
+  lake.responder.WaitM3.parse_message_3_psk.spec {C : Type} {Clause0_SignKey
+                                                : Type}
+                                                (lakers_sharedcryptocalCalInst
+                                                : lakers_shared.crypto.cal.Cal
+                                                C Clause0_SignKey)
+  (self : state.WaitM3) (crypto : C)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) : Prop :=
+  (lake.responder.WaitM3.parse_message_3_psk.pre lakers_sharedcryptocalCalInst
+  self crypto message_3).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.responder.WaitM3.parse_message_3_psk lakers_sharedcryptocalCalInst self
+  crypto message_3
+  ⦃ ⇓ res =>
+  ⌜
+  (lake.responder.WaitM3.parse_message_3_psk.post lakers_sharedcryptocalCalInst
+  self crypto message_3 res).holds ⌝ ⦄
+
+
+/-- [lakers::lake::responder::{lakers::state::ParsedM3Psk}::decrypt_message_3::pre]:
+    Source: 'lib/src/lake/responder.rs', lines 285:4-285:64 -/
+@[reducible]
+def lake.responder.ParsedM3Psk.decrypt_message_3.pre
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self_ : state.ParsedM3Psk)
+  (crypto : C) (cred_i : lakers_shared.cred.Credential) :
+  RustM Bool
+  := do
+  let b ← state.ParsedM3Psk.invariant self_
+  if b
+  then lakers_shared.cred.Credential.invariant cred_i
+  else ok false
+
+/-- [lakers::lake::responder::{lakers::state::ParsedM3Psk}::decrypt_message_3::post]:
+    Source: 'lib/src/lake/responder.rs', lines 286:4-289:7 -/
+@[reducible]
+def lake.responder.ParsedM3Psk.decrypt_message_3.post
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self_ : state.ParsedM3Psk)
+  (crypto : C) (cred_i : lakers_shared.cred.Credential)
+  (p : ((core.result.Result (state.ProcessingM3 × lakers_shared.ead.EadItems)
+  lakers_shared.error.LAKEError) × C)) :
+  RustM Bool
+  := do
+  let (res, _) := p
+  match res with
+  | core.result.Result.Ok p1 =>
+    let (state1, ead_3) := p1
+    let b ← state.ProcessingM3.invariant state1
+    if b
+    then lakers_shared.ead.EadItems.invariant ead_3
+    else ok false
+  | core.result.Result.Err _ => ok true
+
+@[reducible]
+def
+  lake.responder.ParsedM3Psk.decrypt_message_3.spec {C : Type}
+                                                   {Clause0_SignKey : Type}
+                                                   (lakers_sharedcryptocalCalInst
+                                                   :
+                                                   lakers_shared.crypto.cal.Cal
+                                                   C Clause0_SignKey)
+  (self : state.ParsedM3Psk) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential) : Prop :=
+  (lake.responder.ParsedM3Psk.decrypt_message_3.pre
+  lakers_sharedcryptocalCalInst self crypto cred_i).holds →
+  ⦃ ⌜ True ⌝ ⦄
+  lake.responder.ParsedM3Psk.decrypt_message_3 lakers_sharedcryptocalCalInst
+  self crypto cred_i
+  ⦃ ⇓ res =>
+  ⌜
+  (lake.responder.ParsedM3Psk.decrypt_message_3.post
+  lakers_sharedcryptocalCalInst self crypto cred_i res).holds ⌝ ⦄
+
+
 /-- [lakers::lake::responder::{lakers::state::ProcessingM3}::verify_message_3::pre]:
-    Source: 'lib/src/lake/responder.rs', lines 304:4-304:70 -/
+    Source: 'lib/src/lake/responder.rs', lines 314:4-314:70 -/
 @[reducible]
 def lake.responder.ProcessingM3.verify_message_3.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3350,7 +3579,7 @@ def lake.responder.ProcessingM3.verify_message_3.pre
   else ok false
 
 /-- [lakers::lake::responder::{lakers::state::ProcessingM3}::verify_message_3::post]:
-    Source: 'lib/src/lake/responder.rs', lines 305:4-305:33 -/
+    Source: 'lib/src/lake/responder.rs', lines 315:4-315:33 -/
 @[reducible]
 def lake.responder.ProcessingM3.verify_message_3.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3384,7 +3613,7 @@ def
 
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::prepare_message_4::pre]:
-    Source: 'lib/src/lake/responder.rs', lines 361:4-361:43 -/
+    Source: 'lib/src/lake/responder.rs', lines 371:4-371:43 -/
 @[reducible]
 def lake.responder.ProcessedM3.prepare_message_4.pre
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3395,7 +3624,7 @@ def lake.responder.ProcessedM3.prepare_message_4.pre
   lakers_shared.ead.EadItems.invariant ead_4
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::prepare_message_4::post]:
-    Source: 'lib/src/lake/responder.rs', lines 362:4-365:7 -/
+    Source: 'lib/src/lake/responder.rs', lines 372:4-375:7 -/
 @[reducible]
 def lake.responder.ProcessedM3.prepare_message_4.post
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3435,7 +3664,7 @@ def
 
 
 /-- [lakers::lake::responder::{lakers::state::ProcessedM3}::completed_without_message_4::post]:
-    Source: 'lib/src/lake/responder.rs', lines 385:4-385:33 -/
+    Source: 'lib/src/lake/responder.rs', lines 395:4-395:33 -/
 @[reducible]
 def lake.responder.ProcessedM3.completed_without_message_4.post
   (self_ : state.ProcessedM3)

@@ -236,6 +236,15 @@ pub struct ParsedM3Psk {
     pub ciphertext_3b: BufferCiphertext3,
 }
 
+#[cfg(hax)]
+#[hax_lib::attributes]
+impl ParsedM3Psk {
+    #[hax_lib::ensures(|_| true)]
+    pub fn invariant(&self) -> bool {
+        self.cred_r.invariant() && self.id_cred_psk.invariant() && self.ciphertext_3b.invariant()
+    }
+}
+
 #[derive(Debug)]
 pub enum ProcessingM3MethodSpecifics {
     StatStat {

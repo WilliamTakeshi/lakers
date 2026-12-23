@@ -211,6 +211,11 @@ impl WaitM3 {
     /// of known credentials.
     ///
     /// Fails with `UnsupportedMethod` for the other methods, which use [`Self::parse_message_3`].
+    #[hax_lib::requires(self.invariant() && message_3.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((state, id_cred_psk)) => state.invariant() && id_cred_psk.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_message_3_psk<C: Cal>(
         self,
         crypto: &mut C,
@@ -277,6 +282,11 @@ impl ParsedM3Psk {
     ///
     /// Fails if `cred_i` is not the credential that the Initiator used. The state is not consumed, so
     /// that another candidate can be tried when `ID_CRED_PSK` belongs to more than one credential.
+    #[hax_lib::requires(self.invariant() && cred_i.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((state, ead_3)) => state.invariant() && ead_3.invariant(),
+        Err(_) => true,
+    })]
     pub fn decrypt_message_3<C: Cal>(
         &self,
         crypto: &mut C,
