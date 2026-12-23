@@ -94,8 +94,11 @@ impl PyLakeInitiator {
         };
         let ead_1 = ead_1.try_into()?;
 
-        let (state, message_1) =
-            i_prepare_message_1(&self.start, &mut default_crypto(), c_i, &ead_1)?;
+        let start = InitiatorStart {
+            suites_i: self.start.suites_i.clone(),
+            ..self.start
+        };
+        let (state, message_1) = start.prepare_message_1(&mut default_crypto(), c_i, &ead_1)?;
         self.wait_m2 = Some(state);
         Ok(PyBytes::new(py, message_1.as_slice()))
     }
@@ -114,8 +117,9 @@ impl PyLakeInitiator {
         let message_2 = LakeMessageBuffer::new_from_slice(message_2.as_slice())
             .with_cause(py, "Message 2 too long")?;
 
-        let (state, c_r, details, ead_2) =
-            i_parse_message_2(&self.take_wait_m2()?, &mut default_crypto(), &message_2)?;
+        let (state, c_r, details, ead_2) = self
+            .take_wait_m2()?
+            .parse_message_2(&mut default_crypto(), &message_2)?;
         let id_cred_r = match details {
             ParsedMessage2Details::StatStat { id_cred_r }
             | ParsedMessage2Details::SigSig { id_cred_r } => id_cred_r,
@@ -171,8 +175,7 @@ impl PyLakeInitiator {
             _ => return Err(LAKEError::UnsupportedMethod.into()),
         };
 
-        let state = i_verify_message_2(
-            &self.take_processing_m2()?,
+        let state = self.take_processing_m2()?.verify_message_2(
             &mut default_crypto(),
             valid_cred_r,
             identity,
@@ -194,8 +197,7 @@ impl PyLakeInitiator {
         ead_3: EadItems,
     ) -> PyResult<(Bound<'a, PyBytes>, Bound<'a, PyBytes>)> {
         let ead_3 = ead_3.try_into()?;
-        let (state, message_3, prk_out) = i_prepare_message_3(
-            &mut self.take_processed_m2()?,
+        let (state, message_3, prk_out) = self.take_processed_m2()?.prepare_message_3(
             &mut default_crypto(),
             // FIXME: take as reference rather than cloning
             self.cred_i.as_ref().unwrap().clone(),
@@ -215,7 +217,7 @@ impl PyLakeInitiator {
     /// hold when non-LAKE messages protected with the extracted key material are received from
     /// the peer.
     pub fn completed_without_message_4<'a>(&mut self) -> PyResult<()> {
-        let state = i_complete_without_message_4(&self.take_wait_m4()?)?;
+        let state = self.take_wait_m4()?.completed_without_message_4()?;
         self.completed = Some(state);
         Ok(())
     }
@@ -230,8 +232,9 @@ impl PyLakeInitiator {
     ) -> PyResult<EadItems> {
         let message_4 = LakeMessageBuffer::new_from_slice(message_4.as_slice())
             .with_cause(py, "Message 4 too long")?;
-        let (state, ead_4) =
-            i_process_message_4(&mut self.take_wait_m4()?, &mut default_crypto(), &message_4)?;
+        let (state, ead_4) = self
+            .take_wait_m4()?
+            .process_message_4(&mut default_crypto(), &message_4)?;
         self.completed = Some(state);
         Ok(ead_4)
     }
@@ -246,13 +249,7 @@ impl PyLakeInitiator {
     ) -> PyResult<Bound<'a, PyBytes>> {
         let completed = self.as_mut_completed()?;
         PyBytes::new_with(py, length, |output| {
-            lake_exporter(
-                completed,
-                &mut default_crypto(),
-                label,
-                context.as_slice(),
-                output,
-            )?;
+            completed.lake_exporter(&mut default_crypto(), label, context.as_slice(), output)?;
             Ok(())
         })
     }
@@ -263,11 +260,9 @@ impl PyLakeInitiator {
         py: Python<'a>,
         context: Vec<u8>,
     ) -> PyResult<Bound<'a, PyBytes>> {
-        let res = lake_key_update(
-            self.as_mut_completed()?,
-            &mut default_crypto(),
-            context.as_slice(),
-        );
+        let res = self
+            .as_mut_completed()?
+            .lake_key_update(&mut default_crypto(), context.as_slice());
         Ok(PyBytes::new(py, &res[..SHA256_DIGEST_LEN]))
     }
 

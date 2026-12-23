@@ -317,25 +317,28 @@ theorem
   all_goals grind
 
 theorem
-  lake.lake_exporter.spec.proof {C : Type} {Clause0_SignKey : Type}
-                               (lakers_sharedcryptocalCalInst :
-                               lakers_shared.crypto.cal.Cal C Clause0_SignKey)
-  (state : state.Completed) (crypto : C) (label : Std.U8)
+  lake.Completed.lake_exporter.spec.proof {C : Type} {Clause0_SignKey :
+                                         Type} (lakers_sharedcryptocalCalInst
+                                         : lakers_shared.crypto.cal.Cal C
+                                         Clause0_SignKey)
+  (self : state.Completed) (crypto : C) (label : Std.U8)
   (context : Slice Std.U8) (result : Slice Std.U8) :
-  lake.lake_exporter.spec lakers_sharedcryptocalCalInst state crypto label
-  context result := by
-  unfold lake.lake_exporter.spec lake.lake_exporter
+  lake.Completed.lake_exporter.spec lakers_sharedcryptocalCalInst self crypto
+  label context result := by
+  unfold lake.Completed.lake_exporter.spec lake.Completed.lake_exporter
   protection_mvcgen [lake.MAX_KDF_OUTPUT_LEN]
   all_goals grind
 
 theorem
-  lake.lake_key_update.spec.proof {C : Type} {Clause0_SignKey : Type}
-                                 (lakers_sharedcryptocalCalInst :
-                                 lakers_shared.crypto.cal.Cal C
-                                 Clause0_SignKey)
-  (state : state.Completed) (crypto : C) (context : Slice Std.U8) :
-  lake.lake_key_update.spec lakers_sharedcryptocalCalInst state crypto context := by
-  unfold lake.lake_key_update.spec lake.lake_key_update
+  lake.Completed.lake_key_update.spec.proof {C : Type} {Clause0_SignKey :
+                                           Type}
+                                           (lakers_sharedcryptocalCalInst :
+                                           lakers_shared.crypto.cal.Cal C
+                                           Clause0_SignKey)
+  (self : state.Completed) (crypto : C) (context : Slice Std.U8) :
+  lake.Completed.lake_key_update.spec lakers_sharedcryptocalCalInst self crypto
+  context := by
+  unfold lake.Completed.lake_key_update.spec lake.Completed.lake_key_update
   intro hpre
   protection_mvcgen []
   grind

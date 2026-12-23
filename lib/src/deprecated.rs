@@ -45,7 +45,7 @@ pub fn edhoc_exporter(
     context: &[u8],
     result: &mut [u8],
 ) -> Result<(), LAKEError> {
-    lake_exporter(state, crypto, label, context, result)
+    state.lake_exporter(crypto, label, context, result)
 }
 
 #[deprecated(since = "0.9.0", note = "renamed to `lake_key_update`")]
@@ -54,7 +54,7 @@ pub fn edhoc_key_update(
     crypto: &mut impl Cal,
     context: &[u8],
 ) -> BytesHashLen {
-    lake_key_update(state, crypto, context)
+    state.lake_key_update(crypto, context)
 }
 
 impl<Crypto: Cal> LakeInitiatorDone<Crypto> {

@@ -92,8 +92,9 @@ impl PyLakeResponder {
     ) -> PyResult<(Bound<'a, PyBytes>, EadItems)> {
         let message_1 = LakeMessageBuffer::new_from_slice(message_1.as_slice())
             .with_cause(py, "Message 1 too long")?;
-        let (state, c_i, ead_1) =
-            r_process_message_1(&self.take_start()?, &mut default_crypto(), &message_1)?;
+        let (state, c_i, ead_1) = self
+            .take_start()?
+            .process_message_1(&mut default_crypto(), &message_1)?;
         self.processing_m1 = Some(state);
         let c_i = PyBytes::new(py, c_i.as_slice());
 
@@ -129,8 +130,7 @@ impl PyLakeResponder {
             (LAKEMethod::PSK, ResponderIdentity::Psk) => PrepareMessage2Details::Psk,
             _ => return Err(LAKEError::MissingIdentity.into()),
         };
-        let (state, message_2) = r_prepare_message_2(
-            processing_m1,
+        let (state, message_2) = ProcessingM1 { ..*processing_m1 }.prepare_message_2(
             &mut default_crypto(),
             // FIXME: take as reference rather than cloning
             self.cred_r.clone(),
@@ -155,8 +155,9 @@ impl PyLakeResponder {
     ) -> PyResult<(Bound<'a, PyBytes>, EadItems)> {
         let message_3 = LakeMessageBuffer::new_from_slice(message_3.as_slice())
             .with_cause(py, "Message 3 too long")?;
-        let (state, id_cred_i, ead_3) =
-            r_parse_message_3(&mut self.take_wait_m3()?, &mut default_crypto(), &message_3)?;
+        let (state, id_cred_i, ead_3) = self
+            .take_wait_m3()?
+            .parse_message_3(&mut default_crypto(), &message_3)?;
         self.processing_m3 = Some(state);
         Ok((PyBytes::new(py, id_cred_i.bytes.as_slice()), ead_3))
     }
@@ -179,11 +180,9 @@ impl PyLakeResponder {
         };
         let valid_cred_i = super::parse_credential(method, valid_cred_i)
             .with_cause(py, "Failed to ingest CRED_I")?;
-        let (state, prk_out) = r_verify_message_3(
-            &mut self.take_processing_m3()?,
-            &mut default_crypto(),
-            valid_cred_i,
-        )?;
+        let (state, prk_out) = self
+            .take_processing_m3()?
+            .verify_message_3(&mut default_crypto(), valid_cred_i)?;
         self.processed_m3 = Some(state);
         Ok(PyBytes::new(py, prk_out.as_slice()))
     }
@@ -200,8 +199,9 @@ impl PyLakeResponder {
         ead_4: EadItems,
     ) -> PyResult<Bound<'a, PyBytes>> {
         let ead_4 = ead_4.try_into()?;
-        let (state, message_4) =
-            r_prepare_message_4(&self.take_processed_m3()?, &mut default_crypto(), &ead_4)?;
+        let (state, message_4) = self
+            .take_processed_m3()?
+            .prepare_message_4(&mut default_crypto(), &ead_4)?;
         self.completed = Some(state);
         Ok(PyBytes::new(py, message_4.as_slice()))
     }
@@ -211,7 +211,7 @@ impl PyLakeResponder {
     /// Key material may be exported from this point, and is used to confirm key agreement to the
     /// initiator by using it to protect any next protocol.
     pub fn completed_without_message_4<'a>(&mut self) -> PyResult<()> {
-        let state = r_complete_without_message_4(&self.take_processed_m3()?)?;
+        let state = self.take_processed_m3()?.completed_without_message_4()?;
         self.completed = Some(state);
         Ok(())
     }
@@ -226,13 +226,7 @@ impl PyLakeResponder {
     ) -> PyResult<Bound<'a, PyBytes>> {
         let completed = self.as_mut_completed()?;
         PyBytes::new_with(py, length, |output| {
-            lake_exporter(
-                completed,
-                &mut default_crypto(),
-                label,
-                context.as_slice(),
-                output,
-            )?;
+            completed.lake_exporter(&mut default_crypto(), label, context.as_slice(), output)?;
             Ok(())
         })
     }
@@ -243,11 +237,9 @@ impl PyLakeResponder {
         py: Python<'a>,
         context: Vec<u8>,
     ) -> PyResult<Bound<'a, PyBytes>> {
-        let res = lake_key_update(
-            self.as_mut_completed()?,
-            &mut default_crypto(),
-            context.as_slice(),
-        );
+        let res = self
+            .as_mut_completed()?
+            .lake_key_update(&mut default_crypto(), context.as_slice());
         Ok(PyBytes::new(py, &res[..SHA256_DIGEST_LEN]))
     }
 

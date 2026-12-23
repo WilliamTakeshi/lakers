@@ -68,7 +68,7 @@ pub unsafe extern "C" fn initiator_prepare_message_1(
         (*ead_1_c).to_rust()
     };
 
-    let result = match i_prepare_message_1(&state, crypto, c_i, &ead_1) {
+    let result = match state.prepare_message_1(crypto, c_i, &ead_1) {
         Ok((state, msg_1)) => {
             core::ptr::write(&mut *message_1, msg_1);
             core::ptr::write(&mut (*initiator_c).wait_m2, state);
@@ -110,7 +110,7 @@ pub unsafe extern "C" fn initiator_parse_message_2(
     // (raw pointers do not have ownership information, requiring manual handling of the data)
     let state = core::ptr::read(&(*initiator_c).wait_m2);
 
-    let result = match i_parse_message_2(&state, crypto, &(*message_2)) {
+    let result = match state.parse_message_2(crypto, &(*message_2)) {
         Ok((state, c_r, _details, ead_2)) => {
             ProcessingM2C::copy_into_c(state, &mut (*initiator_c).processing_m2);
             let c_r = c_r.as_slice();
@@ -202,7 +202,7 @@ pub unsafe extern "C" fn initiator_verify_message_2(
     let keep_signing_key = matches!(identity, InitiatorIdentity::SigSig { .. });
 
     match valid_cred_r
-        .and_then(|valid_cred_r| i_verify_message_2(&state, crypto, valid_cred_r, identity))
+        .and_then(|valid_cred_r| state.verify_message_2(crypto, valid_cred_r, identity))
     {
         Ok(state) => {
             ProcessedM2C::copy_into_c(state, &mut (*initiator_c).processed_m2);
@@ -257,8 +257,7 @@ pub unsafe extern "C" fn initiator_prepare_message_3(
         Err(err) => return err as i8,
     };
 
-    match i_prepare_message_3(
-        &state,
+    match state.prepare_message_3(
         crypto,
         (*(*initiator_c).cred_i).to_rust(),
         cred_transfer,
@@ -288,9 +287,9 @@ pub unsafe extern "C" fn initiator_process_message_4(
     }
     let crypto = &mut default_crypto();
 
-    let mut state = core::ptr::read(&(*initiator_c).wait_m4);
+    let state = core::ptr::read(&(*initiator_c).wait_m4);
 
-    let result = match i_process_message_4(&mut state, crypto, &(*message_4)) {
+    let result = match state.process_message_4(crypto, &(*message_4)) {
         Ok((state, ead_4)) => {
             (*initiator_c).completed = state;
 
@@ -314,7 +313,7 @@ pub unsafe extern "C" fn completed_without_message_4(
     }
     let state = core::ptr::read(&(*initiator_c).wait_m4);
 
-    match i_complete_without_message_4(&state) {
+    match state.completed_without_message_4() {
         Ok(state) => {
             (*initiator_c).completed = state;
             0

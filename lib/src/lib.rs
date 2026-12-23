@@ -25,7 +25,6 @@ pub use lakers_shared::Crypto as CryptoTrait;
 pub use lakers_shared::*;
 
 mod lake;
-pub use lake::*;
 mod state;
 pub use state::*;
 #[cfg(not(hax))]
@@ -193,7 +192,7 @@ impl<Crypto: Cal> LakeResponder<Crypto> {
         message_1: &BufferMessage1,
     ) -> Result<(LakeResponderProcessedM1<Crypto>, ConnId, EadItems), LAKEError> {
         trace!("Enter process_message_1");
-        let (state, c_i, ead_1) = r_process_message_1(&self.state, &mut self.crypto, message_1)?;
+        let (state, c_i, ead_1) = self.state.process_message_1(&mut self.crypto, message_1)?;
 
         Ok((
             LakeResponderProcessedM1 {
@@ -236,8 +235,7 @@ impl<Crypto: Cal> LakeResponderProcessedM1<Crypto> {
             _ => return Err(LAKEError::MissingIdentity), // or UnsupportedMethod
         };
 
-        match r_prepare_message_2(
-            &self.state,
+        match self.state.prepare_message_2(
             &mut self.crypto,
             self.cred_r,
             method_details,
@@ -267,7 +265,7 @@ impl<'a, Crypto: Cal> LakeResponderWaitM3<Crypto> {
         message_3: &'a BufferMessage3,
     ) -> Result<(LakeResponderProcessingM3<Crypto>, IdCred, EadItems), LAKEError> {
         trace!("Enter parse_message_3");
-        match r_parse_message_3(&mut self.state, &mut self.crypto, message_3) {
+        match self.state.parse_message_3(&mut self.crypto, message_3) {
             Ok((state, id_cred_i, ead_3)) => Ok((
                 LakeResponderProcessingM3 {
                     state,
@@ -296,8 +294,7 @@ impl<'a, Crypto: Cal> LakeResponderWaitM3<Crypto> {
         F: Fn(&IdCred) -> Result<Credential, LAKEError>,
     {
         trace!("Enter parse_message_3_with_credential_lookup");
-        match r_parse_message_3_with_cred_resolver(
-            &mut self.state,
+        match self.state.parse_message_3_with_cred_resolver(
             &mut self.crypto,
             message_3,
             resolve_cred_i,
@@ -321,7 +318,7 @@ impl<'a, Crypto: Cal> LakeResponderProcessingM3<Crypto> {
         cred_i: Credential,
     ) -> Result<(LakeResponderProcessedM3<Crypto>, [u8; SHA256_DIGEST_LEN]), LAKEError> {
         trace!("Enter verify_message_3");
-        match r_verify_message_3(&mut self.state, &mut self.crypto, cred_i) {
+        match self.state.verify_message_3(&mut self.crypto, cred_i) {
             Ok((state, prk_out)) => Ok((
                 LakeResponderProcessedM3 {
                     state,
@@ -340,7 +337,7 @@ impl<Crypto: Cal> LakeResponderProcessedM3<Crypto> {
         ead_4: &EadItems,
     ) -> Result<(LakeResponderDone<Crypto>, BufferMessage4), LAKEError> {
         trace!("Enter prepare_message_4");
-        match r_prepare_message_4(&self.state, &mut self.crypto, ead_4) {
+        match self.state.prepare_message_4(&mut self.crypto, ead_4) {
             Ok((state, message_4)) => Ok((
                 LakeResponderDone {
                     state,
@@ -354,7 +351,7 @@ impl<Crypto: Cal> LakeResponderProcessedM3<Crypto> {
 
     pub fn completed_without_message_4(self) -> Result<LakeResponderDone<Crypto>, LAKEError> {
         trace!("Enter completed");
-        match r_complete_without_message_4(&self.state) {
+        match self.state.completed_without_message_4() {
             Ok(state) => Ok(LakeResponderDone {
                 state,
                 crypto: self.crypto,
@@ -371,11 +368,12 @@ impl<Crypto: Cal> LakeResponderDone<Crypto> {
         context: &[u8],
         result: &mut [u8],
     ) -> Result<(), LAKEError> {
-        lake_exporter(&self.state, &mut self.crypto, label, context, result)
+        self.state
+            .lake_exporter(&mut self.crypto, label, context, result)
     }
 
     pub fn lake_key_update(&mut self, context: &[u8]) -> [u8; SHA256_DIGEST_LEN] {
-        lake_key_update(&mut self.state, &mut self.crypto, context)
+        self.state.lake_key_update(&mut self.crypto, context)
     }
 }
 
@@ -425,7 +423,7 @@ impl<'a, Crypto: Cal> LakeInitiator<Crypto> {
             None => generate_connection_identifier_cbor(&mut self.crypto),
         };
 
-        match i_prepare_message_1(&self.state, &mut self.crypto, c_i, ead_1) {
+        match self.state.prepare_message_1(&mut self.crypto, c_i, ead_1) {
             Ok((state, message_1)) => Ok((
                 LakeInitiatorWaitM2 {
                     state,
@@ -457,7 +455,7 @@ impl<'a, Crypto: Cal> LakeInitiatorWaitM2<Crypto> {
         message_2: &'a BufferMessage2,
     ) -> Result<(LakeInitiatorProcessingM2<Crypto>, ConnId, EadItems), LAKEError> {
         trace!("Enter parse_message_2");
-        match i_parse_message_2(&self.state, &mut self.crypto, message_2) {
+        match self.state.parse_message_2(&mut self.crypto, message_2) {
             Ok((state, c_r, _details, ead_2)) => Ok((
                 LakeInitiatorProcessingM2 {
                     state,
@@ -502,7 +500,10 @@ impl<'a, Crypto: Cal> LakeInitiatorProcessingM2<Crypto> {
                 cred_expected.ok_or(LAKEError::MissingIdentity)?
             }
         };
-        match i_verify_message_2(&self.state, &mut self.crypto, valid_cred_r, i) {
+        match self
+            .state
+            .verify_message_2(&mut self.crypto, valid_cred_r, i)
+        {
             Ok(state) => Ok(LakeInitiatorProcessedM2 {
                 state,
                 cred_i: self.cred_i,
@@ -530,13 +531,10 @@ impl<'a, Crypto: Cal> LakeInitiatorProcessedM2<Crypto> {
         let Some(cred_i) = self.cred_i else {
             return Err(LAKEError::MissingIdentity);
         };
-        match i_prepare_message_3(
-            &mut self.state,
-            &mut self.crypto,
-            cred_i,
-            cred_transfer,
-            ead_3,
-        ) {
+        match self
+            .state
+            .prepare_message_3(&mut self.crypto, cred_i, cred_transfer, ead_3)
+        {
             Ok((state, message_3, prk_out)) => Ok((
                 LakeInitiatorWaitM4 {
                     state,
@@ -556,7 +554,7 @@ impl<'a, Crypto: Cal> LakeInitiatorWaitM4<Crypto> {
         message_4: &'a BufferMessage4,
     ) -> Result<(LakeInitiatorDone<Crypto>, EadItems), LAKEError> {
         trace!("Enter parse_message_4");
-        match i_process_message_4(&mut self.state, &mut self.crypto, message_4) {
+        match self.state.process_message_4(&mut self.crypto, message_4) {
             Ok((state, ead_4)) => Ok((
                 LakeInitiatorDone {
                     state: state,
@@ -570,7 +568,7 @@ impl<'a, Crypto: Cal> LakeInitiatorWaitM4<Crypto> {
 
     pub fn completed_without_message_4(self) -> Result<LakeResponderDone<Crypto>, LAKEError> {
         trace!("Enter completed");
-        match i_complete_without_message_4(&self.state) {
+        match self.state.completed_without_message_4() {
             Ok(state) => Ok(LakeResponderDone {
                 state,
                 crypto: self.crypto,
@@ -587,11 +585,12 @@ impl<Crypto: Cal> LakeInitiatorDone<Crypto> {
         context: &[u8],
         result: &mut [u8],
     ) -> Result<(), LAKEError> {
-        lake_exporter(&self.state, &mut self.crypto, label, context, result)
+        self.state
+            .lake_exporter(&mut self.crypto, label, context, result)
     }
 
     pub fn lake_key_update(&mut self, context: &[u8]) -> [u8; SHA256_DIGEST_LEN] {
-        lake_key_update(&mut self.state, &mut self.crypto, context)
+        self.state.lake_key_update(&mut self.crypto, context)
     }
 }
 

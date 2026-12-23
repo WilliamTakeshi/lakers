@@ -119,413 +119,456 @@ impl From<BufferSignature> for SignatureOrMac {
 /// The most key material that a single HKDF-Expand can produce (RFC 5869).
 const MAX_KDF_OUTPUT_LEN: usize = 255 * SHA256_DIGEST_LEN;
 
-/// Fills `result` with key material exported from the session.
-///
-/// Returns [`LAKEError::EncodingError`] if `context` is longer than [`MAX_KDF_CONTEXT_LEN`], or if
-/// `result` is longer than the 255 * [`SHA256_DIGEST_LEN`] bytes that can be exported at once.
-/// `result` is left unchanged then.
-#[hax_lib::ensures(|_| true)]
-pub fn lake_exporter<C: Cal>(
-    state: &Completed,
-    crypto: &mut C,
-    label: u8,
-    context: &[u8],
-    result: &mut [u8],
-) -> Result<(), LAKEError> {
-    if context.len() > MAX_KDF_CONTEXT_LEN || result.len() > MAX_KDF_OUTPUT_LEN {
-        return Err(LAKEError::EncodingError);
+#[hax_lib::attributes]
+impl Completed {
+    /// Fills `result` with key material exported from the session.
+    ///
+    /// Returns [`LAKEError::EncodingError`] if `context` is longer than [`MAX_KDF_CONTEXT_LEN`], or if
+    /// `result` is longer than the 255 * [`SHA256_DIGEST_LEN`] bytes that can be exported at once.
+    /// `result` is left unchanged then.
+    #[hax_lib::ensures(|_| true)]
+    pub fn lake_exporter<C: Cal>(
+        &self,
+        crypto: &mut C,
+        label: u8,
+        context: &[u8],
+        result: &mut [u8],
+    ) -> Result<(), LAKEError> {
+        if context.len() > MAX_KDF_CONTEXT_LEN || result.len() > MAX_KDF_OUTPUT_LEN {
+            return Err(LAKEError::EncodingError);
+        }
+        lake_kdf(crypto, &self.prk_exporter, label, context, result);
+        Ok(())
     }
-    lake_kdf(crypto, &state.prk_exporter, label, context, result);
-    Ok(())
+
+    #[hax_lib::requires(context.len() <= MAX_KDF_CONTEXT_LEN)]
+    #[hax_lib::ensures(|_| true)]
+    pub fn lake_key_update<C: Cal>(&mut self, crypto: &mut C, context: &[u8]) -> BytesHashLen {
+        // new PRK_out
+        self.prk_out = lake_kdf_owned(crypto, &self.prk_out, 11u8, context);
+
+        // new PRK_exporter
+        self.prk_exporter = lake_kdf_owned(crypto, &self.prk_out, 10u8, &[]);
+
+        self.prk_out
+    }
 }
 
-#[hax_lib::requires(context.len() <= MAX_KDF_CONTEXT_LEN)]
-#[hax_lib::ensures(|_| true)]
-pub fn lake_key_update<C: Cal>(
-    state: &mut Completed,
-    crypto: &mut C,
-    context: &[u8],
-) -> BytesHashLen {
-    // new PRK_out
-    state.prk_out = lake_kdf_owned(crypto, &state.prk_out, 11u8, context);
+impl ResponderStart {
+    pub fn process_message_1(
+        self,
+        crypto: &mut impl Cal,
+        message_1: &BufferMessage1,
+    ) -> Result<(ProcessingM1, ConnId, EadItems), LAKEError> {
+        // Step 1: decode message_1
+        // g_x will be saved to the state
+        if let Ok((method, suites_i, g_x, c_i, ead_1)) = parse_message_1(message_1) {
+            // verify that the method is supported
+            let method = LAKEMethod::try_from(method)?;
 
-    // new PRK_exporter
-    state.prk_exporter = lake_kdf_owned(crypto, &state.prk_out, 10u8, &[]);
-
-    state.prk_out
-}
-
-pub fn r_process_message_1(
-    state: &ResponderStart,
-    crypto: &mut impl Cal,
-    message_1: &BufferMessage1,
-) -> Result<(ProcessingM1, ConnId, EadItems), LAKEError> {
-    // Step 1: decode message_1
-    // g_x will be saved to the state
-    if let Ok((method, suites_i, g_x, c_i, ead_1)) = parse_message_1(message_1) {
-        // verify that the method is supported
-        let method = LAKEMethod::try_from(method)?;
-
-        match method {
-            LAKEMethod::SigSig | LAKEMethod::StatStat | LAKEMethod::PSK => {
-                // Step 2: verify that the selected cipher suite is supported
-                if suites_i[suites_i.len() - 1] == LAKE_SUPPORTED_SUITES[0] {
-                    // hash message_1 and save the hash to the state to avoid saving the whole message
-                    let h_message_1 = sha256_digest(crypto, message_1.as_slice());
-                    Ok((
-                        ProcessingM1 {
-                            method: method,
-                            y: state.y,
-                            g_y: state.g_y,
+            match method {
+                LAKEMethod::SigSig | LAKEMethod::StatStat | LAKEMethod::PSK => {
+                    // Step 2: verify that the selected cipher suite is supported
+                    if suites_i[suites_i.len() - 1] == LAKE_SUPPORTED_SUITES[0] {
+                        // hash message_1 and save the hash to the state to avoid saving the whole message
+                        let h_message_1 = sha256_digest(crypto, message_1.as_slice());
+                        Ok((
+                            ProcessingM1 {
+                                method: method,
+                                y: self.y,
+                                g_y: self.g_y,
+                                c_i,
+                                g_x,
+                                h_message_1,
+                            },
                             c_i,
-                            g_x,
-                            h_message_1,
-                        },
-                        c_i,
-                        ead_1,
-                    ))
-                } else {
-                    Err(LAKEError::UnsupportedCipherSuite)
+                            ead_1,
+                        ))
+                    } else {
+                        Err(LAKEError::UnsupportedCipherSuite)
+                    }
                 }
+                // If lakers-shared gets merged into lakers, this can be removed:
+                _ => Err(LAKEError::UnsupportedMethod),
             }
-            // If lakers-shared gets merged into lakers, this can be removed:
-            _ => Err(LAKEError::UnsupportedMethod),
+        } else {
+            Err(LAKEError::ParsingError)
         }
-    } else {
-        Err(LAKEError::ParsingError)
     }
 }
 
-pub fn r_prepare_message_2<C: Cal>(
-    state: &ProcessingM1,
-    crypto: &mut C,
-    cred_r: Credential,
-    method_details: PrepareMessage2Details<'_, C>,
-    c_r: ConnId,
-    ead_2: &EadItems,
-) -> Result<(WaitM3, BufferMessage2), LAKEError> {
-    let th_2 = compute_th_2(crypto, &state.g_y, &state.h_message_1);
-    let prk_2e = compute_prk_2e(crypto, &state.y, &state.g_x, &th_2)?;
+impl ProcessingM1 {
+    pub fn prepare_message_2<C: Cal>(
+        self,
+        crypto: &mut C,
+        cred_r: Credential,
+        method_details: PrepareMessage2Details<'_, C>,
+        c_r: ConnId,
+        ead_2: &EadItems,
+    ) -> Result<(WaitM3, BufferMessage2), LAKEError> {
+        let th_2 = compute_th_2(crypto, &self.g_y, &self.h_message_1);
+        let prk_2e = compute_prk_2e(crypto, &self.y, &self.g_x, &th_2)?;
 
-    let prepared = match (state.method, method_details) {
-        (LAKEMethod::StatStat, PrepareMessage2Details::StatStat { r, cred_transfer }) => {
-            r_prepare_message_2_stat(
-                state,
+        let prepared = match (self.method, method_details) {
+            (LAKEMethod::StatStat, PrepareMessage2Details::StatStat { r, cred_transfer }) => {
+                r_prepare_message_2_stat(
+                    &self,
+                    crypto,
+                    cred_r,
+                    r,
+                    c_r,
+                    cred_transfer,
+                    ead_2,
+                    &th_2,
+                    &prk_2e,
+                )?
+            }
+            (LAKEMethod::SigSig, PrepareMessage2Details::SigSig { r, cred_transfer }) => {
+                r_prepare_message_2_sig(
+                    crypto,
+                    cred_r,
+                    r,
+                    c_r,
+                    cred_transfer,
+                    ead_2,
+                    &th_2,
+                    &prk_2e,
+                )?
+            }
+            (LAKEMethod::PSK, PrepareMessage2Details::Psk) => {
+                r_prepare_message_2_psk(crypto, cred_r, c_r, ead_2, &th_2, &prk_2e)?
+            }
+            _ => return Err(LAKEError::UnsupportedMethod),
+        };
+
+        let mut ct: BufferCiphertext2 = BufferCiphertext2::new();
+        ct.fill_with_slice(prepared.plaintext_2.as_slice()).unwrap(); // TODO(hax): can we prove with hax that this won't panic since they use the same underlying buffer length?
+
+        let ciphertext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ct);
+
+        ct.fill_with_slice(ciphertext_2.as_slice()).unwrap(); // TODO(hax): same as just above.
+
+        let message_2 = encode_message_2(&self.g_y, &ct)?;
+
+        Ok((
+            WaitM3 {
+                method_specifics: prepared.method_specifics,
+                y: self.y,
+                prk_3e2m: prepared.prk_3e2m,
+                th_3: prepared.th_3,
+            },
+            message_2,
+        ))
+    }
+}
+
+impl WaitM3 {
+    pub fn parse_message_3(
+        self,
+        crypto: &mut impl Cal,
+        message_3: &BufferMessage3,
+    ) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError> {
+        let parsed = match &self.method_specifics {
+            WaitM3MethodSpecifics::StatStat { .. } => {
+                r_parse_message_3_stat(&self, crypto, message_3)?
+            }
+            WaitM3MethodSpecifics::SigSig { .. } => {
+                r_parse_message_3_sig(&self, crypto, message_3)?
+            }
+            WaitM3MethodSpecifics::Psk { .. } => return Err(LAKEError::UnsupportedMethod),
+        };
+
+        Ok((
+            ProcessingM3 {
+                method_specifics: parsed.method_specifics,
+                y: self.y,
+                prk_3e2m: self.prk_3e2m,
+                th_3: self.th_3,
+                plaintext_3: parsed.plaintext_3,
+                ead_3: parsed.ead_3.clone(),
+            },
+            parsed.id_cred,
+            parsed.ead_3,
+        ))
+    }
+
+    pub fn parse_message_3_with_cred_resolver<F>(
+        self,
+        crypto: &mut impl Cal,
+        message_3: &BufferMessage3,
+        resolve_cred_i: F,
+    ) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError>
+    where
+        F: Fn(&IdCred) -> Result<Credential, LAKEError>,
+    {
+        let parsed = match &self.method_specifics {
+            WaitM3MethodSpecifics::StatStat { .. } => {
+                r_parse_message_3_stat(&self, crypto, message_3)?
+            }
+            WaitM3MethodSpecifics::SigSig { .. } => {
+                r_parse_message_3_sig(&self, crypto, message_3)?
+            }
+            WaitM3MethodSpecifics::Psk { cred_r } => r_parse_message_3_psk_with_cred_resolver(
+                &self,
                 crypto,
+                message_3,
                 cred_r,
-                r,
-                c_r,
-                cred_transfer,
-                ead_2,
-                &th_2,
-                &prk_2e,
-            )?
-        }
-        (LAKEMethod::SigSig, PrepareMessage2Details::SigSig { r, cred_transfer }) => {
-            r_prepare_message_2_sig(crypto, cred_r, r, c_r, cred_transfer, ead_2, &th_2, &prk_2e)?
-        }
-        (LAKEMethod::PSK, PrepareMessage2Details::Psk) => {
-            r_prepare_message_2_psk(crypto, cred_r, c_r, ead_2, &th_2, &prk_2e)?
-        }
-        _ => return Err(LAKEError::UnsupportedMethod),
-    };
+                resolve_cred_i,
+            )?,
+        };
 
-    let mut ct: BufferCiphertext2 = BufferCiphertext2::new();
-    ct.fill_with_slice(prepared.plaintext_2.as_slice()).unwrap(); // TODO(hax): can we prove with hax that this won't panic since they use the same underlying buffer length?
-
-    let ciphertext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ct);
-
-    ct.fill_with_slice(ciphertext_2.as_slice()).unwrap(); // TODO(hax): same as just above.
-
-    let message_2 = encode_message_2(&state.g_y, &ct)?;
-
-    Ok((
-        WaitM3 {
-            method_specifics: prepared.method_specifics,
-            y: state.y,
-            prk_3e2m: prepared.prk_3e2m,
-            th_3: prepared.th_3,
-        },
-        message_2,
-    ))
+        Ok((
+            ProcessingM3 {
+                method_specifics: parsed.method_specifics,
+                y: self.y,
+                prk_3e2m: self.prk_3e2m,
+                th_3: self.th_3,
+                plaintext_3: parsed.plaintext_3,
+                ead_3: parsed.ead_3.clone(),
+            },
+            parsed.id_cred,
+            parsed.ead_3,
+        ))
+    }
 }
 
-pub fn r_parse_message_3(
-    state: &WaitM3,
-    crypto: &mut impl Cal,
-    message_3: &BufferMessage3,
-) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError> {
-    let parsed = match &state.method_specifics {
-        WaitM3MethodSpecifics::StatStat { .. } => r_parse_message_3_stat(state, crypto, message_3)?,
-        WaitM3MethodSpecifics::SigSig { .. } => r_parse_message_3_sig(state, crypto, message_3)?,
-        WaitM3MethodSpecifics::Psk { .. } => return Err(LAKEError::UnsupportedMethod),
-    };
+impl ProcessingM3 {
+    pub fn verify_message_3(
+        self,
+        crypto: &mut impl Cal,
+        valid_cred_i: Credential,
+    ) -> Result<(ProcessedM3, BytesHashLen), LAKEError> {
+        let salt_4e3m = compute_salt_4e3m(crypto, &self.prk_3e2m, &self.th_3);
 
-    Ok((
-        ProcessingM3 {
-            method_specifics: parsed.method_specifics,
-            y: state.y,
-            prk_3e2m: state.prk_3e2m,
-            th_3: state.th_3,
-            plaintext_3: parsed.plaintext_3,
-            ead_3: parsed.ead_3.clone(),
-        },
-        parsed.id_cred,
-        parsed.ead_3,
-    ))
-}
+        let verified = match &self.method_specifics {
+            ProcessingM3MethodSpecifics::StatStat { mac_3, id_cred_i } => {
+                r_verify_message_3_stat(&self, crypto, valid_cred_i, *mac_3, id_cred_i, &salt_4e3m)?
+            }
+            ProcessingM3MethodSpecifics::SigSig {
+                signature_3,
+                id_cred_i,
+            } => r_verify_message_3_sig(&self, crypto, valid_cred_i, signature_3, id_cred_i)?,
+            ProcessingM3MethodSpecifics::Psk {
+                id_cred_psk,
+                cred_r,
+            } => r_verify_message_3_psk(
+                &self,
+                crypto,
+                valid_cred_i,
+                id_cred_psk,
+                cred_r,
+                &salt_4e3m,
+            )?,
+        };
 
-pub fn r_parse_message_3_with_cred_resolver<F>(
-    state: &mut WaitM3,
-    crypto: &mut impl Cal,
-    message_3: &BufferMessage3,
-    resolve_cred_i: F,
-) -> Result<(ProcessingM3, IdCred, EadItems), LAKEError>
-where
-    F: Fn(&IdCred) -> Result<Credential, LAKEError>,
-{
-    let parsed = match &state.method_specifics {
-        WaitM3MethodSpecifics::StatStat { .. } => r_parse_message_3_stat(state, crypto, message_3)?,
-        WaitM3MethodSpecifics::SigSig { .. } => r_parse_message_3_sig(state, crypto, message_3)?,
-        WaitM3MethodSpecifics::Psk { cred_r } => r_parse_message_3_psk_with_cred_resolver(
-            state,
+        let mut prk_out: BytesHashLen = Default::default();
+        lake_kdf(
             crypto,
-            message_3,
-            cred_r,
-            resolve_cred_i,
-        )?,
-    };
+            &verified.prk_4e3m,
+            7u8,
+            &verified.th_4,
+            &mut prk_out,
+        );
 
-    Ok((
-        ProcessingM3 {
-            method_specifics: parsed.method_specifics,
-            y: state.y,
-            prk_3e2m: state.prk_3e2m,
-            th_3: state.th_3,
-            plaintext_3: parsed.plaintext_3,
-            ead_3: parsed.ead_3.clone(),
-        },
-        parsed.id_cred,
-        parsed.ead_3,
-    ))
+        let mut prk_exporter = BytesHashLen::default();
+        lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
+
+        Ok((
+            ProcessedM3 {
+                prk_4e3m: verified.prk_4e3m,
+                th_4: verified.th_4,
+                prk_out,
+                prk_exporter,
+            },
+            prk_out,
+        ))
+    }
 }
 
-pub fn r_verify_message_3(
-    state: &ProcessingM3,
-    crypto: &mut impl Cal,
-    valid_cred_i: Credential,
-) -> Result<(ProcessedM3, BytesHashLen), LAKEError> {
-    let salt_4e3m = compute_salt_4e3m(crypto, &state.prk_3e2m, &state.th_3);
+impl ProcessedM3 {
+    pub fn prepare_message_4(
+        self,
+        crypto: &mut impl Cal,
+        ead_4: &EadItems,
+    ) -> Result<(Completed, BufferMessage4), LAKEError> {
+        // compute ciphertext_4
+        let plaintext_4 = encode_plaintext_4(&ead_4)?;
+        let message_4 = encrypt_message_4(crypto, &self.prk_4e3m, &self.th_4, &plaintext_4)?;
 
-    let verified = match &state.method_specifics {
-        ProcessingM3MethodSpecifics::StatStat { mac_3, id_cred_i } => {
-            r_verify_message_3_stat(state, crypto, valid_cred_i, *mac_3, id_cred_i, &salt_4e3m)?
-        }
-        ProcessingM3MethodSpecifics::SigSig {
-            signature_3,
-            id_cred_i,
-        } => r_verify_message_3_sig(state, crypto, valid_cred_i, signature_3, id_cred_i)?,
-        ProcessingM3MethodSpecifics::Psk {
-            id_cred_psk,
-            cred_r,
-        } => r_verify_message_3_psk(state, crypto, valid_cred_i, id_cred_psk, cred_r, &salt_4e3m)?,
-    };
+        Ok((
+            Completed {
+                prk_out: self.prk_out,
+                prk_exporter: self.prk_exporter,
+            },
+            message_4,
+        ))
+    }
 
-    let mut prk_out: BytesHashLen = Default::default();
-    lake_kdf(
-        crypto,
-        &verified.prk_4e3m,
-        7u8,
-        &verified.th_4,
-        &mut prk_out,
-    );
+    pub fn completed_without_message_4(self) -> Result<Completed, LAKEError> {
+        Ok(Completed {
+            prk_out: self.prk_out,
+            prk_exporter: self.prk_exporter,
+        })
+    }
+}
 
-    let mut prk_exporter = BytesHashLen::default();
-    lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
+impl InitiatorStart {
+    pub fn prepare_message_1(
+        self,
+        crypto: &mut impl Cal,
+        c_i: ConnId,
+        ead_1: &EadItems,
+    ) -> Result<(WaitM2, BufferMessage1), LAKEError> {
+        // Encode message_1 as a sequence of CBOR encoded data items as specified in Section 5.2.1
+        let message_1 = encode_message_1(self.method, &self.suites_i, &self.g_x, c_i, &ead_1)?;
 
-    Ok((
-        ProcessedM3 {
+        // hash message_1 here to avoid saving the whole message in the state
+        let h_message_1 = sha256_digest(crypto, message_1.as_slice());
+
+        Ok((
+            WaitM2 {
+                method: self.method,
+                x: self.x,
+                h_message_1,
+            },
+            message_1,
+        ))
+    }
+}
+
+impl WaitM2 {
+    pub fn parse_message_2(
+        self,
+        crypto: &mut impl Cal,
+        message_2: &BufferMessage2,
+    ) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
+        let (g_y, ciphertext_2) = parse_message_2(message_2)?;
+        let th_2 = compute_th_2(crypto, &g_y, &self.h_message_1);
+        let prk_2e = compute_prk_2e(crypto, &self.x, &g_y, &th_2)?;
+        let plaintext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ciphertext_2);
+
+        let decoded = match self.method {
+            LAKEMethod::SigSig => i_parse_message_2_sig(&plaintext_2),
+            LAKEMethod::StatStat => i_parse_message_2_stat(&plaintext_2),
+            LAKEMethod::PSK => i_parse_message_2_psk(&plaintext_2),
+            _ => Err(LAKEError::UnsupportedMethod),
+        }?;
+
+        Ok((
+            ProcessingM2 {
+                method_specifics: decoded.method_specifics,
+                prk_2e,
+                th_2,
+                x: self.x,
+                g_y,
+                plaintext_2,
+                c_r: decoded.c_r,
+                ead_2: decoded.ead_2.clone(),
+            },
+            decoded.c_r,
+            decoded.parsed_details,
+            decoded.ead_2,
+        ))
+    }
+}
+
+impl ProcessingM2 {
+    pub fn verify_message_2<C: Cal>(
+        self,
+        crypto: &mut C,
+        valid_cred_r: Credential,
+        i: InitiatorIdentity<C>, // I's private authentication key when required by method
+    ) -> Result<ProcessedM2<C>, LAKEError> {
+        // The overall verification flow is shared across methods, but `prk_3e2m`,
+        // `th_3`, and `prk_4e3m` still depend on the LAKE method, so the match keeps
+        // the method-specific derivation in the child modules and only shares the final
+        // `ProcessedM2` assembly here.
+        let verified = match (&self.method_specifics, i) {
+            (ProcessingM2MethodSpecifics::StatStat { .. }, InitiatorIdentity::StatStat { i }) => {
+                i_verify_message_2_stat(&self, crypto, valid_cred_r, &i)?
+            }
+            (ProcessingM2MethodSpecifics::SigSig { .. }, InitiatorIdentity::SigSig { i }) => {
+                i_verify_message_2_sig(&self, crypto, valid_cred_r, i)?
+            }
+            (ProcessingM2MethodSpecifics::Psk { .. }, InitiatorIdentity::Psk) => {
+                i_verify_message_2_psk(&self, crypto, valid_cred_r)?
+            }
+            // FIXME: it is not an error, but more a lack of agreement between peers.
+            _ => return Err(LAKEError::MissingIdentity), // or UnsupportedMethod
+        };
+
+        Ok(ProcessedM2 {
+            method_specifics: verified.method_specifics,
+            prk_3e2m: verified.prk_3e2m,
             prk_4e3m: verified.prk_4e3m,
-            th_4: verified.th_4,
+            th_3: verified.th_3,
+        })
+    }
+}
+
+impl<C: Cal> ProcessedM2<C> {
+    pub fn prepare_message_3(
+        self,
+        crypto: &mut C,
+        cred_i: Credential,
+        cred_transfer: CredentialTransfer,
+        ead_3: &EadItems,
+    ) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
+        let prepared = match self.method_specifics {
+            ProcessedM2MethodSpecifics::StatStat { .. } => {
+                i_prepare_message_3_stat(&self, crypto, cred_i, cred_transfer, ead_3)?
+            }
+            ProcessedM2MethodSpecifics::SigSig { .. } => {
+                i_prepare_message_3_sig(&self, crypto, cred_i, cred_transfer, ead_3)?
+            }
+            ProcessedM2MethodSpecifics::Psk { .. } => {
+                i_prepare_message_3_psk(&self, crypto, cred_i, cred_transfer, ead_3)?
+            }
+        };
+
+        let mut prk_out: BytesHashLen = Default::default();
+        lake_kdf(crypto, &self.prk_4e3m, 7u8, &prepared.th_4, &mut prk_out);
+
+        let mut prk_exporter: BytesHashLen = Default::default();
+        lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
+
+        Ok((
+            WaitM4 {
+                prk_4e3m: self.prk_4e3m,
+                th_4: prepared.th_4,
+                prk_out,
+                prk_exporter,
+            },
+            prepared.message_3,
             prk_out,
-            prk_exporter,
-        },
-        prk_out,
-    ))
+        ))
+    }
 }
 
-pub fn r_prepare_message_4(
-    state: &ProcessedM3,
-    crypto: &mut impl Cal,
-    ead_4: &EadItems,
-) -> Result<(Completed, BufferMessage4), LAKEError> {
-    // compute ciphertext_4
-    let plaintext_4 = encode_plaintext_4(&ead_4)?;
-    let message_4 = encrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &plaintext_4)?;
+impl WaitM4 {
+    pub fn process_message_4(
+        self,
+        crypto: &mut impl Cal,
+        message_4: &BufferMessage4,
+    ) -> Result<(Completed, EadItems), LAKEError> {
+        let plaintext_4 = decrypt_message_4(crypto, &self.prk_4e3m, &self.th_4, &message_4)?;
+        let ead_4 = decode_plaintext_4(&plaintext_4)?;
 
-    Ok((
-        Completed {
-            prk_out: state.prk_out,
-            prk_exporter: state.prk_exporter,
-        },
-        message_4,
-    ))
-}
+        Ok((
+            Completed {
+                prk_out: self.prk_out,
+                prk_exporter: self.prk_exporter,
+            },
+            ead_4,
+        ))
+    }
 
-pub fn r_complete_without_message_4(state: &ProcessedM3) -> Result<Completed, LAKEError> {
-    Ok(Completed {
-        prk_out: state.prk_out,
-        prk_exporter: state.prk_exporter,
-    })
-}
-
-pub fn i_prepare_message_1(
-    state: &InitiatorStart,
-    crypto: &mut impl Cal,
-    c_i: ConnId,
-    ead_1: &EadItems,
-) -> Result<(WaitM2, BufferMessage1), LAKEError> {
-    // Encode message_1 as a sequence of CBOR encoded data items as specified in Section 5.2.1
-    let message_1 = encode_message_1(state.method, &state.suites_i, &state.g_x, c_i, &ead_1)?;
-
-    // hash message_1 here to avoid saving the whole message in the state
-    let h_message_1 = sha256_digest(crypto, message_1.as_slice());
-
-    Ok((
-        WaitM2 {
-            method: state.method,
-            x: state.x,
-            h_message_1,
-        },
-        message_1,
-    ))
-}
-
-pub fn i_parse_message_2<'a>(
-    state: &WaitM2,
-    crypto: &mut impl Cal,
-    message_2: &BufferMessage2,
-) -> Result<(ProcessingM2, ConnId, ParsedMessage2Details, EadItems), LAKEError> {
-    let (g_y, ciphertext_2) = parse_message_2(message_2)?;
-    let th_2 = compute_th_2(crypto, &g_y, &state.h_message_1);
-    let prk_2e = compute_prk_2e(crypto, &state.x, &g_y, &th_2)?;
-    let plaintext_2 = encrypt_decrypt_ciphertext_2(crypto, &prk_2e, &th_2, &ciphertext_2);
-
-    let decoded = match state.method {
-        LAKEMethod::SigSig => i_parse_message_2_sig(&plaintext_2),
-        LAKEMethod::StatStat => i_parse_message_2_stat(&plaintext_2),
-        LAKEMethod::PSK => i_parse_message_2_psk(&plaintext_2),
-        _ => Err(LAKEError::UnsupportedMethod),
-    }?;
-
-    Ok((
-        ProcessingM2 {
-            method_specifics: decoded.method_specifics,
-            prk_2e,
-            th_2,
-            x: state.x,
-            g_y,
-            plaintext_2,
-            c_r: decoded.c_r,
-            ead_2: decoded.ead_2.clone(),
-        },
-        decoded.c_r,
-        decoded.parsed_details,
-        decoded.ead_2,
-    ))
-}
-
-pub fn i_verify_message_2<C: Cal>(
-    state: &ProcessingM2,
-    crypto: &mut C,
-    valid_cred_r: Credential,
-    i: InitiatorIdentity<C>, // I's private authentication key when required by method
-) -> Result<ProcessedM2<C>, LAKEError> {
-    // The overall verification flow is shared across methods, but `prk_3e2m`,
-    // `th_3`, and `prk_4e3m` still depend on the LAKE method, so the match keeps
-    // the method-specific derivation in the child modules and only shares the final
-    // `ProcessedM2` assembly here.
-    let verified = match (&state.method_specifics, i) {
-        (ProcessingM2MethodSpecifics::StatStat { .. }, InitiatorIdentity::StatStat { i }) => {
-            i_verify_message_2_stat(state, crypto, valid_cred_r, &i)?
-        }
-        (ProcessingM2MethodSpecifics::SigSig { .. }, InitiatorIdentity::SigSig { i }) => {
-            i_verify_message_2_sig(state, crypto, valid_cred_r, i)?
-        }
-        (ProcessingM2MethodSpecifics::Psk { .. }, InitiatorIdentity::Psk) => {
-            i_verify_message_2_psk(state, crypto, valid_cred_r)?
-        }
-        // FIXME: it is not an error, but more a lack of agreement between peers.
-        _ => return Err(LAKEError::MissingIdentity), // or UnsupportedMethod
-    };
-
-    Ok(ProcessedM2 {
-        method_specifics: verified.method_specifics,
-        prk_3e2m: verified.prk_3e2m,
-        prk_4e3m: verified.prk_4e3m,
-        th_3: verified.th_3,
-    })
-}
-
-pub fn i_prepare_message_3<C: Cal>(
-    state: &ProcessedM2<C>,
-    crypto: &mut C,
-    cred_i: Credential,
-    cred_transfer: CredentialTransfer,
-    ead_3: &EadItems,
-) -> Result<(WaitM4, BufferMessage3, BytesHashLen), LAKEError> {
-    let prepared = match state.method_specifics {
-        ProcessedM2MethodSpecifics::StatStat { .. } => {
-            i_prepare_message_3_stat(state, crypto, cred_i, cred_transfer, ead_3)?
-        }
-        ProcessedM2MethodSpecifics::SigSig { .. } => {
-            i_prepare_message_3_sig(state, crypto, cred_i, cred_transfer, ead_3)?
-        }
-        ProcessedM2MethodSpecifics::Psk { .. } => {
-            i_prepare_message_3_psk(state, crypto, cred_i, cred_transfer, ead_3)?
-        }
-    };
-
-    let mut prk_out: BytesHashLen = Default::default();
-    lake_kdf(crypto, &state.prk_4e3m, 7u8, &prepared.th_4, &mut prk_out);
-
-    let mut prk_exporter: BytesHashLen = Default::default();
-    lake_kdf(crypto, &prk_out, 10u8, &[], &mut prk_exporter);
-
-    Ok((
-        WaitM4 {
-            prk_4e3m: state.prk_4e3m,
-            th_4: prepared.th_4,
-            prk_out,
-            prk_exporter,
-        },
-        prepared.message_3,
-        prk_out,
-    ))
-}
-
-pub fn i_process_message_4(
-    state: &mut WaitM4,
-    crypto: &mut impl Cal,
-    message_4: &BufferMessage4,
-) -> Result<(Completed, EadItems), LAKEError> {
-    let plaintext_4 = decrypt_message_4(crypto, &state.prk_4e3m, &state.th_4, &message_4)?;
-    let ead_4 = decode_plaintext_4(&plaintext_4)?;
-
-    Ok((
-        Completed {
-            prk_out: state.prk_out,
-            prk_exporter: state.prk_exporter,
-        },
-        ead_4,
-    ))
-}
-
-pub fn i_complete_without_message_4(state: &WaitM4) -> Result<Completed, LAKEError> {
-    Ok(Completed {
-        prk_out: state.prk_out,
-        prk_exporter: state.prk_exporter,
-    })
+    pub fn completed_without_message_4(self) -> Result<Completed, LAKEError> {
+        Ok(Completed {
+            prk_out: self.prk_out,
+            prk_exporter: self.prk_exporter,
+        })
+    }
 }
 
 #[hax_lib::requires(suites.invariant() && c_i.invariant() && ead_1.invariant())]
@@ -2123,8 +2166,7 @@ mod tests {
         let context = [0xaa; MAX_KDF_CONTEXT_LEN + 1];
         let mut output = [0; MAX_KDF_OUTPUT_LEN + 1];
         let mut export = |context_len: usize, output_len: usize| {
-            lake_exporter(
-                &state,
+            state.lake_exporter(
                 &mut default_crypto(),
                 0u8,
                 &context[..context_len],

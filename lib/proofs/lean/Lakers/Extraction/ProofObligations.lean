@@ -31,27 +31,6 @@ noncomputable section
 namespace lakers
 
 @[spec]
-theorem
-  lake.lake_exporter.spec.proof {C : Type} {Clause0_SignKey : Type}
-                               (lakers_sharedcryptocalCalInst :
-                               lakers_shared.crypto.cal.Cal C Clause0_SignKey)
-  (state1 : state.Completed) (crypto : C) (label : Std.U8)
-  (context : Slice Std.U8) (result : Slice Std.U8) :
-  lake.lake_exporter.spec lakers_sharedcryptocalCalInst state1 crypto label
-  context result
-  := by sorry
-
-@[spec]
-theorem
-  lake.lake_key_update.spec.proof {C : Type} {Clause0_SignKey : Type}
-                                 (lakers_sharedcryptocalCalInst :
-                                 lakers_shared.crypto.cal.Cal C
-                                 Clause0_SignKey) (state1 : state.Completed)
-  (crypto : C) (context : Slice Std.U8) :
-  lake.lake_key_update.spec lakers_sharedcryptocalCalInst state1 crypto context
-  := by sorry
-
-@[spec]
 theorem lake.encode_message_1.spec.proof (method : lakers_shared.LAKEMethod)
   (suites : lakers_shared.buffer.LakeBuffer 9#usize)
   (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)
@@ -373,6 +352,30 @@ theorem lake.SignatureOrMac.invariant.spec.proof (self : lake.SignatureOrMac) :
 @[spec]
 theorem lake.SignatureOrMac.as_slice.spec.proof (self : lake.SignatureOrMac) :
   lake.SignatureOrMac.as_slice.spec self
+  := by sorry
+
+@[spec]
+theorem
+  lake.Completed.lake_exporter.spec.proof {C : Type} {Clause0_SignKey :
+                                         Type} (lakers_sharedcryptocalCalInst
+                                         : lakers_shared.crypto.cal.Cal C
+                                         Clause0_SignKey)
+  (self : state.Completed) (crypto : C) (label : Std.U8)
+  (context : Slice Std.U8) (result : Slice Std.U8) :
+  lake.Completed.lake_exporter.spec lakers_sharedcryptocalCalInst self crypto
+  label context result
+  := by sorry
+
+@[spec]
+theorem
+  lake.Completed.lake_key_update.spec.proof {C : Type} {Clause0_SignKey :
+                                           Type}
+                                           (lakers_sharedcryptocalCalInst :
+                                           lakers_shared.crypto.cal.Cal C
+                                           Clause0_SignKey)
+  (self : state.Completed) (crypto : C) (context : Slice Std.U8) :
+  lake.Completed.lake_key_update.spec lakers_sharedcryptocalCalInst self crypto
+  context
   := by sorry
 
 end lakers
