@@ -88,6 +88,14 @@ pub fn generate_connection_identifier<Crypto: TryCryptoRng>(crypto: &mut Crypto)
 }
 
 // Implements auth credential checking according to draft-tiloca-lake-implem-cons
+#[hax_lib::requires(id_cred_received.invariant() && match &cred_expected {
+    Some(cred_expected) => cred_expected.invariant(),
+    None => true,
+})]
+#[hax_lib::ensures(|res| match res {
+    Ok(cred) => cred.invariant(),
+    Err(_) => true,
+})]
 pub fn credential_check_or_fetch(
     cred_expected: Option<Credential>,
     id_cred_received: IdCred,

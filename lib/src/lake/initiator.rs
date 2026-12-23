@@ -20,8 +20,10 @@ use lakers_shared::{
     CredentialTransfer, EadItems, LAKEError, LAKEMethod, LAKESuite,
 };
 
+#[hax_lib::attributes]
 impl InitiatorStart {
     /// Starts a session in the role of the Initiator, with a new ephemeral key pair.
+    #[hax_lib::ensures(|res| res.invariant())]
     pub fn new<C: Cal>(crypto: &mut C, method: LAKEMethod, selected_suite: LAKESuite) -> Self {
         trace!("Initializing InitiatorStart");
         let suites_i = prepare_suites_i(&supported_suites(), selected_suite.into()).unwrap();
@@ -35,6 +37,7 @@ impl InitiatorStart {
         }
     }
 
+    #[hax_lib::ensures(|_| true)]
     pub fn compute_ephemeral_secret<C: Cal>(
         &self,
         crypto: &mut C,
@@ -43,6 +46,8 @@ impl InitiatorStart {
         p256_ecdh(crypto, &self.x, g_a)
     }
 
+    #[hax_lib::requires(self.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn selected_cipher_suite(&self) -> u8 {
         self.suites_i[self.suites_i.len() - 1]
     }
@@ -50,6 +55,14 @@ impl InitiatorStart {
     /// Generates message_1.
     ///
     /// A `C_I` is generated if none is given.
+    #[hax_lib::requires(self.invariant() && ead_1.invariant() && match &c_i {
+        Some(c_i) => c_i.invariant(),
+        None => false,
+    })]
+    #[hax_lib::ensures(|res| match res {
+        Ok((_, message_1)) => message_1.invariant(),
+        Err(_) => true,
+    })]
     pub fn prepare_message_1<C: Cal + TryCryptoRng>(
         self,
         crypto: &mut C,
@@ -79,7 +92,13 @@ impl InitiatorStart {
     }
 }
 
+#[hax_lib::attributes]
 impl WaitM2 {
+    #[hax_lib::requires(message_2.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((state, c_r, details, ead_2)) => state.invariant() && c_r.invariant() && details.invariant() && ead_2.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_message_2<C: Cal>(
         self,
         crypto: &mut C,
@@ -116,7 +135,16 @@ impl WaitM2 {
     }
 }
 
+#[hax_lib::attributes]
 impl ProcessingM2 {
+    #[hax_lib::requires(self.invariant() && match &cred_expected {
+        Some(cred_expected) => cred_expected.invariant(),
+        None => true,
+    })]
+    #[hax_lib::ensures(|res| match res {
+        Ok(state) => state.invariant(),
+        Err(_) => true,
+    })]
     pub fn verify_message_2<C: Cal>(
         self,
         crypto: &mut C,
@@ -161,7 +189,13 @@ impl ProcessingM2 {
     }
 }
 
+#[hax_lib::attributes]
 impl<C: Cal> ProcessedM2<C> {
+    #[hax_lib::requires(self.invariant() && cred_i.invariant() && ead_3.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((_, message_3, _)) => message_3.invariant(),
+        Err(_) => true,
+    })]
     pub fn prepare_message_3(
         self,
         crypto: &mut C,
@@ -201,7 +235,13 @@ impl<C: Cal> ProcessedM2<C> {
     }
 }
 
+#[hax_lib::attributes]
 impl WaitM4 {
+    #[hax_lib::requires(message_4.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((_, ead_4)) => ead_4.invariant(),
+        Err(_) => true,
+    })]
     pub fn process_message_4<C: Cal>(
         self,
         crypto: &mut C,
@@ -220,6 +260,7 @@ impl WaitM4 {
         ))
     }
 
+    #[hax_lib::ensures(|_| true)]
     pub fn completed_without_message_4(self) -> Result<Completed, LAKEError> {
         trace!("Enter completed_without_message_4");
         Ok(Completed {

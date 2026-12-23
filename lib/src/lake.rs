@@ -32,12 +32,33 @@ struct PreparedMessage2 {
     th_3: BytesHashLen,
     method_specifics: WaitM3MethodSpecifics,
 }
+
+#[cfg(hax)]
+#[hax_lib::attributes]
+impl PreparedMessage2 {
+    #[hax_lib::ensures(|_| true)]
+    fn invariant(&self) -> bool {
+        self.plaintext_2.invariant() && self.method_specifics.invariant()
+    }
+}
 #[derive(Debug)]
 struct ParsedMessage3 {
     method_specifics: ProcessingM3MethodSpecifics,
     plaintext_3: BufferPlaintext3,
     id_cred: IdCred,
     ead_3: EadItems,
+}
+
+#[cfg(hax)]
+#[hax_lib::attributes]
+impl ParsedMessage3 {
+    #[hax_lib::ensures(|_| true)]
+    fn invariant(&self) -> bool {
+        self.method_specifics.invariant()
+            && self.plaintext_3.invariant()
+            && self.id_cred.invariant()
+            && self.ead_3.invariant()
+    }
 }
 #[derive(Debug)]
 struct DecodedMessage2 {
@@ -46,6 +67,18 @@ struct DecodedMessage2 {
     parsed_details: ParsedMessage2Details,
     ead_2: EadItems,
 }
+
+#[cfg(hax)]
+#[hax_lib::attributes]
+impl DecodedMessage2 {
+    #[hax_lib::ensures(|_| true)]
+    fn invariant(&self) -> bool {
+        self.method_specifics.invariant()
+            && self.c_r.invariant()
+            && self.parsed_details.invariant()
+            && self.ead_2.invariant()
+    }
+}
 #[cfg_attr(not(hax), derive(Debug))]
 struct VerifiedMessage2<C: Cal> {
     method_specifics: ProcessedM2MethodSpecifics<C>,
@@ -53,10 +86,28 @@ struct VerifiedMessage2<C: Cal> {
     prk_4e3m: BytesHashLen,
     th_3: BytesHashLen,
 }
+
+#[cfg(hax)]
+#[hax_lib::attributes]
+impl<C: Cal> VerifiedMessage2<C> {
+    #[hax_lib::ensures(|_| true)]
+    fn invariant(&self) -> bool {
+        self.method_specifics.invariant()
+    }
+}
 #[derive(Debug)]
 struct PreparedMessage3 {
     message_3: BufferMessage3,
     th_4: BytesHashLen,
+}
+
+#[cfg(hax)]
+#[hax_lib::attributes]
+impl PreparedMessage3 {
+    #[hax_lib::ensures(|_| true)]
+    fn invariant(&self) -> bool {
+        self.message_3.invariant()
+    }
 }
 #[derive(Debug)]
 struct VerifiedMessage3 {

@@ -31,6 +31,13 @@ noncomputable section
 namespace lakers
 
 @[spec]
+theorem credential_check_or_fetch.spec.proof
+  (cred_expected : core.option.Option lakers_shared.cred.Credential)
+  (id_cred_received : lakers_shared.cred.IdCred) :
+  credential_check_or_fetch.spec cred_expected id_cred_received
+  := by sorry
+
+@[spec]
 theorem lake.encode_message_1.spec.proof (method : lakers_shared.LAKEMethod)
   (suites : lakers_shared.buffer.LakeBuffer 9#usize)
   (g_x : Array Std.U8 32#usize) (c_i : lakers_shared.conn_id.ConnId)
@@ -345,6 +352,257 @@ theorem
   := by sorry
 
 @[spec]
+theorem
+  lake.psk.r_prepare_message_2_psk.spec.proof {C : Type} {Clause0_SignKey :
+                                             Type}
+                                             (lakers_sharedcryptocalCalInst :
+                                             lakers_shared.crypto.cal.Cal C
+                                             Clause0_SignKey) (crypto : C)
+  (cred_r : lakers_shared.cred.Credential) (c_r : lakers_shared.conn_id.ConnId)
+  (ead_2 : lakers_shared.ead.EadItems) (th_2 : Array Std.U8 32#usize)
+  (prk_2e : Array Std.U8 32#usize) :
+  lake.psk.r_prepare_message_2_psk.spec lakers_sharedcryptocalCalInst crypto
+  cred_r c_r ead_2 th_2 prk_2e
+  := by sorry
+
+@[spec]
+theorem
+  lake.psk.r_verify_message_3_psk.spec.proof {C : Type} {Clause0_SignKey :
+                                            Type}
+                                            (lakers_sharedcryptocalCalInst :
+                                            lakers_shared.crypto.cal.Cal C
+                                            Clause0_SignKey)
+  (state1 : state.ProcessingM3) (crypto : C)
+  (valid_cred_i : lakers_shared.cred.Credential)
+  (id_cred_psk : lakers_shared.cred.IdCred)
+  (cred_r : lakers_shared.cred.Credential) (salt_4e3m : Array Std.U8 32#usize)
+  :
+  lake.psk.r_verify_message_3_psk.spec lakers_sharedcryptocalCalInst state1
+  crypto valid_cred_i id_cred_psk cred_r salt_4e3m
+  := by sorry
+
+@[spec]
+theorem lake.psk.i_parse_message_2_psk.spec.proof
+  (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.psk.i_parse_message_2_psk.spec plaintext_2
+  := by sorry
+
+@[spec]
+theorem
+  lake.psk.i_verify_message_2_psk.spec.proof {C : Type} {Clause0_SignKey :
+                                            Type}
+                                            (lakers_sharedcryptocalCalInst :
+                                            lakers_shared.crypto.cal.Cal C
+                                            Clause0_SignKey)
+  (state1 : state.ProcessingM2) (crypto : C)
+  (valid_cred_r : lakers_shared.cred.Credential) :
+  lake.psk.i_verify_message_2_psk.spec lakers_sharedcryptocalCalInst state1
+  crypto valid_cred_r
+  := by sorry
+
+@[spec]
+theorem
+  lake.psk.i_prepare_message_3_psk.spec.proof {C : Type} {Clause0_SignKey :
+                                             Type}
+                                             (lakers_sharedcryptocalCalInst :
+                                             lakers_shared.crypto.cal.Cal C
+                                             Clause0_SignKey)
+  (state1 : state.ProcessedM2 C Clause0_SignKey) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (ead_3 : lakers_shared.ead.EadItems) :
+  lake.psk.i_prepare_message_3_psk.spec lakers_sharedcryptocalCalInst state1
+  crypto cred_i cred_transfer ead_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.sig.r_prepare_message_2_sig.spec.proof {C : Type} {Clause0_SignKey :
+                                             Type}
+                                             (lakers_sharedcryptocalCalInst :
+                                             lakers_shared.crypto.cal.Cal C
+                                             Clause0_SignKey) (crypto : C)
+  (cred_r : lakers_shared.cred.Credential) (r : Clause0_SignKey)
+  (c_r : lakers_shared.conn_id.ConnId)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (ead_2 : lakers_shared.ead.EadItems) (th_2 : Array Std.U8 32#usize)
+  (prk_2e : Array Std.U8 32#usize) :
+  lake.sig.r_prepare_message_2_sig.spec lakers_sharedcryptocalCalInst crypto
+  cred_r r c_r cred_transfer ead_2 th_2 prk_2e
+  := by sorry
+
+@[spec]
+theorem
+  lake.sig.r_parse_message_3_sig.spec.proof {C : Type} {Clause0_SignKey :
+                                           Type}
+                                           (lakers_sharedcryptocalCalInst :
+                                           lakers_shared.crypto.cal.Cal C
+                                           Clause0_SignKey)
+  (state1 : state.WaitM3) (crypto : C)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.sig.r_parse_message_3_sig.spec lakers_sharedcryptocalCalInst state1
+  crypto message_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.sig.r_verify_message_3_sig.spec.proof {C : Type} {Clause0_SignKey :
+                                            Type}
+                                            (lakers_sharedcryptocalCalInst :
+                                            lakers_shared.crypto.cal.Cal C
+                                            Clause0_SignKey)
+  (state1 : state.ProcessingM3) (crypto : C)
+  (valid_cred_i : lakers_shared.cred.Credential)
+  (signature_3 : lakers_shared.buffer.LakeBuffer 64#usize)
+  (id_cred_i : lakers_shared.cred.IdCred) :
+  lake.sig.r_verify_message_3_sig.spec lakers_sharedcryptocalCalInst state1
+  crypto valid_cred_i signature_3 id_cred_i
+  := by sorry
+
+@[spec]
+theorem lake.sig.i_parse_message_2_sig.spec.proof
+  (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.sig.i_parse_message_2_sig.spec plaintext_2
+  := by sorry
+
+@[spec]
+theorem
+  lake.sig.i_verify_message_2_sig.spec.proof {C : Type} {Clause0_SignKey :
+                                            Type}
+                                            (lakers_sharedcryptocalCalInst :
+                                            lakers_shared.crypto.cal.Cal C
+                                            Clause0_SignKey)
+  (state1 : state.ProcessingM2) (crypto : C)
+  (valid_cred_r : lakers_shared.cred.Credential) (i : Clause0_SignKey) :
+  lake.sig.i_verify_message_2_sig.spec lakers_sharedcryptocalCalInst state1
+  crypto valid_cred_r i
+  := by sorry
+
+@[spec]
+theorem
+  lake.sig.i_prepare_message_3_sig.spec.proof {C : Type} {Clause0_SignKey :
+                                             Type}
+                                             (lakers_sharedcryptocalCalInst :
+                                             lakers_shared.crypto.cal.Cal C
+                                             Clause0_SignKey)
+  (state1 : state.ProcessedM2 C Clause0_SignKey) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (ead_3 : lakers_shared.ead.EadItems) :
+  lake.sig.i_prepare_message_3_sig.spec lakers_sharedcryptocalCalInst state1
+  crypto cred_i cred_transfer ead_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.stat.r_prepare_message_2_stat.spec.proof {C : Type} {Clause0_SignKey :
+                                               Type}
+                                               (lakers_sharedcryptocalCalInst :
+                                               lakers_shared.crypto.cal.Cal C
+                                               Clause0_SignKey)
+  (state1 : state.ProcessingM1) (crypto : C)
+  (cred_r : lakers_shared.cred.Credential) (r : Array Std.U8 32#usize)
+  (c_r : lakers_shared.conn_id.ConnId)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (ead_2 : lakers_shared.ead.EadItems) (th_2 : Array Std.U8 32#usize)
+  (prk_2e : Array Std.U8 32#usize) :
+  lake.stat.r_prepare_message_2_stat.spec lakers_sharedcryptocalCalInst state1
+  crypto cred_r r c_r cred_transfer ead_2 th_2 prk_2e
+  := by sorry
+
+@[spec]
+theorem
+  lake.stat.r_parse_message_3_stat.spec.proof {C : Type} {Clause0_SignKey :
+                                             Type}
+                                             (lakers_sharedcryptocalCalInst :
+                                             lakers_shared.crypto.cal.Cal C
+                                             Clause0_SignKey)
+  (state1 : state.WaitM3) (crypto : C)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.stat.r_parse_message_3_stat.spec lakers_sharedcryptocalCalInst state1
+  crypto message_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.stat.r_verify_message_3_stat.spec.proof {C : Type} {Clause0_SignKey :
+                                              Type}
+                                              (lakers_sharedcryptocalCalInst :
+                                              lakers_shared.crypto.cal.Cal C
+                                              Clause0_SignKey)
+  (state1 : state.ProcessingM3) (crypto : C)
+  (valid_cred_i : lakers_shared.cred.Credential) (mac_3 : Array Std.U8 8#usize)
+  (id_cred_i : lakers_shared.cred.IdCred) (salt_4e3m : Array Std.U8 32#usize) :
+  lake.stat.r_verify_message_3_stat.spec lakers_sharedcryptocalCalInst state1
+  crypto valid_cred_i mac_3 id_cred_i salt_4e3m
+  := by sorry
+
+@[spec]
+theorem lake.stat.i_parse_message_2_stat.spec.proof
+  (plaintext_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.stat.i_parse_message_2_stat.spec plaintext_2
+  := by sorry
+
+@[spec]
+theorem
+  lake.stat.i_verify_message_2_stat.spec.proof {C : Type} {Clause0_SignKey :
+                                              Type}
+                                              (lakers_sharedcryptocalCalInst :
+                                              lakers_shared.crypto.cal.Cal C
+                                              Clause0_SignKey)
+  (state1 : state.ProcessingM2) (crypto : C)
+  (valid_cred_r : lakers_shared.cred.Credential) (i : Array Std.U8 32#usize) :
+  lake.stat.i_verify_message_2_stat.spec lakers_sharedcryptocalCalInst state1
+  crypto valid_cred_r i
+  := by sorry
+
+@[spec]
+theorem
+  lake.stat.i_prepare_message_3_stat.spec.proof {C : Type} {Clause0_SignKey :
+                                               Type}
+                                               (lakers_sharedcryptocalCalInst :
+                                               lakers_shared.crypto.cal.Cal C
+                                               Clause0_SignKey)
+  (state1 : state.ProcessedM2 C Clause0_SignKey) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (ead_3 : lakers_shared.ead.EadItems) :
+  lake.stat.i_prepare_message_3_stat.spec lakers_sharedcryptocalCalInst state1
+  crypto cred_i cred_transfer ead_3
+  := by sorry
+
+@[spec]
+theorem lake.PreparedMessage2.invariant.spec.proof
+  (self : lake.PreparedMessage2) : lake.PreparedMessage2.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem lake.ParsedMessage3.invariant.spec.proof (self : lake.ParsedMessage3) :
+  lake.ParsedMessage3.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem lake.DecodedMessage2.invariant.spec.proof (self : lake.DecodedMessage2)
+  : lake.DecodedMessage2.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem
+  lake.VerifiedMessage2.invariant.spec.proof {C : Type} {Clause0_SignKey :
+                                            Type}
+                                            (lakers_sharedcryptocalCalInst :
+                                            lakers_shared.crypto.cal.Cal C
+                                            Clause0_SignKey)
+  (self : lake.VerifiedMessage2 C Clause0_SignKey) :
+  lake.VerifiedMessage2.invariant.spec lakers_sharedcryptocalCalInst self
+  := by sorry
+
+@[spec]
+theorem lake.PreparedMessage3.invariant.spec.proof
+  (self : lake.PreparedMessage3) : lake.PreparedMessage3.invariant.spec self
+  := by sorry
+
+@[spec]
 theorem lake.SignatureOrMac.invariant.spec.proof (self : lake.SignatureOrMac) :
   lake.SignatureOrMac.invariant.spec self
   := by sorry
@@ -376,6 +634,301 @@ theorem
   (self : state.Completed) (crypto : C) (context : Slice Std.U8) :
   lake.Completed.lake_key_update.spec lakers_sharedcryptocalCalInst self crypto
   context
+  := by sorry
+
+@[spec]
+theorem state.InitiatorStart.invariant.spec.proof (self : state.InitiatorStart)
+  : state.InitiatorStart.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.ProcessingM1.invariant.spec.proof (self : state.ProcessingM1) :
+  state.ProcessingM1.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.WaitM3MethodSpecifics.invariant.spec.proof
+  (self : state.WaitM3MethodSpecifics) :
+  state.WaitM3MethodSpecifics.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.WaitM3.invariant.spec.proof (self : state.WaitM3) :
+  state.WaitM3.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.ProcessingM2MethodSpecifics.invariant.spec.proof
+  (self : state.ProcessingM2MethodSpecifics) :
+  state.ProcessingM2MethodSpecifics.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.ProcessingM2.invariant.spec.proof (self : state.ProcessingM2) :
+  state.ProcessingM2.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.ParsedMessage2Details.invariant.spec.proof
+  (self : state.ParsedMessage2Details) :
+  state.ParsedMessage2Details.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem
+  state.ProcessedM2MethodSpecifics.invariant.spec.proof {Crypto : Type}
+                                                       {Clause0_SignKey :
+                                                       Type}
+                                                       (lakers_sharedcryptocalCalInst
+                                                       :
+                                                       lakers_shared.crypto.cal.Cal
+                                                       Crypto Clause0_SignKey)
+  (self : state.ProcessedM2MethodSpecifics Crypto Clause0_SignKey) :
+  state.ProcessedM2MethodSpecifics.invariant.spec lakers_sharedcryptocalCalInst
+  self
+  := by sorry
+
+@[spec]
+theorem
+  state.ProcessedM2.invariant.spec.proof {Crypto : Type} {Clause0_SignKey :
+                                        Type} (lakers_sharedcryptocalCalInst
+                                        : lakers_shared.crypto.cal.Cal Crypto
+                                        Clause0_SignKey)
+  (self : state.ProcessedM2 Crypto Clause0_SignKey) :
+  state.ProcessedM2.invariant.spec lakers_sharedcryptocalCalInst self
+  := by sorry
+
+@[spec]
+theorem state.ProcessingM3MethodSpecifics.invariant.spec.proof
+  (self : state.ProcessingM3MethodSpecifics) :
+  state.ProcessingM3MethodSpecifics.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem state.ProcessingM3.invariant.spec.proof (self : state.ProcessingM3) :
+  state.ProcessingM3.invariant.spec self
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.InitiatorStart.new.spec.proof {C : Type} {Clause0_SignKey :
+                                              Type}
+                                              (lakers_sharedcryptocalCalInst :
+                                              lakers_shared.crypto.cal.Cal C
+                                              Clause0_SignKey) (crypto : C)
+  (method : lakers_shared.LAKEMethod)
+  (selected_suite : lakers_shared.LAKESuite) :
+  lake.initiator.InitiatorStart.new.spec lakers_sharedcryptocalCalInst crypto
+  method selected_suite
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.InitiatorStart.compute_ephemeral_secret.spec.proof {C :
+                                                                   Type}
+                                                                   {Clause0_SignKey
+                                                                   : Type}
+                                                                   (lakers_sharedcryptocalCalInst
+                                                                   :
+                                                                   lakers_shared.crypto.cal.Cal
+                                                                   C
+                                                                   Clause0_SignKey)
+  (self : state.InitiatorStart) (crypto : C) (g_a : Array Std.U8 32#usize) :
+  lake.initiator.InitiatorStart.compute_ephemeral_secret.spec
+  lakers_sharedcryptocalCalInst self crypto g_a
+  := by sorry
+
+@[spec]
+theorem lake.initiator.InitiatorStart.selected_cipher_suite.spec.proof
+   (self : state.InitiatorStart) :
+  lake.initiator.InitiatorStart.selected_cipher_suite.spec self
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.InitiatorStart.prepare_message_1.spec.proof {C : Type}
+                                                            {Clause0_SignKey :
+                                                            Type}
+                                                            (lakers_sharedcryptocalCalInst
+                                                            :
+                                                            lakers_shared.crypto.cal.Cal
+                                                            C Clause0_SignKey)
+                                                            (lakers_sharedcryptocalTryCryptoRngInst
+                                                            :
+                                                            lakers_shared.crypto.cal.TryCryptoRng
+                                                            C)
+  (self : state.InitiatorStart) (crypto : C)
+  (c_i : core.option.Option lakers_shared.conn_id.ConnId)
+  (ead_1 : lakers_shared.ead.EadItems) :
+  lake.initiator.InitiatorStart.prepare_message_1.spec
+  lakers_sharedcryptocalCalInst lakers_sharedcryptocalTryCryptoRngInst self
+  crypto c_i ead_1
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.WaitM2.parse_message_2.spec.proof {C : Type}
+                                                  {Clause0_SignKey : Type}
+                                                  (lakers_sharedcryptocalCalInst
+                                                  :
+                                                  lakers_shared.crypto.cal.Cal
+                                                  C Clause0_SignKey)
+  (self : state.WaitM2) (crypto : C)
+  (message_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.initiator.WaitM2.parse_message_2.spec lakers_sharedcryptocalCalInst self
+  crypto message_2
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.ProcessingM2.verify_message_2.spec.proof {C : Type}
+                                                         {Clause0_SignKey :
+                                                         Type}
+                                                         (lakers_sharedcryptocalCalInst
+                                                         :
+                                                         lakers_shared.crypto.cal.Cal
+                                                         C Clause0_SignKey)
+  (self : state.ProcessingM2) (crypto : C)
+  (cred_expected : core.option.Option lakers_shared.cred.Credential)
+  (i : InitiatorIdentity C Clause0_SignKey) :
+  lake.initiator.ProcessingM2.verify_message_2.spec
+  lakers_sharedcryptocalCalInst self crypto cred_expected i
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.ProcessedM2.prepare_message_3.spec.proof {C : Type}
+                                                         {Clause0_SignKey :
+                                                         Type}
+                                                         (lakers_sharedcryptocalCalInst
+                                                         :
+                                                         lakers_shared.crypto.cal.Cal
+                                                         C Clause0_SignKey)
+  (self : state.ProcessedM2 C Clause0_SignKey) (crypto : C)
+  (cred_i : lakers_shared.cred.Credential)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (ead_3 : lakers_shared.ead.EadItems) :
+  lake.initiator.ProcessedM2.prepare_message_3.spec
+  lakers_sharedcryptocalCalInst self crypto cred_i cred_transfer ead_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.initiator.WaitM4.process_message_4.spec.proof {C : Type}
+                                                    {Clause0_SignKey : Type}
+                                                    (lakers_sharedcryptocalCalInst
+                                                    :
+                                                    lakers_shared.crypto.cal.Cal
+                                                    C Clause0_SignKey)
+  (self : state.WaitM4) (crypto : C)
+  (message_4 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.initiator.WaitM4.process_message_4.spec lakers_sharedcryptocalCalInst
+  self crypto message_4
+  := by sorry
+
+@[spec]
+theorem lake.initiator.WaitM4.completed_without_message_4.spec.proof
+  (self : state.WaitM4) :
+  lake.initiator.WaitM4.completed_without_message_4.spec self
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.ResponderStart.new.spec.proof {C : Type} {Clause0_SignKey :
+                                              Type}
+                                              (lakers_sharedcryptocalCalInst :
+                                              lakers_shared.crypto.cal.Cal C
+                                              Clause0_SignKey) (crypto : C) :
+  lake.responder.ResponderStart.new.spec lakers_sharedcryptocalCalInst crypto
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.ResponderStart.process_message_1.spec.proof {C : Type}
+                                                            {Clause0_SignKey :
+                                                            Type}
+                                                            (lakers_sharedcryptocalCalInst
+                                                            :
+                                                            lakers_shared.crypto.cal.Cal
+                                                            C Clause0_SignKey)
+  (self : state.ResponderStart) (crypto : C)
+  (message_1 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.responder.ResponderStart.process_message_1.spec
+  lakers_sharedcryptocalCalInst self crypto message_1
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.ProcessingM1.prepare_message_2.spec.proof {C : Type}
+                                                          {Clause0_SignKey :
+                                                          Type}
+                                                          (lakers_sharedcryptocalCalInst
+                                                          :
+                                                          lakers_shared.crypto.cal.Cal
+                                                          C Clause0_SignKey)
+                                                          (lakers_sharedcryptocalTryCryptoRngInst
+                                                          :
+                                                          lakers_shared.crypto.cal.TryCryptoRng
+                                                          C)
+  (self : state.ProcessingM1) (crypto : C)
+  (identity : ResponderIdentity C Clause0_SignKey)
+  (cred_r : lakers_shared.cred.Credential)
+  (cred_transfer : lakers_shared.CredentialTransfer)
+  (c_r : core.option.Option lakers_shared.conn_id.ConnId)
+  (ead_2 : lakers_shared.ead.EadItems) :
+  lake.responder.ProcessingM1.prepare_message_2.spec
+  lakers_sharedcryptocalCalInst lakers_sharedcryptocalTryCryptoRngInst self
+  crypto identity cred_r cred_transfer c_r ead_2
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.WaitM3.parse_message_3.spec.proof {C : Type}
+                                                  {Clause0_SignKey : Type}
+                                                  (lakers_sharedcryptocalCalInst
+                                                  :
+                                                  lakers_shared.crypto.cal.Cal
+                                                  C Clause0_SignKey)
+  (self : state.WaitM3) (crypto : C)
+  (message_3 : lakers_shared.buffer.LakeBuffer 192#usize) :
+  lake.responder.WaitM3.parse_message_3.spec lakers_sharedcryptocalCalInst self
+  crypto message_3
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.ProcessingM3.verify_message_3.spec.proof {C : Type}
+                                                         {Clause0_SignKey :
+                                                         Type}
+                                                         (lakers_sharedcryptocalCalInst
+                                                         :
+                                                         lakers_shared.crypto.cal.Cal
+                                                         C Clause0_SignKey)
+  (self : state.ProcessingM3) (crypto : C)
+  (valid_cred_i : lakers_shared.cred.Credential) :
+  lake.responder.ProcessingM3.verify_message_3.spec
+  lakers_sharedcryptocalCalInst self crypto valid_cred_i
+  := by sorry
+
+@[spec]
+theorem
+  lake.responder.ProcessedM3.prepare_message_4.spec.proof {C : Type}
+                                                         {Clause0_SignKey :
+                                                         Type}
+                                                         (lakers_sharedcryptocalCalInst
+                                                         :
+                                                         lakers_shared.crypto.cal.Cal
+                                                         C Clause0_SignKey)
+  (self : state.ProcessedM3) (crypto : C) (ead_4 : lakers_shared.ead.EadItems)
+  :
+  lake.responder.ProcessedM3.prepare_message_4.spec
+  lakers_sharedcryptocalCalInst self crypto ead_4
+  := by sorry
+
+@[spec]
+theorem lake.responder.ProcessedM3.completed_without_message_4.spec.proof
+   (self : state.ProcessedM3) :
+  lake.responder.ProcessedM3.completed_without_message_4.spec self
   := by sorry
 
 end lakers

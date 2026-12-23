@@ -18,6 +18,11 @@ use lakers_shared::{
 
 const SUITE: LAKESuite = LAKESuite::CipherSuite2;
 
+#[hax_lib::requires(cred_r.invariant() && c_r.invariant() && ead_2.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(prepared) => prepared.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn r_prepare_message_2_sig<C: Cal>(
     crypto: &mut C,
     cred_r: Credential,
@@ -69,6 +74,11 @@ pub(crate) fn r_prepare_message_2_sig<C: Cal>(
     })
 }
 
+#[hax_lib::requires(message_3.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(parsed) => parsed.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn r_parse_message_3_sig<C: Cal>(
     state: &WaitM3,
     crypto: &mut C,
@@ -88,6 +98,8 @@ pub(crate) fn r_parse_message_3_sig<C: Cal>(
     })
 }
 
+#[hax_lib::requires(state.invariant() && valid_cred_i.invariant() && signature_3.invariant() && id_cred_i.invariant())]
+#[hax_lib::ensures(|_| true)]
 pub(crate) fn r_verify_message_3_sig<C: Cal>(
     state: &ProcessingM3,
     crypto: &mut C,
@@ -139,6 +151,11 @@ pub(crate) fn r_verify_message_3_sig<C: Cal>(
     Ok(VerifiedMessage3 { prk_4e3m, th_4 })
 }
 
+#[hax_lib::requires(plaintext_2.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(decoded) => decoded.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn i_parse_message_2_sig(
     plaintext_2: &BufferPlaintext2,
 ) -> Result<DecodedMessage2, LAKEError> {
@@ -155,6 +172,11 @@ pub(crate) fn i_parse_message_2_sig(
     })
 }
 
+#[hax_lib::requires(state.invariant() && valid_cred_r.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(verified) => verified.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn i_verify_message_2_sig<C: Cal>(
     state: &ProcessingM2,
     crypto: &mut C,
@@ -218,6 +240,11 @@ pub(crate) fn i_verify_message_2_sig<C: Cal>(
     })
 }
 
+#[hax_lib::requires(cred_i.invariant() && ead_3.invariant())]
+#[hax_lib::ensures(|res| match res {
+    Ok(prepared) => prepared.invariant(),
+    Err(_) => true,
+})]
 pub(crate) fn i_prepare_message_3_sig<C: Cal>(
     state: &ProcessedM2<C>,
     crypto: &mut C,

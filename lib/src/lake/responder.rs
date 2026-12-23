@@ -22,8 +22,10 @@ use lakers_shared::{
     LAKEError, LAKEMethod, LAKE_SUPPORTED_SUITES,
 };
 
+#[hax_lib::attributes]
 impl ResponderStart {
     /// Starts a session in the role of the Responder, with a new ephemeral key pair.
+    #[hax_lib::ensures(|_| true)]
     pub fn new<C: Cal>(crypto: &mut C) -> Self {
         trace!("Initializing ResponderStart");
         let (y, g_y) = p256_generate_key_pair(crypto);
@@ -31,6 +33,11 @@ impl ResponderStart {
         Self { y, g_y }
     }
 
+    #[hax_lib::requires(message_1.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((state, c_i, ead_1)) => state.invariant() && c_i.invariant() && ead_1.invariant(),
+        Err(_) => true,
+    })]
     pub fn process_message_1<C: Cal>(
         self,
         crypto: &mut C,
@@ -74,10 +81,19 @@ impl ResponderStart {
     }
 }
 
+#[hax_lib::attributes]
 impl ProcessingM1 {
     /// Generates message_2.
     ///
     /// A `C_R` is generated if none is given.
+    #[hax_lib::requires(cred_r.invariant() && ead_2.invariant() && match &c_r {
+        Some(c_r) => c_r.invariant(),
+        None => false,
+    })]
+    #[hax_lib::ensures(|res| match res {
+        Ok((state, message_2)) => state.invariant() && message_2.invariant(),
+        Err(_) => true,
+    })]
     pub fn prepare_message_2<C: Cal + TryCryptoRng>(
         self,
         crypto: &mut C,
@@ -146,12 +162,18 @@ impl ProcessingM1 {
     }
 }
 
+#[hax_lib::attributes]
 impl WaitM3 {
     /// Parse message 3, recovering `ID_CRED_I` without any credential lookup.
     ///
     /// Not supported for the PSK method, where it fails with `UnsupportedMethod`: resolving
     /// `ID_CRED_PSK` requires a lookup against locally stored credentials, which this entry point
     /// has no way to perform. Use [`Self::parse_message_3_with_credential_lookup`] instead.
+    #[hax_lib::requires(self.invariant() && message_3.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((state, id_cred_i, ead_3)) => state.invariant() && id_cred_i.invariant() && ead_3.invariant(),
+        Err(_) => true,
+    })]
     pub fn parse_message_3<C: Cal>(
         self,
         crypto: &mut C,
@@ -226,7 +248,10 @@ impl WaitM3 {
     }
 }
 
+#[hax_lib::attributes]
 impl ProcessingM3 {
+    #[hax_lib::requires(self.invariant() && valid_cred_i.invariant())]
+    #[hax_lib::ensures(|_| true)]
     pub fn verify_message_3<C: Cal>(
         self,
         crypto: &mut C,
@@ -280,7 +305,13 @@ impl ProcessingM3 {
     }
 }
 
+#[hax_lib::attributes]
 impl ProcessedM3 {
+    #[hax_lib::requires(ead_4.invariant())]
+    #[hax_lib::ensures(|res| match res {
+        Ok((_, message_4)) => message_4.invariant(),
+        Err(_) => true,
+    })]
     pub fn prepare_message_4<C: Cal>(
         self,
         crypto: &mut C,
@@ -300,6 +331,7 @@ impl ProcessedM3 {
         ))
     }
 
+    #[hax_lib::ensures(|_| true)]
     pub fn completed_without_message_4(self) -> Result<Completed, LAKEError> {
         trace!("Enter completed_without_message_4");
         Ok(Completed {
