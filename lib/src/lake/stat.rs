@@ -4,14 +4,17 @@ use super::{
     encode_plaintext_3, encrypt_message_3, DecodedMessage2, ParsedMessage3, PreparedMessage2,
     PreparedMessage3, Th4Input, VerifiedMessage2, VerifiedMessage3,
 };
+use crate::state::{
+    ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics, ProcessingM1, ProcessingM2,
+    ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
+    WaitM3MethodSpecifics,
+};
 use lakers_shared::crypto::Cal;
 use lakers_shared::BytesMac2;
 use lakers_shared::{
     decode_plaintext_2, decode_plaintext_3, BufferMessage3, BufferPlaintext2, BytesHashLen,
     BytesMac3, BytesP256ElemLen, ConnId, Credential, CredentialKey, CredentialTransfer, EadItems,
-    IdCred, LAKEError, ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics,
-    ProcessingM1, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
-    ProcessingM3MethodSpecifics, WaitM3, WaitM3MethodSpecifics,
+    IdCred, LAKEError,
 };
 pub(crate) fn r_prepare_message_2_stat(
     state: &ProcessingM1,

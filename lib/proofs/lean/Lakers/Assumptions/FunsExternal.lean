@@ -61,3 +61,87 @@ def lake.SignatureOrMac.Insts.CoreFmtDebug.fmt
   (_ : lake.SignatureOrMac) (fmt : core.fmt.Formatter) :
   RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
   ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::InitiatorStart}::fmt] -/
+def state.InitiatorStart.Insts.CoreFmtDebug.fmt
+  (_ : state.InitiatorStart) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ResponderStart}::fmt] -/
+def state.ResponderStart.Insts.CoreFmtDebug.fmt
+  (_ : state.ResponderStart) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM1}::fmt] -/
+def state.ProcessingM1.Insts.CoreFmtDebug.fmt
+  (_ : state.ProcessingM1) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::WaitM2}::fmt] -/
+def state.WaitM2.Insts.CoreFmtDebug.fmt
+  (_ : state.WaitM2) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::WaitM3MethodSpecifics}::fmt] -/
+def state.WaitM3MethodSpecifics.Insts.CoreFmtDebug.fmt
+  (_ : state.WaitM3MethodSpecifics) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::WaitM3}::fmt] -/
+def state.WaitM3.Insts.CoreFmtDebug.fmt
+  (_ : state.WaitM3) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM2MethodSpecifics}::fmt] -/
+def state.ProcessingM2MethodSpecifics.Insts.CoreFmtDebug.fmt
+  (_ : state.ProcessingM2MethodSpecifics) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM2}::fmt] -/
+def state.ProcessingM2.Insts.CoreFmtDebug.fmt
+  (_ : state.ProcessingM2) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ParsedMessage2Details}::fmt] -/
+def state.ParsedMessage2Details.Insts.CoreFmtDebug.fmt
+  (_ : state.ParsedMessage2Details) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM3MethodSpecifics}::fmt] -/
+def state.ProcessingM3MethodSpecifics.Insts.CoreFmtDebug.fmt
+  (_ : state.ProcessingM3MethodSpecifics) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessingM3}::fmt] -/
+def state.ProcessingM3.Insts.CoreFmtDebug.fmt
+  (_ : state.ProcessingM3) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::ProcessedM3}::fmt] -/
+def state.ProcessedM3.Insts.CoreFmtDebug.fmt
+  (_ : state.ProcessedM3) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::WaitM4}::fmt] -/
+def state.WaitM4.Insts.CoreFmtDebug.fmt
+  (_ : state.WaitM4) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)
+
+/-- [lakers::state::{impl core::fmt::Debug for lakers::state::Completed}::fmt] -/
+def state.Completed.Insts.CoreFmtDebug.fmt
+  (_ : state.Completed) (fmt : core.fmt.Formatter) :
+  RustM (core.result.Result Unit core.fmt.Error × core.fmt.Formatter) :=
+  ok (core.result.Result.Ok (), fmt)

@@ -26,6 +26,8 @@ pub use lakers_shared::*;
 
 mod lake;
 pub use lake::*;
+mod state;
+pub use state::*;
 #[cfg(not(hax))]
 mod deprecated;
 #[cfg(not(hax))]

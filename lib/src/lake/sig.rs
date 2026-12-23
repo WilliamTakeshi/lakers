@@ -4,13 +4,16 @@ use super::{
     DecodedMessage2, ParsedMessage3, PreparedMessage2, PreparedMessage3, Th4Input,
     VerifiedMessage2, VerifiedMessage3,
 };
+use crate::state::{
+    ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics, ProcessingM2,
+    ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
+    WaitM3MethodSpecifics,
+};
 use lakers_shared::crypto::{sign, verify_signature, Cal, SignSecretKeyOf};
 use lakers_shared::{
     decode_plaintext_2_sig, decode_plaintext_3_sig, BufferMessage3, BufferPlaintext2,
     BufferSignature, BytesHashLen, BytesMacSig, ConnId, Credential, CredentialKey,
-    CredentialTransfer, EadItems, IdCred, LAKEError, LAKESuite, ParsedMessage2Details, ProcessedM2,
-    ProcessedM2MethodSpecifics, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
-    ProcessingM3MethodSpecifics, WaitM3, WaitM3MethodSpecifics,
+    CredentialTransfer, EadItems, IdCred, LAKEError, LAKESuite,
 };
 
 const SUITE: LAKESuite = LAKESuite::CipherSuite2;

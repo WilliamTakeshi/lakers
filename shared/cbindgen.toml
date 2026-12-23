@@ -137,6 +137,6 @@ include = [
     "LakeBuffer", "BufferKid", "BufferCred", "BufferIdCred",
     "CredentialKey", "CredentialType", "IdCred",
     "CredentialTransfer",
-    "InitiatorStart", "WaitM2", "Completed", "WaitM4",
+    "BufferSuites", "BytesP256ElemLen", "BytesHashLen", "LAKEMethod",
     "LakeInitiatorC", "LakeInitiatorWaitM2C", "LakeInitiatorProcessingM2C", "LakeInitiatorProcessedM2C", "LakeInitiatorDoneC",
 ]

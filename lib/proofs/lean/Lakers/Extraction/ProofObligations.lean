@@ -35,9 +35,9 @@ theorem
   lake.lake_exporter.spec.proof {C : Type} {Clause0_SignKey : Type}
                                (lakers_sharedcryptocalCalInst :
                                lakers_shared.crypto.cal.Cal C Clause0_SignKey)
-  (state : lakers_shared.Completed) (crypto : C) (label : Std.U8)
+  (state1 : state.Completed) (crypto : C) (label : Std.U8)
   (context : Slice Std.U8) (result : Slice Std.U8) :
-  lake.lake_exporter.spec lakers_sharedcryptocalCalInst state crypto label
+  lake.lake_exporter.spec lakers_sharedcryptocalCalInst state1 crypto label
   context result
   := by sorry
 
@@ -46,9 +46,9 @@ theorem
   lake.lake_key_update.spec.proof {C : Type} {Clause0_SignKey : Type}
                                  (lakers_sharedcryptocalCalInst :
                                  lakers_shared.crypto.cal.Cal C
-                                 Clause0_SignKey)
-  (state : lakers_shared.Completed) (crypto : C) (context : Slice Std.U8) :
-  lake.lake_key_update.spec lakers_sharedcryptocalCalInst state crypto context
+                                 Clause0_SignKey) (state1 : state.Completed)
+  (crypto : C) (context : Slice Std.U8) :
+  lake.lake_key_update.spec lakers_sharedcryptocalCalInst state1 crypto context
   := by sorry
 
 @[spec]

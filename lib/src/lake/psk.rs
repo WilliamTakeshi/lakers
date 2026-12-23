@@ -1,17 +1,19 @@
-// use defmt_or_log::trace;
 use super::{
     compute_prk_4e3m_psk, compute_salt_4e3m, compute_th_3, compute_th_4, decrypt_message_3,
     encode_ciphertext_3a, encode_plaintext_2, encode_plaintext_3, encrypt_decrypt_ciphertext_3a,
     encrypt_message_3, DecodedMessage2, ParsedMessage3, PreparedMessage2, PreparedMessage3,
     Th4Input, VerifiedMessage2, VerifiedMessage3,
 };
+use crate::state::{
+    ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics, ProcessingM2,
+    ProcessingM2MethodSpecifics, ProcessingM3, ProcessingM3MethodSpecifics, WaitM3,
+    WaitM3MethodSpecifics,
+};
 use lakers_shared::crypto::Cal;
 use lakers_shared::{
     decode_plaintext_2_psk, decode_plaintext_3_psk, parse_message_3, BufferCiphertext3,
     BufferMessage3, BufferPlaintext2, BytesHashLen, CBORDecoder, ConnId, Credential, CredentialKey,
-    CredentialTransfer, EadItems, IdCred, LAKEError, ParsedMessage2Details, ProcessedM2,
-    ProcessedM2MethodSpecifics, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
-    ProcessingM3MethodSpecifics, WaitM3, WaitM3MethodSpecifics,
+    CredentialTransfer, EadItems, IdCred, LAKEError,
 };
 
 pub(crate) fn r_prepare_message_2_psk(

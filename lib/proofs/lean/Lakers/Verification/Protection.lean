@@ -320,7 +320,7 @@ theorem
   lake.lake_exporter.spec.proof {C : Type} {Clause0_SignKey : Type}
                                (lakers_sharedcryptocalCalInst :
                                lakers_shared.crypto.cal.Cal C Clause0_SignKey)
-  (state : lakers_shared.Completed) (crypto : C) (label : Std.U8)
+  (state : state.Completed) (crypto : C) (label : Std.U8)
   (context : Slice Std.U8) (result : Slice Std.U8) :
   lake.lake_exporter.spec lakers_sharedcryptocalCalInst state crypto label
   context result := by
@@ -333,7 +333,7 @@ theorem
                                  (lakers_sharedcryptocalCalInst :
                                  lakers_shared.crypto.cal.Cal C
                                  Clause0_SignKey)
-  (state : lakers_shared.Completed) (crypto : C) (context : Slice Std.U8) :
+  (state : state.Completed) (crypto : C) (context : Slice Std.U8) :
   lake.lake_key_update.spec lakers_sharedcryptocalCalInst state crypto context := by
   unfold lake.lake_key_update.spec lake.lake_key_update
   intro hpre

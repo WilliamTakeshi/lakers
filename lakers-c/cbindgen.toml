@@ -20,10 +20,15 @@ include_guard = "LAKERS_C_H"
 includes = ["lakers_shared.h", "lakers_ead_authz.h"]
 cpp_compat = true
 
+[parse]
+parse_deps = true
+include = ["lakers"]
+
 [parse.expand]
 all_features = true
 
 [export]
 include = [
-    "CredentialC"
+    "CredentialC",
+    "InitiatorStart", "WaitM2", "Completed", "WaitM4",
 ]
