@@ -1,23 +1,28 @@
+#[cfg(doc)]
+use crate::credential_lookup_or_fetch;
 use crate::state::{
     Completed, InitiatorStart, ParsedMessage2Details, ProcessedM2, ProcessedM2MethodSpecifics,
     ProcessedM3, ProcessingM1, ProcessingM2, ProcessingM2MethodSpecifics, ProcessingM3,
     ProcessingM3MethodSpecifics, ResponderStart, WaitM2, WaitM3, WaitM3MethodSpecifics, WaitM4,
 };
-use crate::{credential_check_or_fetch, InitiatorIdentity, ResponderIdentity};
+use crate::{
+    credential_check_or_fetch, generate_connection_identifier_cbor, InitiatorIdentity,
+    ResponderIdentity,
+};
 use lakers_shared::crypto::{
-    aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, sha256_digest, Cal,
-    Sha256,
+    aes_ccm_decrypt, aes_ccm_encrypt, hkdf_expand, hkdf_extract, p256_ecdh, p256_generate_key_pair,
+    sha256_digest, supported_suites, Cal, Sha256, TryCryptoRng,
 };
 use lakers_shared::{
     decode_plaintext_4, encode_info, parse_bstr_message, parse_message_1, parse_message_2,
-    BufferCiphertext2, BufferCiphertext3, BufferCiphertext4, BufferContext, BufferMessage1,
-    BufferMessage2, BufferMessage3, BufferMessage4, BufferPlaintext2, BufferPlaintext3,
-    BufferPlaintext4, BufferPsk, BufferSignature, BytesCcmIvLen, BytesCcmKeyLen, BytesHashLen,
-    BytesMac, BytesP256ElemLen, ConnId, Credential, CredentialTransfer, EadItems, IdCred,
-    LAKEError, LAKEMethod, LakeBuffer, LakeMessageBuffer, AES_CCM_TAG_LEN, CBOR_BYTE_STRING,
-    CBOR_MAJOR_ARRAY, CBOR_MAJOR_BYTE_STRING, CBOR_MAJOR_TEXT_STRING, CBOR_UINT_1BYTE,
-    LAKE_SUPPORTED_SUITES, MAC_LENGTH_2, MAC_LENGTH_3, MAC_LENGTH_SIG, MAX_BUFFER_LEN,
-    MAX_KDF_CONTEXT_LEN, MAX_SUITES_LEN, P256_ELEM_LEN, SHA256_DIGEST_LEN,
+    prepare_suites_i, BufferCiphertext2, BufferCiphertext3, BufferCiphertext4, BufferContext,
+    BufferMessage1, BufferMessage2, BufferMessage3, BufferMessage4, BufferPlaintext2,
+    BufferPlaintext3, BufferPlaintext4, BufferPsk, BufferSignature, BytesCcmIvLen, BytesCcmKeyLen,
+    BytesHashLen, BytesMac, BytesP256ElemLen, ConnId, Credential, CredentialTransfer, EadItems,
+    IdCred, LAKEError, LAKEMethod, LAKESuite, LakeBuffer, LakeMessageBuffer, AES_CCM_TAG_LEN,
+    CBOR_BYTE_STRING, CBOR_MAJOR_ARRAY, CBOR_MAJOR_BYTE_STRING, CBOR_MAJOR_TEXT_STRING,
+    CBOR_UINT_1BYTE, LAKE_SUPPORTED_SUITES, MAC_LENGTH_2, MAC_LENGTH_3, MAC_LENGTH_SIG,
+    MAX_BUFFER_LEN, MAX_KDF_CONTEXT_LEN, MAX_SUITES_LEN, P256_ELEM_LEN, SHA256_DIGEST_LEN,
 };
 mod psk;
 mod sig;
@@ -154,6 +159,13 @@ impl Completed {
 }
 
 impl ResponderStart {
+    /// Starts a session in the role of the Responder, with a new ephemeral key pair.
+    pub fn new<C: Cal>(crypto: &mut C) -> Self {
+        let (y, g_y) = p256_generate_key_pair(crypto);
+
+        Self { y, g_y }
+    }
+
     pub fn process_message_1(
         self,
         crypto: &mut impl Cal,
@@ -197,15 +209,23 @@ impl ResponderStart {
 }
 
 impl ProcessingM1 {
-    pub fn prepare_message_2<C: Cal>(
+    /// Generates message_2.
+    ///
+    /// A `C_R` is generated if none is given.
+    pub fn prepare_message_2<C: Cal + TryCryptoRng>(
         self,
         crypto: &mut C,
         identity: &ResponderIdentity<C>,
         cred_r: Credential,
         cred_transfer: CredentialTransfer,
-        c_r: ConnId,
+        c_r: Option<ConnId>,
         ead_2: &EadItems,
     ) -> Result<(WaitM3, BufferMessage2), LAKEError> {
+        let c_r = match c_r {
+            Some(c_r) => c_r,
+            None => generate_connection_identifier_cbor(crypto),
+        };
+
         let th_2 = compute_th_2(crypto, &self.g_y, &self.h_message_1);
         let prk_2e = compute_prk_2e(crypto, &self.y, &self.g_x, &th_2)?;
 
@@ -260,6 +280,11 @@ impl ProcessingM1 {
 }
 
 impl WaitM3 {
+    /// Parse message 3, recovering `ID_CRED_I` without any credential lookup.
+    ///
+    /// Not supported for the PSK method, where it fails with `UnsupportedMethod`: resolving
+    /// `ID_CRED_PSK` requires a lookup against locally stored credentials, which this entry point
+    /// has no way to perform. Use [`Self::parse_message_3_with_credential_lookup`] instead.
     pub fn parse_message_3(
         self,
         crypto: &mut impl Cal,
@@ -289,7 +314,10 @@ impl WaitM3 {
         ))
     }
 
-    pub fn parse_message_3_with_cred_resolver<F>(
+    /// Parse message 3, using `resolve_cred_i` to find the credential of an `ID_CRED_I`.
+    ///
+    /// [`credential_lookup_or_fetch`] does this for a list of known credentials.
+    pub fn parse_message_3_with_credential_lookup<F>(
         self,
         crypto: &mut impl Cal,
         message_3: &BufferMessage3,
@@ -410,12 +438,45 @@ impl ProcessedM3 {
 }
 
 impl InitiatorStart {
-    pub fn prepare_message_1(
+    /// Starts a session in the role of the Initiator, with a new ephemeral key pair.
+    pub fn new<C: Cal>(crypto: &mut C, method: LAKEMethod, selected_suite: LAKESuite) -> Self {
+        let suites_i = prepare_suites_i(&supported_suites(), selected_suite.into()).unwrap();
+        let (x, g_x) = p256_generate_key_pair(crypto);
+
+        Self {
+            suites_i,
+            method,
+            x,
+            g_x,
+        }
+    }
+
+    pub fn compute_ephemeral_secret<C: Cal>(
+        &self,
+        crypto: &mut C,
+        g_a: &BytesP256ElemLen,
+    ) -> Result<BytesP256ElemLen, LAKEError> {
+        p256_ecdh(crypto, &self.x, g_a)
+    }
+
+    pub fn selected_cipher_suite(&self) -> u8 {
+        self.suites_i[self.suites_i.len() - 1]
+    }
+
+    /// Generates message_1.
+    ///
+    /// A `C_I` is generated if none is given.
+    pub fn prepare_message_1<C: Cal + TryCryptoRng>(
         self,
-        crypto: &mut impl Cal,
-        c_i: ConnId,
+        crypto: &mut C,
+        c_i: Option<ConnId>,
         ead_1: &EadItems,
     ) -> Result<(WaitM2, BufferMessage1), LAKEError> {
+        let c_i = match c_i {
+            Some(c_i) => c_i,
+            None => generate_connection_identifier_cbor(crypto),
+        };
+
         // Encode message_1 as a sequence of CBOR encoded data items as specified in Section 5.2.1
         let message_1 = encode_message_1(self.method, &self.suites_i, &self.g_x, c_i, &ead_1)?;
 

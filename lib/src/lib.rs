@@ -16,10 +16,7 @@
 #![cfg_attr(not(test), no_std)]
 
 use defmt_or_log::trace;
-use lakers_shared::crypto::{
-    get_random_byte, p256_ecdh, p256_generate_key_pair, supported_suites, Cal, SignSecretKeyOf,
-    TryCryptoRng,
-};
+use lakers_shared::crypto::{get_random_byte, Cal, SignSecretKeyOf, TryCryptoRng};
 #[cfg(not(hax))]
 pub use lakers_shared::Crypto as CryptoTrait;
 pub use lakers_shared::*;
@@ -177,10 +174,10 @@ impl<Crypto: Cal> LakeResponder<Crypto> {
         cred_r: Credential,
     ) -> Self {
         trace!("Initializing LakeResponder");
-        let (y, g_y) = p256_generate_key_pair(&mut crypto);
+        let state = ResponderStart::new(&mut crypto);
 
         LakeResponder {
-            state: ResponderStart { y, g_y },
+            state,
             r: identity,
             cred_r,
             crypto,
@@ -218,11 +215,6 @@ impl<Crypto: Cal> LakeResponderProcessedM1<Crypto> {
         Crypto: TryCryptoRng,
     {
         trace!("Enter prepare_message_2");
-        let c_r = match c_r {
-            Some(c_r) => c_r,
-            None => generate_connection_identifier_cbor(&mut self.crypto),
-        };
-
         match self.state.prepare_message_2(
             &mut self.crypto,
             &self.r,
@@ -283,7 +275,7 @@ impl<'a, Crypto: Cal> LakeResponderWaitM3<Crypto> {
         F: Fn(&IdCred) -> Result<Credential, LAKEError>,
     {
         trace!("Enter parse_message_3_with_credential_lookup");
-        match self.state.parse_message_3_with_cred_resolver(
+        match self.state.parse_message_3_with_credential_lookup(
             &mut self.crypto,
             message_3,
             resolve_cred_i,
@@ -369,16 +361,10 @@ impl<Crypto: Cal> LakeResponderDone<Crypto> {
 impl<'a, Crypto: Cal> LakeInitiator<Crypto> {
     pub fn new(mut crypto: Crypto, method: LAKEMethod, selected_suite: LAKESuite) -> Self {
         trace!("Initializing LakeInitiator");
-        let suites_i = prepare_suites_i(&supported_suites(), selected_suite.into()).unwrap();
-        let (x, g_x) = p256_generate_key_pair(&mut crypto);
+        let state = InitiatorStart::new(&mut crypto, method, selected_suite);
 
         LakeInitiator {
-            state: InitiatorStart {
-                x,
-                g_x,
-                method: method.into(),
-                suites_i,
-            },
+            state,
             i: None,
             cred_i: None,
             crypto,
@@ -407,11 +393,6 @@ impl<'a, Crypto: Cal> LakeInitiator<Crypto> {
         Crypto: TryCryptoRng,
     {
         trace!("Enter prepare_message_1");
-        let c_i = match c_i {
-            Some(c_i) => c_i,
-            None => generate_connection_identifier_cbor(&mut self.crypto),
-        };
-
         match self.state.prepare_message_1(&mut self.crypto, c_i, ead_1) {
             Ok((state, message_1)) => Ok((
                 LakeInitiatorWaitM2 {
@@ -430,11 +411,11 @@ impl<'a, Crypto: Cal> LakeInitiator<Crypto> {
         &mut self,
         g_a: &BytesP256ElemLen,
     ) -> Result<BytesP256ElemLen, LAKEError> {
-        p256_ecdh(&mut self.crypto, &self.state.x, g_a)
+        self.state.compute_ephemeral_secret(&mut self.crypto, g_a)
     }
 
     pub fn selected_cipher_suite(&self) -> u8 {
-        self.state.suites_i[self.state.suites_i.len() - 1]
+        self.state.selected_cipher_suite()
     }
 }
 

@@ -1,5 +1,5 @@
 use lakers::*;
-use lakers_crypto::{default_crypto, CryptoTrait};
+use lakers_crypto::default_crypto;
 use log::trace;
 use pyo3::exceptions::{PyDeprecationWarning, PyValueError};
 use pyo3::{prelude::*, types::PyBytes};
@@ -46,20 +46,11 @@ impl PyLakeInitiator {
     #[pyo3(signature = (method="statstat"))]
     fn new(method: &str) -> PyResult<Self> {
         trace!("Initializing LakeInitiator");
-        let mut crypto = default_crypto();
-        let suites_i =
-            prepare_suites_i(&crypto.supported_suites(), LAKESuite::CipherSuite2.into()).unwrap();
-        let (x, g_x) = crypto.p256_generate_key_pair();
         let method = parse_method(method)?;
 
         Ok(Self {
             cred_i: None,
-            start: InitiatorStart {
-                x,
-                g_x,
-                method,
-                suites_i,
-            },
+            start: InitiatorStart::new(&mut default_crypto(), method, LAKESuite::CipherSuite2),
             wait_m2: None,
             processing_m2: None,
             processed_m2: None,
@@ -88,9 +79,11 @@ impl PyLakeInitiator {
         ead_1: EadItems,
     ) -> PyResult<Bound<'a, PyBytes>> {
         let c_i = match c_i {
-            Some(c_i) => ConnId::from_slice(c_i.as_slice())
-                .with_cause(py, "Connection identifier C_I out of range")?,
-            None => generate_connection_identifier_cbor(&mut default_crypto()),
+            Some(c_i) => Some(
+                ConnId::from_slice(c_i.as_slice())
+                    .with_cause(py, "Connection identifier C_I out of range")?,
+            ),
+            None => None,
         };
         let ead_1 = ead_1.try_into()?;
 
@@ -307,13 +300,15 @@ impl PyLakeInitiator {
     ) -> PyResult<Bound<'a, PyBytes>> {
         let mut g_a_arr = BytesP256ElemLen::default();
         g_a_arr.copy_from_slice(&g_a[..]);
-        let secret = default_crypto().p256_ecdh(&self.start.x, &g_a_arr)?;
+        let secret = self
+            .start
+            .compute_ephemeral_secret(&mut default_crypto(), &g_a_arr)?;
         Ok(PyBytes::new(py, &secret[..]))
     }
 
     /// The cipher suite that is agreed on by the exchange.
     pub fn selected_cipher_suite(&self) -> PyResult<u8> {
-        Ok(self.start.suites_i[self.start.suites_i.len() - 1])
+        Ok(self.start.selected_cipher_suite())
     }
 }
 

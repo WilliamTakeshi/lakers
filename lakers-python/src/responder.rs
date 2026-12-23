@@ -1,5 +1,5 @@
 use lakers::*;
-use lakers_crypto::{default_crypto, CryptoTrait};
+use lakers_crypto::default_crypto;
 use log::trace;
 use pyo3::exceptions::PyDeprecationWarning;
 use pyo3::{prelude::*, types::PyBytes};
@@ -48,7 +48,6 @@ impl PyLakeResponder {
         method: Option<&str>,
     ) -> PyResult<Self> {
         trace!("Initializing LakeResponder");
-        let (y, g_y) = default_crypto().p256_generate_key_pair();
         let r = r.unwrap_or_default();
         let method = match method {
             Some(method) => parse_method(method)?,
@@ -65,7 +64,7 @@ impl PyLakeResponder {
         Ok(Self {
             r,
             cred_r,
-            start: Some(ResponderStart { y, g_y }),
+            start: Some(ResponderStart::new(&mut default_crypto())),
             processing_m1: None,
             wait_m3: None,
             processing_m3: None,
@@ -114,9 +113,11 @@ impl PyLakeResponder {
         ead_2: EadItems,
     ) -> PyResult<Bound<'a, PyBytes>> {
         let c_r = match c_r {
-            Some(c_r) => ConnId::from_slice(c_r.as_slice())
-                .with_cause(py, "Connection identifier C_R out of range")?,
-            None => generate_connection_identifier_cbor(&mut default_crypto()),
+            Some(c_r) => Some(
+                ConnId::from_slice(c_r.as_slice())
+                    .with_cause(py, "Connection identifier C_R out of range")?,
+            ),
+            None => None,
         };
         let ead_2 = ead_2.try_into()?;
         let processing_m1 = self.as_ref_processing_m1()?;

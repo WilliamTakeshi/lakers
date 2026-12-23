@@ -2,7 +2,7 @@ use lakers::{
     // LakeInitiator as LakeInitiatorRust, // alias to conflict with the C-compatible struct
     *,
 };
-use lakers_crypto::{default_crypto, CryptoTrait};
+use lakers_crypto::default_crypto;
 
 use crate::*;
 
@@ -22,17 +22,7 @@ pub struct LakeInitiator {
 
 #[no_mangle]
 pub unsafe extern "C" fn initiator_new(initiator: *mut LakeInitiator, method: LAKEMethod) -> i8 {
-    let mut crypto = default_crypto();
-    let suites_i =
-        prepare_suites_i(&crypto.supported_suites(), LAKESuite::CipherSuite2.into()).unwrap();
-    let (x, g_x) = crypto.p256_generate_key_pair();
-
-    let start = InitiatorStart {
-        x,
-        g_x,
-        suites_i,
-        method,
-    };
+    let start = InitiatorStart::new(&mut default_crypto(), method, LAKESuite::CipherSuite2);
 
     core::ptr::write(&mut (*initiator).start, start);
 
@@ -54,10 +44,10 @@ pub unsafe extern "C" fn initiator_prepare_message_1(
     let crypto = &mut default_crypto();
 
     let c_i = if c_i.is_null() {
-        generate_connection_identifier_cbor(crypto)
+        None
     } else {
         #[allow(deprecated)]
-        ConnId::from_int_raw(*c_i)
+        Some(ConnId::from_int_raw(*c_i))
     };
 
     let state = core::ptr::read(&(*initiator_c).start);
@@ -324,7 +314,7 @@ pub unsafe extern "C" fn initiator_compute_ephemeral_secret(
 
     let state = core::ptr::read(&(*initiator_c).start);
 
-    let secret = match default_crypto().p256_ecdh(&state.x, &(*g_a)) {
+    let secret = match state.compute_ephemeral_secret(&mut default_crypto(), &(*g_a)) {
         Ok(secret) => secret,
         Err(err) => return err as i8,
     };

@@ -29,7 +29,7 @@ set_option maxRecDepth 2048
 open lakers
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::PreparedMessage2}::fmt]:
-    Source: 'lib/src/lake.rs', lines 41:9-41:14
+    Source: 'lib/src/lake.rs', lines 46:9-46:14
     Visibility: public -/
 axiom lake.PreparedMessage2.Insts.CoreFmtDebug.fmt
   :
@@ -38,7 +38,7 @@ axiom lake.PreparedMessage2.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::ParsedMessage3}::fmt]:
-    Source: 'lib/src/lake.rs', lines 48:9-48:14
+    Source: 'lib/src/lake.rs', lines 53:9-53:14
     Visibility: public -/
 axiom lake.ParsedMessage3.Insts.CoreFmtDebug.fmt
   :
@@ -47,7 +47,7 @@ axiom lake.ParsedMessage3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::DecodedMessage2}::fmt]:
-    Source: 'lib/src/lake.rs', lines 55:9-55:14
+    Source: 'lib/src/lake.rs', lines 60:9-60:14
     Visibility: public -/
 axiom lake.DecodedMessage2.Insts.CoreFmtDebug.fmt
   :
@@ -56,7 +56,7 @@ axiom lake.DecodedMessage2.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::PreparedMessage3}::fmt]:
-    Source: 'lib/src/lake.rs', lines 69:9-69:14
+    Source: 'lib/src/lake.rs', lines 74:9-74:14
     Visibility: public -/
 axiom lake.PreparedMessage3.Insts.CoreFmtDebug.fmt
   :
@@ -65,7 +65,7 @@ axiom lake.PreparedMessage3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::VerifiedMessage3}::fmt]:
-    Source: 'lib/src/lake.rs', lines 74:9-74:14
+    Source: 'lib/src/lake.rs', lines 79:9-79:14
     Visibility: public -/
 axiom lake.VerifiedMessage3.Insts.CoreFmtDebug.fmt
   :
@@ -74,7 +74,7 @@ axiom lake.VerifiedMessage3.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::lake::{impl core::fmt::Debug for lakers::lake::SignatureOrMac}::fmt]:
-    Source: 'lib/src/lake.rs', lines 80:9-80:14
+    Source: 'lib/src/lake.rs', lines 85:9-85:14
     Visibility: public -/
 axiom lake.SignatureOrMac.Insts.CoreFmtDebug.fmt
   :

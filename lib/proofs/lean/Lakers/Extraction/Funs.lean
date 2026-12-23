@@ -30,7 +30,7 @@ noncomputable section
 namespace lakers
 
 /-- [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#4}<'_0, N>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 956:21-956:49 -/
+    Source: 'lib/src/lake.rs', lines 1017:21-1017:49 -/
 def
   lake.encode_bstr_header.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {N : Std.Usize} (c : lake.encode_bstr_header.closure_4 N)
@@ -40,7 +40,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#4}<'_0, N>}]
-    Source: 'lib/src/lake.rs', lines 956:21-956:49 -/
+    Source: 'lib/src/lake.rs', lines 1017:21-1017:49 -/
 @[reducible]
 def
   lake.encode_bstr_header.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -51,7 +51,7 @@ def
 }
 
 /-- [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#3}<'_0, N>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 954:31-954:59 -/
+    Source: 'lib/src/lake.rs', lines 1015:31-1015:59 -/
 def
   lake.encode_bstr_header.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {N : Std.Usize} (c : lake.encode_bstr_header.closure_3 N)
@@ -61,7 +61,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#3}<'_0, N>}]
-    Source: 'lib/src/lake.rs', lines 954:31-954:59 -/
+    Source: 'lib/src/lake.rs', lines 1015:31-1015:59 -/
 @[reducible]
 def
   lake.encode_bstr_header.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -72,7 +72,7 @@ def
 }
 
 /-- [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#2}<'_0, N>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 952:36-952:64 -/
+    Source: 'lib/src/lake.rs', lines 1013:36-1013:64 -/
 def
   lake.encode_bstr_header.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {N : Std.Usize} (c : lake.encode_bstr_header.closure_2 N)
@@ -82,7 +82,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#2}<'_0, N>}]
-    Source: 'lib/src/lake.rs', lines 952:36-952:64 -/
+    Source: 'lib/src/lake.rs', lines 1013:36-1013:64 -/
 @[reducible]
 def
   lake.encode_bstr_header.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -93,7 +93,7 @@ def
 }
 
 /-- [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#1}<'_0, N>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 951:31-951:59 -/
+    Source: 'lib/src/lake.rs', lines 1012:31-1012:59 -/
 def
   lake.encode_bstr_header.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {N : Std.Usize} (c : lake.encode_bstr_header.closure_1 N)
@@ -103,7 +103,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure#1}<'_0, N>}]
-    Source: 'lib/src/lake.rs', lines 951:31-951:59 -/
+    Source: 'lib/src/lake.rs', lines 1012:31-1012:59 -/
 @[reducible]
 def
   lake.encode_bstr_header.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -114,7 +114,7 @@ def
 }
 
 /-- [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure}<'_0, N>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 949:21-949:49 -/
+    Source: 'lib/src/lake.rs', lines 1010:21-1010:49 -/
 def
   lake.encode_bstr_header.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {N : Std.Usize} (c : lake.encode_bstr_header.closure N)
@@ -124,7 +124,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_bstr_header::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_bstr_header::{closure}<'_0, N>}]
-    Source: 'lib/src/lake.rs', lines 949:21-949:49 -/
+    Source: 'lib/src/lake.rs', lines 1010:21-1010:49 -/
 @[reducible]
 def
   lake.encode_bstr_header.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -135,7 +135,7 @@ def
 }
 
 /-- [lakers::lake::encode_bstr_header]:
-    Source: 'lib/src/lake.rs', lines 943:0-961:1 -/
+    Source: 'lib/src/lake.rs', lines 1004:0-1022:1 -/
 def lake.encode_bstr_header
   {N : Std.Usize} (buf : lakers_shared.buffer.LakeBuffer N) (len : Std.Usize) :
   RustM ((core.result.Result Unit lakers_shared.error.LAKEError) ×
@@ -236,7 +236,7 @@ def lake.encode_bstr_header
           buf)
 
 /-- [lakers::lake::{lakers::lake::SignatureOrMac}::as_slice]:
-    Source: 'lib/src/lake.rs', lines 99:4-104:5 -/
+    Source: 'lib/src/lake.rs', lines 104:4-109:5 -/
 def lake.SignatureOrMac.as_slice
   (self : lake.SignatureOrMac) : RustM (Slice Std.U8) := do
   match self with
@@ -245,7 +245,7 @@ def lake.SignatureOrMac.as_slice
     lakers_shared.buffer.LakeBuffer.as_slice signature
 
 /-- [lakers::lake::encode_plaintext_2]:
-    Source: 'lib/src/lake.rs', lines 1211:0-1239:1 -/
+    Source: 'lib/src/lake.rs', lines 1272:0-1300:1 -/
 def lake.encode_plaintext_2
   (c_r : lakers_shared.conn_id.ConnId)
   (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
@@ -331,7 +331,7 @@ def lake.encode_plaintext_2
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::compute_th_3]:
-    Source: 'lib/src/lake.rs', lines 674:0-693:1 -/
+    Source: 'lib/src/lake.rs', lines 735:0-754:1 -/
 def lake.compute_th_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -408,7 +408,7 @@ def lake.psk.r_prepare_message_2_psk
     ok (r1, crypto)
 
 /-- [lakers::lake::compute_prk_4e3m_psk]:
-    Source: 'lib/src/lake.rs', lines 1334:0-1340:1 -/
+    Source: 'lib/src/lake.rs', lines 1395:0-1401:1 -/
 def lake.compute_prk_4e3m_psk
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -420,7 +420,7 @@ def lake.compute_prk_4e3m_psk
     salt_4e3m s
 
 /-- [lakers::lake::lake_kdf]:
-    Source: 'lib/src/lake.rs', lines 748:0-758:1 -/
+    Source: 'lib/src/lake.rs', lines 809:0-819:1 -/
 def lake.lake_kdf
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -435,7 +435,7 @@ def lake.lake_kdf
     s result
 
 /-- [lakers::lake::lake_kdf_owned]:
-    Source: 'lib/src/lake.rs', lines 767:0-776:1 -/
+    Source: 'lib/src/lake.rs', lines 828:0-837:1 -/
 def lake.lake_kdf_owned
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
   (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C
@@ -451,7 +451,7 @@ def lake.lake_kdf_owned
   ok (result1, crypto1)
 
 /-- [lakers::lake::compute_salt_4e3m]:
-    Source: 'lib/src/lake.rs', lines 1311:0-1317:1 -/
+    Source: 'lib/src/lake.rs', lines 1372:0-1378:1 -/
 def lake.compute_salt_4e3m
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -463,7 +463,7 @@ def lake.compute_salt_4e3m
     5#u8 s
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_3a]: loop body 0:
-    Source: 'lib/src/lake.rs', lines 1303:4-1305:5 -/
+    Source: 'lib/src/lake.rs', lines 1364:4-1366:5 -/
 @[rust_loop_body]
 def lake.encrypt_decrypt_ciphertext_3a_loop.body
   (ciphertext_3a : lakers_shared.buffer.LakeBuffer 192#usize)
@@ -493,7 +493,7 @@ def lake.encrypt_decrypt_ciphertext_3a_loop.body
     ok (cont (iter1, result1))
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_3a]: loop 0:
-    Source: 'lib/src/lake.rs', lines 1303:4-1305:5 -/
+    Source: 'lib/src/lake.rs', lines 1364:4-1366:5 -/
 @[rust_loop]
 def lake.encrypt_decrypt_ciphertext_3a_loop
   (iter : core.ops.range.Range Std.Usize)
@@ -508,7 +508,7 @@ def lake.encrypt_decrypt_ciphertext_3a_loop
     (iter, result)
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_3a]:
-    Source: 'lib/src/lake.rs', lines 1284:0-1308:1 -/
+    Source: 'lib/src/lake.rs', lines 1345:0-1369:1 -/
 def lake.encrypt_decrypt_ciphertext_3a
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -540,7 +540,7 @@ def lake.encrypt_decrypt_ciphertext_3a
   ok (result1, crypto1)
 
 /-- [lakers::lake::compute_k_3_iv_3]:
-    Source: 'lib/src/lake.rs', lines 964:0-976:1 -/
+    Source: 'lib/src/lake.rs', lines 1025:0-1037:1 -/
 def lake.compute_k_3_iv_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -557,7 +557,7 @@ def lake.compute_k_3_iv_3
   ok ((k_3, iv_3), crypto2)
 
 /-- [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#4}<'_0>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 888:17-888:45 -/
+    Source: 'lib/src/lake.rs', lines 949:17-949:45 -/
 def
   lake.encode_enc_structure.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_enc_structure.closure_4)
@@ -567,7 +567,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#4}<'_0>}]
-    Source: 'lib/src/lake.rs', lines 888:17-888:45 -/
+    Source: 'lib/src/lake.rs', lines 949:17-949:45 -/
 @[reducible]
 def
   lake.encode_enc_structure.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -578,7 +578,7 @@ def
 }
 
 /-- [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#3}<'_0>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 882:17-882:45 -/
+    Source: 'lib/src/lake.rs', lines 943:17-943:45 -/
 def
   lake.encode_enc_structure.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_enc_structure.closure_3)
@@ -588,7 +588,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#3}<'_0>}]
-    Source: 'lib/src/lake.rs', lines 882:17-882:45 -/
+    Source: 'lib/src/lake.rs', lines 943:17-943:45 -/
 @[reducible]
 def
   lake.encode_enc_structure.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -599,7 +599,7 @@ def
 }
 
 /-- [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#2}<'_0>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 877:17-877:45 -/
+    Source: 'lib/src/lake.rs', lines 938:17-938:45 -/
 def
   lake.encode_enc_structure.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_enc_structure.closure_2)
@@ -609,7 +609,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#2}<'_0>}]
-    Source: 'lib/src/lake.rs', lines 877:17-877:45 -/
+    Source: 'lib/src/lake.rs', lines 938:17-938:45 -/
 @[reducible]
 def
   lake.encode_enc_structure.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -620,7 +620,7 @@ def
 }
 
 /-- [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#1}<'_0>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 874:17-874:45 -/
+    Source: 'lib/src/lake.rs', lines 935:17-935:45 -/
 def
   lake.encode_enc_structure.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_enc_structure.closure_1)
@@ -630,7 +630,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure#1}<'_0>}]
-    Source: 'lib/src/lake.rs', lines 874:17-874:45 -/
+    Source: 'lib/src/lake.rs', lines 935:17-935:45 -/
 @[reducible]
 def
   lake.encode_enc_structure.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -641,7 +641,7 @@ def
 }
 
 /-- [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure}<'_0>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 869:17-869:45 -/
+    Source: 'lib/src/lake.rs', lines 930:17-930:45 -/
 def
   lake.encode_enc_structure.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_enc_structure.closure)
@@ -651,7 +651,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_enc_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_enc_structure::{closure}<'_0>}]
-    Source: 'lib/src/lake.rs', lines 869:17-869:45 -/
+    Source: 'lib/src/lake.rs', lines 930:17-930:45 -/
 @[reducible]
 def
   lake.encode_enc_structure.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -662,7 +662,7 @@ def
 }
 
 /-- [lakers::lake::encode_enc_structure]:
-    Source: 'lib/src/lake.rs', lines 862:0-891:1 -/
+    Source: 'lib/src/lake.rs', lines 923:0-952:1 -/
 def lake.encode_enc_structure
   (external_aad : Slice Std.U8) :
   RustM (core.result.Result (lakers_shared.buffer.LakeBuffer 320#usize)
@@ -760,7 +760,7 @@ def lake.encode_enc_structure
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#4}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 849:25-849:53 -/
+    Source: 'lib/src/lake.rs', lines 910:25-910:53 -/
 def
   lake.build_external_aad.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.build_external_aad.closure_4)
@@ -770,7 +770,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#4}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 849:25-849:53 -/
+    Source: 'lib/src/lake.rs', lines 910:25-910:53 -/
 @[reducible]
 def
   lake.build_external_aad.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -781,7 +781,7 @@ def
 }
 
 /-- [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#3}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 847:25-847:53 -/
+    Source: 'lib/src/lake.rs', lines 908:25-908:53 -/
 def
   lake.build_external_aad.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.build_external_aad.closure_3)
@@ -791,7 +791,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#3}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 847:25-847:53 -/
+    Source: 'lib/src/lake.rs', lines 908:25-908:53 -/
 @[reducible]
 def
   lake.build_external_aad.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -802,7 +802,7 @@ def
 }
 
 /-- [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#2}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 844:25-844:53 -/
+    Source: 'lib/src/lake.rs', lines 905:25-905:53 -/
 def
   lake.build_external_aad.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.build_external_aad.closure_2)
@@ -812,7 +812,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#2}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 844:25-844:53 -/
+    Source: 'lib/src/lake.rs', lines 905:25-905:53 -/
 @[reducible]
 def
   lake.build_external_aad.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -823,7 +823,7 @@ def
 }
 
 /-- [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#1}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 840:25-840:53 -/
+    Source: 'lib/src/lake.rs', lines 901:25-901:53 -/
 def
   lake.build_external_aad.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.build_external_aad.closure_1)
@@ -833,7 +833,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 840:25-840:53 -/
+    Source: 'lib/src/lake.rs', lines 901:25-901:53 -/
 @[reducible]
 def
   lake.build_external_aad.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -844,7 +844,7 @@ def
 }
 
 /-- [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 833:25-833:53 -/
+    Source: 'lib/src/lake.rs', lines 894:25-894:53 -/
 def
   lake.build_external_aad.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.build_external_aad.closure)
@@ -854,7 +854,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::build_external_aad::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::build_external_aad::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 833:25-833:53 -/
+    Source: 'lib/src/lake.rs', lines 894:25-894:53 -/
 @[reducible]
 def
   lake.build_external_aad.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -865,7 +865,7 @@ def
 }
 
 /-- [lakers::lake::build_external_aad]:
-    Source: 'lib/src/lake.rs', lines 825:0-854:1 -/
+    Source: 'lib/src/lake.rs', lines 886:0-915:1 -/
 def lake.build_external_aad
   (th_3 : Slice Std.U8)
   (psk_fields : core.option.Option ((Slice Std.U8) × (Slice Std.U8) × (Slice
@@ -959,7 +959,7 @@ def lake.build_external_aad
         lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::decrypt_message_3]:
-    Source: 'lib/src/lake.rs', lines 1030:0-1050:1 -/
+    Source: 'lib/src/lake.rs', lines 1091:0-1111:1 -/
 def lake.decrypt_message_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -1301,7 +1301,7 @@ def lake.psk.r_parse_message_3_psk_with_cred_resolver
     ok (r1, crypto)
 
 /-- [lakers::lake::compute_th_4]:
-    Source: 'lib/src/lake.rs', lines 713:0-743:1 -/
+    Source: 'lib/src/lake.rs', lines 774:0-804:1 -/
 def lake.compute_th_4
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -1446,7 +1446,7 @@ def lake.psk.i_verify_message_2_psk
       crypto2)
 
 /-- [lakers::lake::encode_ciphertext_3a::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_ciphertext_3a::{closure}}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1252:17-1252:45 -/
+    Source: 'lib/src/lake.rs', lines 1313:17-1313:45 -/
 def
   lake.encode_ciphertext_3a.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_ciphertext_3a.closure)
@@ -1456,7 +1456,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_ciphertext_3a::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_ciphertext_3a::{closure}}]
-    Source: 'lib/src/lake.rs', lines 1252:17-1252:45 -/
+    Source: 'lib/src/lake.rs', lines 1313:17-1313:45 -/
 @[reducible]
 def
   lake.encode_ciphertext_3a.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1467,7 +1467,7 @@ def
 }
 
 /-- [lakers::lake::encode_ciphertext_3a]:
-    Source: 'lib/src/lake.rs', lines 1246:0-1255:1 -/
+    Source: 'lib/src/lake.rs', lines 1307:0-1316:1 -/
 def lake.encode_ciphertext_3a
   (ciphertext : lakers_shared.buffer.LakeBuffer 192#usize) :
   RustM (core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
@@ -1500,7 +1500,7 @@ def lake.encode_ciphertext_3a
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::encrypt_message_3::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encrypt_message_3::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6, C, Clause0_SignKey>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1023:17-1023:45 -/
+    Source: 'lib/src/lake.rs', lines 1084:17-1084:45 -/
 def
   lake.encrypt_message_3.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -1512,7 +1512,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encrypt_message_3::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encrypt_message_3::{closure}<'_0, '_1, '_2, '_3, '_4, '_5, '_6, C, Clause0_SignKey>}]
-    Source: 'lib/src/lake.rs', lines 1023:17-1023:45 -/
+    Source: 'lib/src/lake.rs', lines 1084:17-1084:45 -/
 @[reducible]
 def
   lake.encrypt_message_3.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -1526,7 +1526,7 @@ def
 }
 
 /-- [lakers::lake::encrypt_message_3]:
-    Source: 'lib/src/lake.rs', lines 999:0-1026:1 -/
+    Source: 'lib/src/lake.rs', lines 1060:0-1087:1 -/
 def lake.encrypt_message_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -1610,7 +1610,7 @@ def lake.encrypt_message_3
     ok (r1, crypto)
 
 /-- [lakers::lake::encode_plaintext_3]:
-    Source: 'lib/src/lake.rs', lines 786:0-806:1 -/
+    Source: 'lib/src/lake.rs', lines 847:0-867:1 -/
 def lake.encode_plaintext_3
   (stat_fields : core.option.Option ((Slice Std.U8) × lake.SignatureOrMac))
   (ead_3 : lakers_shared.ead.EadItems) :
@@ -2009,7 +2009,7 @@ def lake.sig.SUITE : lakers_shared.LAKESuite :=
   lakers_shared.LAKESuite.CipherSuite2
 
 /-- [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#5}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1143:17-1143:45 -/
+    Source: 'lib/src/lake.rs', lines 1204:17-1204:45 -/
 def
   lake.encode_kdf_context.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_kdf_context.closure_5)
@@ -2019,7 +2019,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#5}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 1143:17-1143:45 -/
+    Source: 'lib/src/lake.rs', lines 1204:17-1204:45 -/
 @[reducible]
 def
   lake.encode_kdf_context.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2030,7 +2030,7 @@ def
 }
 
 /-- [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#4}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1140:17-1140:45 -/
+    Source: 'lib/src/lake.rs', lines 1201:17-1201:45 -/
 def
   lake.encode_kdf_context.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_kdf_context.closure_4)
@@ -2040,7 +2040,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#4}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 1140:17-1140:45 -/
+    Source: 'lib/src/lake.rs', lines 1201:17-1201:45 -/
 @[reducible]
 def
   lake.encode_kdf_context.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2051,7 +2051,7 @@ def
 }
 
 /-- [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#3}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1137:17-1137:45 -/
+    Source: 'lib/src/lake.rs', lines 1198:17-1198:45 -/
 def
   lake.encode_kdf_context.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_kdf_context.closure_3)
@@ -2061,7 +2061,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#3}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 1137:17-1137:45 -/
+    Source: 'lib/src/lake.rs', lines 1198:17-1198:45 -/
 @[reducible]
 def
   lake.encode_kdf_context.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2072,7 +2072,7 @@ def
 }
 
 /-- [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#2}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1134:17-1134:45 -/
+    Source: 'lib/src/lake.rs', lines 1195:17-1195:45 -/
 def
   lake.encode_kdf_context.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_kdf_context.closure_2)
@@ -2082,7 +2082,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#2}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 1134:17-1134:45 -/
+    Source: 'lib/src/lake.rs', lines 1195:17-1195:45 -/
 @[reducible]
 def
   lake.encode_kdf_context.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2093,7 +2093,7 @@ def
 }
 
 /-- [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#1}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1131:17-1131:45 -/
+    Source: 'lib/src/lake.rs', lines 1192:17-1192:45 -/
 def
   lake.encode_kdf_context.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_kdf_context.closure_1)
@@ -2103,7 +2103,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure#1}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 1131:17-1131:45 -/
+    Source: 'lib/src/lake.rs', lines 1192:17-1192:45 -/
 @[reducible]
 def
   lake.encode_kdf_context.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2114,7 +2114,7 @@ def
 }
 
 /-- [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1127:21-1127:49 -/
+    Source: 'lib/src/lake.rs', lines 1188:21-1188:49 -/
 def
   lake.encode_kdf_context.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_kdf_context.closure)
@@ -2124,7 +2124,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_kdf_context::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_kdf_context::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'lib/src/lake.rs', lines 1127:21-1127:49 -/
+    Source: 'lib/src/lake.rs', lines 1188:21-1188:49 -/
 @[reducible]
 def
   lake.encode_kdf_context.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2135,7 +2135,7 @@ def
 }
 
 /-- [lakers::lake::encode_kdf_context]:
-    Source: 'lib/src/lake.rs', lines 1113:0-1149:1 -/
+    Source: 'lib/src/lake.rs', lines 1174:0-1210:1 -/
 def lake.encode_kdf_context
   (c_r : core.option.Option lakers_shared.conn_id.ConnId)
   (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
@@ -2329,7 +2329,7 @@ def lake.encode_kdf_context
         lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::compute_mac_2]:
-    Source: 'lib/src/lake.rs', lines 1181:0-1201:1 -/
+    Source: 'lib/src/lake.rs', lines 1242:0-1262:1 -/
 def lake.compute_mac_2
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
   (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C
@@ -2361,7 +2361,7 @@ def lake.compute_mac_2
     ok (r1, crypto)
 
 /-- [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#5}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 936:17-936:45 -/
+    Source: 'lib/src/lake.rs', lines 997:17-997:45 -/
 def
   lake.encode_sig_structure.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_sig_structure.closure_5)
@@ -2371,7 +2371,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#5}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'lib/src/lake.rs', lines 936:17-936:45 -/
+    Source: 'lib/src/lake.rs', lines 997:17-997:45 -/
 @[reducible]
 def
   lake.encode_sig_structure.closure_5.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2382,7 +2382,7 @@ def
 }
 
 /-- [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#4}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 931:17-931:45 -/
+    Source: 'lib/src/lake.rs', lines 992:17-992:45 -/
 def
   lake.encode_sig_structure.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_sig_structure.closure_4)
@@ -2392,7 +2392,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#4}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'lib/src/lake.rs', lines 931:17-931:45 -/
+    Source: 'lib/src/lake.rs', lines 992:17-992:45 -/
 @[reducible]
 def
   lake.encode_sig_structure.closure_4.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2403,7 +2403,7 @@ def
 }
 
 /-- [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#3}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 925:17-925:45 -/
+    Source: 'lib/src/lake.rs', lines 986:17-986:45 -/
 def
   lake.encode_sig_structure.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_sig_structure.closure_3)
@@ -2413,7 +2413,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#3}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'lib/src/lake.rs', lines 925:17-925:45 -/
+    Source: 'lib/src/lake.rs', lines 986:17-986:45 -/
 @[reducible]
 def
   lake.encode_sig_structure.closure_3.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2424,7 +2424,7 @@ def
 }
 
 /-- [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#2}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 920:17-920:45 -/
+    Source: 'lib/src/lake.rs', lines 981:17-981:45 -/
 def
   lake.encode_sig_structure.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_sig_structure.closure_2)
@@ -2434,7 +2434,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#2}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'lib/src/lake.rs', lines 920:17-920:45 -/
+    Source: 'lib/src/lake.rs', lines 981:17-981:45 -/
 @[reducible]
 def
   lake.encode_sig_structure.closure_2.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2445,7 +2445,7 @@ def
 }
 
 /-- [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#1}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 917:17-917:45 -/
+    Source: 'lib/src/lake.rs', lines 978:17-978:45 -/
 def
   lake.encode_sig_structure.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_sig_structure.closure_1)
@@ -2455,7 +2455,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure#1}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'lib/src/lake.rs', lines 917:17-917:45 -/
+    Source: 'lib/src/lake.rs', lines 978:17-978:45 -/
 @[reducible]
 def
   lake.encode_sig_structure.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2466,7 +2466,7 @@ def
 }
 
 /-- [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure}<'_0, '_1, '_2, '_3, '_4>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 913:17-913:45 -/
+    Source: 'lib/src/lake.rs', lines 974:17-974:45 -/
 def
   lake.encode_sig_structure.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_sig_structure.closure)
@@ -2476,7 +2476,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_sig_structure::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_sig_structure::{closure}<'_0, '_1, '_2, '_3, '_4>}]
-    Source: 'lib/src/lake.rs', lines 913:17-913:45 -/
+    Source: 'lib/src/lake.rs', lines 974:17-974:45 -/
 @[reducible]
 def
   lake.encode_sig_structure.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -2487,7 +2487,7 @@ def
 }
 
 /-- [lakers::lake::SIGNATURE1]
-    Source: 'lib/src/lake.rs', lines 893:0-893:40 -/
+    Source: 'lib/src/lake.rs', lines 954:0-954:40 -/
 @[global_simps, irreducible]
 def lake.SIGNATURE1 : RustM (Slice Std.U8) :=
   core.array.Array.as_slice
@@ -2497,7 +2497,7 @@ def lake.SIGNATURE1 : RustM (Slice Std.U8) :=
       ])
 
 /-- [lakers::lake::encode_sig_structure]:
-    Source: 'lib/src/lake.rs', lines 902:0-939:1 -/
+    Source: 'lib/src/lake.rs', lines 963:0-1000:1 -/
 def lake.encode_sig_structure
   (id_cred : Slice Std.U8) (th : Array Std.U8 32#usize) (cred : Slice Std.U8)
   (ead : lakers_shared.ead.EadItems) (mac : Slice Std.U8) :
@@ -2644,7 +2644,7 @@ def lake.encode_sig_structure
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::{impl core::convert::From<lakers_shared::buffer::LakeBuffer<64usize>> for lakers::lake::SignatureOrMac}::from]:
-    Source: 'lib/src/lake.rs', lines 113:4-115:5
+    Source: 'lib/src/lake.rs', lines 118:4-120:5
     Visibility: public -/
 def lake.SignatureOrMac.Insts.CoreConvertFromLakeBuffer64.from
   (value : lakers_shared.buffer.LakeBuffer 64#usize) :
@@ -2653,7 +2653,7 @@ def lake.SignatureOrMac.Insts.CoreConvertFromLakeBuffer64.from
   ok (lake.SignatureOrMac.Signature value)
 
 /-- Trait implementation: [lakers::lake::{impl core::convert::From<lakers_shared::buffer::LakeBuffer<64usize>> for lakers::lake::SignatureOrMac}]
-    Source: 'lib/src/lake.rs', lines 112:0-116:1 -/
+    Source: 'lib/src/lake.rs', lines 117:0-121:1 -/
 @[reducible]
 def lake.SignatureOrMac.Insts.CoreConvertFromLakeBuffer64 : core.convert.From
   lake.SignatureOrMac (lakers_shared.buffer.LakeBuffer 64#usize) := {
@@ -2869,7 +2869,7 @@ def lake.sig.r_parse_message_3_sig
     ok (r1, crypto1)
 
 /-- [lakers::lake::compute_mac_3]:
-    Source: 'lib/src/lake.rs', lines 1153:0-1177:1 -/
+    Source: 'lib/src/lake.rs', lines 1214:0-1238:1 -/
 def lake.compute_mac_3
   {C : Type} {Clause0_SignKey : Type} (N : Std.Usize)
   (lakers_sharedcryptocalCalInst : lakers_shared.crypto.cal.Cal C
@@ -3254,7 +3254,7 @@ def lake.sig.i_prepare_message_3_sig
       crypto)
 
 /-- [lakers::lake::compute_prk_3e2m]:
-    Source: 'lib/src/lake.rs', lines 1352:0-1362:1 -/
+    Source: 'lib/src/lake.rs', lines 1413:0-1423:1 -/
 def lake.compute_prk_3e2m
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -3282,7 +3282,7 @@ def lake.compute_prk_3e2m
     ok (r1, crypto1)
 
 /-- [lakers::lake::compute_salt_3e2m]:
-    Source: 'lib/src/lake.rs', lines 1343:0-1349:1 -/
+    Source: 'lib/src/lake.rs', lines 1404:0-1410:1 -/
 def lake.compute_salt_3e2m
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -3294,14 +3294,14 @@ def lake.compute_salt_3e2m
     s
 
 /-- [lakers::lake::{impl core::convert::From<[u8; 8usize]> for lakers::lake::SignatureOrMac}::from]:
-    Source: 'lib/src/lake.rs', lines 108:4-110:5
+    Source: 'lib/src/lake.rs', lines 113:4-115:5
     Visibility: public -/
 def lake.SignatureOrMac.Insts.CoreConvertFromArrayU88.from
   (value : Array Std.U8 8#usize) : RustM lake.SignatureOrMac := do
   ok (lake.SignatureOrMac.Mac value)
 
 /-- Trait implementation: [lakers::lake::{impl core::convert::From<[u8; 8usize]> for lakers::lake::SignatureOrMac}]
-    Source: 'lib/src/lake.rs', lines 107:0-111:1 -/
+    Source: 'lib/src/lake.rs', lines 112:0-116:1 -/
 @[reducible]
 def lake.SignatureOrMac.Insts.CoreConvertFromArrayU88 : core.convert.From
   lake.SignatureOrMac (Array Std.U8 8#usize) := {
@@ -3483,7 +3483,7 @@ def lake.stat.r_parse_message_3_stat
     ok (r1, crypto1)
 
 /-- [lakers::lake::compute_prk_4e3m]:
-    Source: 'lib/src/lake.rs', lines 1320:0-1330:1 -/
+    Source: 'lib/src/lake.rs', lines 1381:0-1391:1 -/
 def lake.compute_prk_4e3m
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -3805,7 +3805,7 @@ def lake.stat.i_prepare_message_3_stat
       ok (r1, crypto)
 
 /-- Trait implementation: [lakers::lake::{impl core::fmt::Debug for lakers::lake::PreparedMessage2}]
-    Source: 'lib/src/lake.rs', lines 41:9-41:14 -/
+    Source: 'lib/src/lake.rs', lines 46:9-46:14 -/
 @[reducible]
 def lake.PreparedMessage2.Insts.CoreFmtDebug : core.fmt.Debug
   lake.PreparedMessage2 := {
@@ -3813,7 +3813,7 @@ def lake.PreparedMessage2.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [lakers::lake::{impl core::fmt::Debug for lakers::lake::ParsedMessage3}]
-    Source: 'lib/src/lake.rs', lines 48:9-48:14 -/
+    Source: 'lib/src/lake.rs', lines 53:9-53:14 -/
 @[reducible]
 def lake.ParsedMessage3.Insts.CoreFmtDebug : core.fmt.Debug lake.ParsedMessage3
   := {
@@ -3821,7 +3821,7 @@ def lake.ParsedMessage3.Insts.CoreFmtDebug : core.fmt.Debug lake.ParsedMessage3
 }
 
 /-- Trait implementation: [lakers::lake::{impl core::fmt::Debug for lakers::lake::DecodedMessage2}]
-    Source: 'lib/src/lake.rs', lines 55:9-55:14 -/
+    Source: 'lib/src/lake.rs', lines 60:9-60:14 -/
 @[reducible]
 def lake.DecodedMessage2.Insts.CoreFmtDebug : core.fmt.Debug
   lake.DecodedMessage2 := {
@@ -3829,7 +3829,7 @@ def lake.DecodedMessage2.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [lakers::lake::{impl core::fmt::Debug for lakers::lake::PreparedMessage3}]
-    Source: 'lib/src/lake.rs', lines 69:9-69:14 -/
+    Source: 'lib/src/lake.rs', lines 74:9-74:14 -/
 @[reducible]
 def lake.PreparedMessage3.Insts.CoreFmtDebug : core.fmt.Debug
   lake.PreparedMessage3 := {
@@ -3837,7 +3837,7 @@ def lake.PreparedMessage3.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [lakers::lake::{impl core::fmt::Debug for lakers::lake::VerifiedMessage3}]
-    Source: 'lib/src/lake.rs', lines 74:9-74:14 -/
+    Source: 'lib/src/lake.rs', lines 79:9-79:14 -/
 @[reducible]
 def lake.VerifiedMessage3.Insts.CoreFmtDebug : core.fmt.Debug
   lake.VerifiedMessage3 := {
@@ -3845,7 +3845,7 @@ def lake.VerifiedMessage3.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- Trait implementation: [lakers::lake::{impl core::fmt::Debug for lakers::lake::SignatureOrMac}]
-    Source: 'lib/src/lake.rs', lines 80:9-80:14 -/
+    Source: 'lib/src/lake.rs', lines 85:9-85:14 -/
 @[reducible]
 def lake.SignatureOrMac.Insts.CoreFmtDebug : core.fmt.Debug lake.SignatureOrMac
   := {
@@ -3853,7 +3853,7 @@ def lake.SignatureOrMac.Insts.CoreFmtDebug : core.fmt.Debug lake.SignatureOrMac
 }
 
 /-- [lakers::lake::{lakers::lake::SignatureOrMac}::invariant]:
-    Source: 'lib/src/lake.rs', lines 90:4-95:5 -/
+    Source: 'lib/src/lake.rs', lines 95:4-100:5 -/
 def lake.SignatureOrMac.invariant
   (self : lake.SignatureOrMac) : RustM Bool := do
   match self with
@@ -3862,13 +3862,13 @@ def lake.SignatureOrMac.invariant
     lakers_shared.buffer.LakeBuffer.invariant signature
 
 /-- [lakers::lake::MAX_KDF_OUTPUT_LEN]
-    Source: 'lib/src/lake.rs', lines 119:0-119:58 -/
+    Source: 'lib/src/lake.rs', lines 124:0-124:58 -/
 @[global_simps, irreducible]
 def lake.MAX_KDF_OUTPUT_LEN : RustM Std.Usize :=
   255#usize * lakers_shared.consts.SHA256_DIGEST_LEN
 
 /-- [lakers::lake::{lakers::state::Completed}::lake_exporter]:
-    Source: 'lib/src/lake.rs', lines 129:4-141:5
+    Source: 'lib/src/lake.rs', lines 134:4-146:5
     Visibility: public -/
 def lake.Completed.lake_exporter
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3897,7 +3897,7 @@ def lake.Completed.lake_exporter
       ok (core.result.Result.Ok (), crypto1, result1)
 
 /-- [lakers::lake::{lakers::state::Completed}::lake_key_update]:
-    Source: 'lib/src/lake.rs', lines 145:4-153:5
+    Source: 'lib/src/lake.rs', lines 150:4-158:5
     Visibility: public -/
 def lake.Completed.lake_key_update
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3914,8 +3914,21 @@ def lake.Completed.lake_key_update
       s
   ok (a, { prk_out := a, prk_exporter := a1 }, crypto2)
 
+/-- [lakers::lake::{lakers::state::ResponderStart}::new]:
+    Source: 'lib/src/lake.rs', lines 163:4-167:5
+    Visibility: public -/
+def lake.ResponderStart.new
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C) :
+  RustM (state.ResponderStart × C)
+  := do
+  let ((y, g_y), crypto1) ←
+    lakers_shared.crypto.cal.p256_generate_key_pair
+      lakers_sharedcryptocalCalInst crypto
+  ok ({ y, g_y }, crypto1)
+
 /-- [lakers::lake::{lakers::state::ResponderStart}::process_message_1]:
-    Source: 'lib/src/lake.rs', lines 157:4-196:5
+    Source: 'lib/src/lake.rs', lines 169:4-208:5
     Visibility: public -/
 def lake.ResponderStart.process_message_1
   {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -3977,8 +3990,114 @@ def lake.ResponderStart.process_message_1
     ok (core.result.Result.Err lakers_shared.error.LAKEError.ParsingError,
       crypto)
 
+/-- [lakers::generate_connection_identifier]: loop body 0:
+    Source: 'lib/src/lib.rs', lines 574:4-576:5
+    Visibility: public -/
+@[rust_loop_body]
+def generate_connection_identifier_loop.body
+  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
+  (conn_id : Std.I8) :
+  RustM (ControlFlow (Crypto × Std.I8) (Std.I8 × Crypto))
+  := do
+  if conn_id < (-24)#i8
+  then
+    let (i, crypto1) ←
+      lakers_shared.crypto.cal.get_random_byte
+        lakers_sharedcryptocalTryCryptoRngInst crypto
+    let conn_id1 ← lift (UScalar.hcast .I8 i)
+    ok (cont (crypto1, conn_id1))
+  else
+    if conn_id > 23#i8
+    then
+      let (i, crypto1) ←
+        lakers_shared.crypto.cal.get_random_byte
+          lakers_sharedcryptocalTryCryptoRngInst crypto
+      let conn_id1 ← lift (UScalar.hcast .I8 i)
+      ok (cont (crypto1, conn_id1))
+    else ok (done (conn_id, crypto))
+
+/-- [lakers::generate_connection_identifier]: loop 0:
+    Source: 'lib/src/lib.rs', lines 574:4-576:5
+    Visibility: public -/
+@[rust_loop]
+def generate_connection_identifier_loop
+  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
+  (conn_id : Std.I8) :
+  RustM (Std.I8 × Crypto)
+  := do
+  loop
+    (fun (crypto1, conn_id1) => generate_connection_identifier_loop.body
+      lakers_sharedcryptocalTryCryptoRngInst crypto1 conn_id1)
+    (crypto, conn_id)
+
+/-- [lakers::generate_connection_identifier]:
+    Source: 'lib/src/lib.rs', lines 572:0-578:1
+    Visibility: public -/
+def generate_connection_identifier
+  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto) :
+  RustM (Std.I8 × Crypto)
+  := do
+  let (i, crypto1) ←
+    lakers_shared.crypto.cal.get_random_byte
+      lakers_sharedcryptocalTryCryptoRngInst crypto
+  let conn_id ← lift (UScalar.hcast .I8 i)
+  generate_connection_identifier_loop lakers_sharedcryptocalTryCryptoRngInst
+    crypto1 conn_id
+
+/-- [lakers::generate_connection_identifier_cbor]:
+    Source: 'lib/src/lib.rs', lines 558:0-569:1
+    Visibility: public -/
+def generate_connection_identifier_cbor
+  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto) :
+  RustM (lakers_shared.conn_id.ConnId × Crypto)
+  := do
+  let (c_i, crypto1) ←
+    generate_connection_identifier lakers_sharedcryptocalTryCryptoRngInst
+      crypto
+  let (crypto2, i) ←
+    if c_i >= 0#i8
+    then
+      if c_i <= 23#i8
+      then do
+           let i1 ← lift (IScalar.hcast .U8 c_i)
+           ok (crypto1, i1)
+      else
+        if c_i < 0#i8
+        then
+          do
+          let i1 ←
+            if c_i >= (-24)#i8
+            then
+              do
+              let i2 ← lakers_shared.consts.CBOR_NEG_INT_1BYTE_START - 1#u8
+              let i3 ← core.num.I8.unsigned_abs c_i
+              i2 + i3
+            else ok 0#u8
+          ok (crypto1, i1)
+        else ok (crypto1, 0#u8)
+    else
+      if c_i < 0#i8
+      then
+        do
+        let i1 ←
+          if c_i >= (-24)#i8
+          then
+            do
+            let i2 ← lakers_shared.consts.CBOR_NEG_INT_1BYTE_START - 1#u8
+            let i3 ← core.num.I8.unsigned_abs c_i
+            i2 + i3
+          else ok 0#u8
+        ok (crypto1, i1)
+      else ok (crypto1, 0#u8)
+  let ci ← lakers_shared.conn_id.ConnId.from_int_raw i
+  ok (ci, crypto2)
+
 /-- [lakers::lake::compute_prk_2e]:
-    Source: 'lib/src/lake.rs', lines 1365:0-1376:1 -/
+    Source: 'lib/src/lake.rs', lines 1426:0-1437:1 -/
 def lake.compute_prk_2e
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -4006,7 +4125,7 @@ def lake.compute_prk_2e
     ok (r1, crypto1)
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_2]: loop body 0:
-    Source: 'lib/src/lake.rs', lines 1276:4-1278:5 -/
+    Source: 'lib/src/lake.rs', lines 1337:4-1339:5 -/
 @[rust_loop_body]
 def lake.encrypt_decrypt_ciphertext_2_loop.body
   (ciphertext_2 : lakers_shared.buffer.LakeBuffer 192#usize)
@@ -4036,7 +4155,7 @@ def lake.encrypt_decrypt_ciphertext_2_loop.body
     ok (cont (iter1, result1))
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_2]: loop 0:
-    Source: 'lib/src/lake.rs', lines 1276:4-1278:5 -/
+    Source: 'lib/src/lake.rs', lines 1337:4-1339:5 -/
 @[rust_loop]
 def lake.encrypt_decrypt_ciphertext_2_loop
   (iter : core.ops.range.Range Std.Usize)
@@ -4051,7 +4170,7 @@ def lake.encrypt_decrypt_ciphertext_2_loop
     (iter, result)
 
 /-- [lakers::lake::encrypt_decrypt_ciphertext_2]:
-    Source: 'lib/src/lake.rs', lines 1262:0-1281:1 -/
+    Source: 'lib/src/lake.rs', lines 1323:0-1342:1 -/
 def lake.encrypt_decrypt_ciphertext_2
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -4083,7 +4202,7 @@ def lake.encrypt_decrypt_ciphertext_2
   ok (result1, crypto1)
 
 /-- [lakers::lake::compute_th_2]:
-    Source: 'lib/src/lake.rs', lines 653:0-670:1 -/
+    Source: 'lib/src/lake.rs', lines 714:0-731:1 -/
 def lake.compute_th_2
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -4129,7 +4248,7 @@ def lake.compute_th_2
     s6
 
 /-- [lakers::lake::encode_message_2::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_message_2::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 647:17-647:45 -/
+    Source: 'lib/src/lake.rs', lines 708:17-708:45 -/
 def
   lake.encode_message_2.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_message_2.closure_1)
@@ -4139,7 +4258,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_message_2::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_message_2::{closure#1}<'_0, '_1>}]
-    Source: 'lib/src/lake.rs', lines 647:17-647:45 -/
+    Source: 'lib/src/lake.rs', lines 708:17-708:45 -/
 @[reducible]
 def
   lake.encode_message_2.closure_1.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -4150,7 +4269,7 @@ def
 }
 
 /-- [lakers::lake::encode_message_2::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_message_2::{closure}<'_0, '_1>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 644:17-644:45 -/
+    Source: 'lib/src/lake.rs', lines 705:17-705:45 -/
 def
   lake.encode_message_2.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   (c : lake.encode_message_2.closure)
@@ -4160,7 +4279,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encode_message_2::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encode_message_2::{closure}<'_0, '_1>}]
-    Source: 'lib/src/lake.rs', lines 644:17-644:45 -/
+    Source: 'lib/src/lake.rs', lines 705:17-705:45 -/
 @[reducible]
 def
   lake.encode_message_2.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -4171,7 +4290,7 @@ def
 }
 
 /-- [lakers::lake::encode_message_2]:
-    Source: 'lib/src/lake.rs', lines 635:0-650:1 -/
+    Source: 'lib/src/lake.rs', lines 696:0-711:1 -/
 def lake.encode_message_2
   (g_y : Array Std.U8 32#usize)
   (ciphertext_2 : lakers_shared.buffer.LakeBuffer 192#usize) :
@@ -4220,23 +4339,35 @@ def lake.encode_message_2
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::{lakers::state::ProcessingM1}::prepare_message_2]:
-    Source: 'lib/src/lake.rs', lines 200:4-259:5
+    Source: 'lib/src/lake.rs', lines 215:4-279:5
     Visibility: public -/
 def lake.ProcessingM1.prepare_message_2
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
-  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.ProcessingM1)
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng C) (self : state.ProcessingM1)
   (crypto : C) (identity : ResponderIdentity C Clause0_SignKey)
   (cred_r : lakers_shared.cred.Credential)
   (cred_transfer : lakers_shared.CredentialTransfer)
-  (c_r : lakers_shared.conn_id.ConnId) (ead_2 : lakers_shared.ead.EadItems) :
+  (c_r : core.option.Option lakers_shared.conn_id.ConnId)
+  (ead_2 : lakers_shared.ead.EadItems) :
   RustM ((core.result.Result (state.WaitM3 × (lakers_shared.buffer.LakeBuffer
     192#usize)) lakers_shared.error.LAKEError) × C)
   := do
-  let (th_2, crypto1) ←
-    lake.compute_th_2 lakers_sharedcryptocalCalInst crypto self.g_y
+  let (crypto1, c_r1) ←
+    match c_r with
+    | core.option.Option.None =>
+      do
+      let (c_r2, crypto2) ←
+        generate_connection_identifier_cbor
+          lakers_sharedcryptocalTryCryptoRngInst crypto
+      ok (crypto2, c_r2)
+    | core.option.Option.Some c_r2 => ok (crypto, c_r2)
+  let (th_2, crypto2) ←
+    lake.compute_th_2 lakers_sharedcryptocalCalInst crypto1 self.g_y
       self.h_message_1
-  let (r, crypto2) ←
-    lake.compute_prk_2e lakers_sharedcryptocalCalInst crypto1 self.y 
+  let (r, crypto3) ←
+    lake.compute_prk_2e lakers_sharedcryptocalCalInst crypto2 self.y 
       self.g_x th_2
   let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
   match cf with
@@ -4246,11 +4377,11 @@ def lake.ProcessingM1.prepare_message_2
       match identity with
       | ResponderIdentity.StatStat _ =>
         ok (core.result.Result.Err
-          lakers_shared.error.LAKEError.MissingIdentity, crypto2)
+          lakers_shared.error.LAKEError.MissingIdentity, crypto3)
       | ResponderIdentity.SigSig r1 =>
-        let (r2, crypto3) ←
+        let (r2, crypto4) ←
           lake.sig.r_prepare_message_2_sig lakers_sharedcryptocalCalInst
-            crypto2 cred_r r1 c_r cred_transfer ead_2 th_2 val
+            crypto3 cred_r r1 c_r1 cred_transfer ead_2 th_2 val
         let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
         match cf1 with
         | core.ops.control_flow.ControlFlow.Continue val1 =>
@@ -4260,9 +4391,9 @@ def lake.ProcessingM1.prepare_message_2
             lakers_shared.buffer.LakeBuffer.fill_with_slice ct s
           core.result.Result.unwrap
             lakers_shared.buffer.LakeBufferError.Insts.CoreFmtDebug r3
-          let (ciphertext_2, crypto4) ←
+          let (ciphertext_2, crypto5) ←
             lake.encrypt_decrypt_ciphertext_2 lakers_sharedcryptocalCalInst
-              crypto3 val th_2 ct1
+              crypto4 val th_2 ct1
           let s1 ← lakers_shared.buffer.LakeBuffer.as_slice ciphertext_2
           let (r4, ct2) ←
             lakers_shared.buffer.LakeBuffer.fill_with_slice ct1 s1
@@ -4278,30 +4409,30 @@ def lake.ProcessingM1.prepare_message_2
                  y := self.y,
                  prk_3e2m := val1.prk_3e2m,
                  th_3 := val1.th_3
-               }, val2), crypto4)
+               }, val2), crypto5)
           | core.ops.control_flow.ControlFlow.Break residual =>
             let r6 ←
               core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
                 (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
                 (core.convert.From.Blanket lakers_shared.error.LAKEError)
                 residual
-            ok (r6, crypto4)
+            ok (r6, crypto5)
         | core.ops.control_flow.ControlFlow.Break residual =>
           let r3 ←
             core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
               (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
               (core.convert.From.Blanket lakers_shared.error.LAKEError)
               residual
-          ok (r3, crypto3)
+          ok (r3, crypto4)
       | ResponderIdentity.Psk =>
         ok (core.result.Result.Err
-          lakers_shared.error.LAKEError.MissingIdentity, crypto2)
+          lakers_shared.error.LAKEError.MissingIdentity, crypto3)
     | lakers_shared.LAKEMethod.StatStat =>
       match identity with
       | ResponderIdentity.StatStat r1 =>
-        let (r2, crypto3) ←
+        let (r2, crypto4) ←
           lake.stat.r_prepare_message_2_stat lakers_sharedcryptocalCalInst self
-            crypto2 cred_r r1 c_r cred_transfer ead_2 th_2 val
+            crypto3 cred_r r1 c_r1 cred_transfer ead_2 th_2 val
         let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r2
         match cf1 with
         | core.ops.control_flow.ControlFlow.Continue val1 =>
@@ -4311,9 +4442,9 @@ def lake.ProcessingM1.prepare_message_2
             lakers_shared.buffer.LakeBuffer.fill_with_slice ct s
           core.result.Result.unwrap
             lakers_shared.buffer.LakeBufferError.Insts.CoreFmtDebug r3
-          let (ciphertext_2, crypto4) ←
+          let (ciphertext_2, crypto5) ←
             lake.encrypt_decrypt_ciphertext_2 lakers_sharedcryptocalCalInst
-              crypto3 val th_2 ct1
+              crypto4 val th_2 ct1
           let s1 ← lakers_shared.buffer.LakeBuffer.as_slice ciphertext_2
           let (r4, ct2) ←
             lakers_shared.buffer.LakeBuffer.fill_with_slice ct1 s1
@@ -4329,39 +4460,39 @@ def lake.ProcessingM1.prepare_message_2
                  y := self.y,
                  prk_3e2m := val1.prk_3e2m,
                  th_3 := val1.th_3
-               }, val2), crypto4)
+               }, val2), crypto5)
           | core.ops.control_flow.ControlFlow.Break residual =>
             let r6 ←
               core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
                 (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
                 (core.convert.From.Blanket lakers_shared.error.LAKEError)
                 residual
-            ok (r6, crypto4)
+            ok (r6, crypto5)
         | core.ops.control_flow.ControlFlow.Break residual =>
           let r3 ←
             core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
               (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
               (core.convert.From.Blanket lakers_shared.error.LAKEError)
               residual
-          ok (r3, crypto3)
+          ok (r3, crypto4)
       | ResponderIdentity.SigSig _ =>
         ok (core.result.Result.Err
-          lakers_shared.error.LAKEError.MissingIdentity, crypto2)
+          lakers_shared.error.LAKEError.MissingIdentity, crypto3)
       | ResponderIdentity.Psk =>
         ok (core.result.Result.Err
-          lakers_shared.error.LAKEError.MissingIdentity, crypto2)
+          lakers_shared.error.LAKEError.MissingIdentity, crypto3)
     | lakers_shared.LAKEMethod.PSK =>
       match identity with
       | ResponderIdentity.StatStat _ =>
         ok (core.result.Result.Err
-          lakers_shared.error.LAKEError.MissingIdentity, crypto2)
+          lakers_shared.error.LAKEError.MissingIdentity, crypto3)
       | ResponderIdentity.SigSig _ =>
         ok (core.result.Result.Err
-          lakers_shared.error.LAKEError.MissingIdentity, crypto2)
+          lakers_shared.error.LAKEError.MissingIdentity, crypto3)
       | ResponderIdentity.Psk =>
-        let (r1, crypto3) ←
+        let (r1, crypto4) ←
           lake.psk.r_prepare_message_2_psk lakers_sharedcryptocalCalInst
-            crypto2 cred_r c_r ead_2 th_2 val
+            crypto3 cred_r c_r1 ead_2 th_2 val
         let cf1 ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r1
         match cf1 with
         | core.ops.control_flow.ControlFlow.Continue val1 =>
@@ -4371,9 +4502,9 @@ def lake.ProcessingM1.prepare_message_2
             lakers_shared.buffer.LakeBuffer.fill_with_slice ct s
           core.result.Result.unwrap
             lakers_shared.buffer.LakeBufferError.Insts.CoreFmtDebug r2
-          let (ciphertext_2, crypto4) ←
+          let (ciphertext_2, crypto5) ←
             lake.encrypt_decrypt_ciphertext_2 lakers_sharedcryptocalCalInst
-              crypto3 val th_2 ct1
+              crypto4 val th_2 ct1
           let s1 ← lakers_shared.buffer.LakeBuffer.as_slice ciphertext_2
           let (r3, ct2) ←
             lakers_shared.buffer.LakeBuffer.fill_with_slice ct1 s1
@@ -4389,30 +4520,30 @@ def lake.ProcessingM1.prepare_message_2
                  y := self.y,
                  prk_3e2m := val1.prk_3e2m,
                  th_3 := val1.th_3
-               }, val2), crypto4)
+               }, val2), crypto5)
           | core.ops.control_flow.ControlFlow.Break residual =>
             let r5 ←
               core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
                 (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
                 (core.convert.From.Blanket lakers_shared.error.LAKEError)
                 residual
-            ok (r5, crypto4)
+            ok (r5, crypto5)
         | core.ops.control_flow.ControlFlow.Break residual =>
           let r2 ←
             core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
               (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
               (core.convert.From.Blanket lakers_shared.error.LAKEError)
               residual
-          ok (r2, crypto3)
+          ok (r2, crypto4)
   | core.ops.control_flow.ControlFlow.Break residual =>
     let r1 ←
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
         (state.WaitM3 × (lakers_shared.buffer.LakeBuffer 192#usize))
         (core.convert.From.Blanket lakers_shared.error.LAKEError) residual
-    ok (r1, crypto2)
+    ok (r1, crypto3)
 
 /-- [lakers::lake::{lakers::state::WaitM3}::parse_message_3]:
-    Source: 'lib/src/lake.rs', lines 263:4-290:5
+    Source: 'lib/src/lake.rs', lines 288:4-315:5
     Visibility: public -/
 def lake.WaitM3.parse_message_3
   {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -4476,10 +4607,10 @@ def lake.WaitM3.parse_message_3
     ok (core.result.Result.Err lakers_shared.error.LAKEError.UnsupportedMethod,
       crypto)
 
-/-- [lakers::lake::{lakers::state::WaitM3}::parse_message_3_with_cred_resolver]:
-    Source: 'lib/src/lake.rs', lines 292:4-329:5
+/-- [lakers::lake::{lakers::state::WaitM3}::parse_message_3_with_credential_lookup]:
+    Source: 'lib/src/lake.rs', lines 320:4-357:5
     Visibility: public -/
-def lake.WaitM3.parse_message_3_with_cred_resolver
+def lake.WaitM3.parse_message_3_with_credential_lookup
   {F : Type} {T1 : Type} {Clause1_SignKey : Type}
   (coreopsfunctionFnFTupleShared0IdCredResultCredentialLAKEErrorInst :
   core.ops.function.Fn F lakers_shared.cred.IdCred (core.result.Result
@@ -4571,7 +4702,7 @@ def lake.WaitM3.parse_message_3_with_cred_resolver
       ok (r1, crypto1)
 
 /-- [lakers::lake::{lakers::state::ProcessingM3}::verify_message_3]:
-    Source: 'lib/src/lake.rs', lines 333:4-382:5
+    Source: 'lib/src/lake.rs', lines 361:4-410:5
     Visibility: public -/
 def lake.ProcessingM3.verify_message_3
   {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -4691,7 +4822,7 @@ def lake.ProcessingM3.verify_message_3
       ok (r1, crypto2)
 
 /-- [lakers::lake::encrypt_message_4::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encrypt_message_4::{closure}<'_0, '_1, '_2, '_3, C, Clause0_SignKey>}::call_once]:
-    Source: 'lib/src/lake.rs', lines 1077:17-1077:45 -/
+    Source: 'lib/src/lake.rs', lines 1138:17-1138:45 -/
 def
   lake.encrypt_message_4.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError.call_once
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -4703,7 +4834,7 @@ def
   ok lakers_shared.error.LAKEError.EncodingError
 
 /-- Trait implementation: [lakers::lake::encrypt_message_4::{impl core::ops::function::FnOnce<(lakers_shared::buffer::LakeBufferError,), lakers_shared::error::LAKEError> for lakers::lake::encrypt_message_4::{closure}<'_0, '_1, '_2, '_3, C, Clause0_SignKey>}]
-    Source: 'lib/src/lake.rs', lines 1077:17-1077:45 -/
+    Source: 'lib/src/lake.rs', lines 1138:17-1138:45 -/
 @[reducible]
 def
   lake.encrypt_message_4.closure.Insts.CoreOpsFunctionFnOnceTupleLakeBufferErrorLAKEError
@@ -4717,7 +4848,7 @@ def
 }
 
 /-- [lakers::lake::compute_k_4_iv_4]:
-    Source: 'lib/src/lake.rs', lines 979:0-994:1 -/
+    Source: 'lib/src/lake.rs', lines 1040:0-1055:1 -/
 def lake.compute_k_4_iv_4
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -4734,7 +4865,7 @@ def lake.compute_k_4_iv_4
   ok ((k_4, iv_4), crypto2)
 
 /-- [lakers::lake::encrypt_message_4]:
-    Source: 'lib/src/lake.rs', lines 1054:0-1080:1 -/
+    Source: 'lib/src/lake.rs', lines 1115:0-1141:1 -/
 def lake.encrypt_message_4
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -4804,7 +4935,7 @@ def lake.encrypt_message_4
     ok (r1, crypto)
 
 /-- [lakers::lake::encode_plaintext_4]:
-    Source: 'lib/src/lake.rs', lines 813:0-819:1 -/
+    Source: 'lib/src/lake.rs', lines 874:0-880:1 -/
 def lake.encode_plaintext_4
   (ead_4 : lakers_shared.ead.EadItems) :
   RustM (core.result.Result (lakers_shared.buffer.LakeBuffer 192#usize)
@@ -4822,7 +4953,7 @@ def lake.encode_plaintext_4
       lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::{lakers::state::ProcessedM3}::prepare_message_4]:
-    Source: 'lib/src/lake.rs', lines 386:4-402:5
+    Source: 'lib/src/lake.rs', lines 414:4-430:5
     Visibility: public -/
 def lake.ProcessedM3.prepare_message_4
   {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -4859,7 +4990,7 @@ def lake.ProcessedM3.prepare_message_4
     ok (r1, crypto)
 
 /-- [lakers::lake::{lakers::state::ProcessedM3}::completed_without_message_4]:
-    Source: 'lib/src/lake.rs', lines 404:4-409:5
+    Source: 'lib/src/lake.rs', lines 432:4-437:5
     Visibility: public -/
 def lake.ProcessedM3.completed_without_message_4
   (self : state.ProcessedM3) :
@@ -4868,8 +4999,54 @@ def lake.ProcessedM3.completed_without_message_4
   ok (core.result.Result.Ok
     { prk_out := self.prk_out, prk_exporter := self.prk_exporter })
 
+/-- [lakers::lake::{lakers::state::InitiatorStart}::new]:
+    Source: 'lib/src/lake.rs', lines 442:4-452:5
+    Visibility: public -/
+def lake.InitiatorStart.new
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
+  (method : lakers_shared.LAKEMethod)
+  (selected_suite : lakers_shared.LAKESuite) :
+  RustM (state.InitiatorStart × C)
+  := do
+  let lb ← lakers_shared.crypto.supported_suites
+  let i ←
+    core.convert.Into.Blanket.into
+      lakers_shared.U8.Insts.CoreConvertFromLAKESuite selected_suite
+  let r ← lakers_shared.crypto.prepare_suites_i lb i
+  let suites_i ←
+    core.result.Result.unwrap lakers_shared.error.LAKEError.Insts.CoreFmtDebug
+      r
+  let ((x, g_x), crypto1) ←
+    lakers_shared.crypto.cal.p256_generate_key_pair
+      lakers_sharedcryptocalCalInst crypto
+  ok ({ suites_i, method, x, g_x }, crypto1)
+
+/-- [lakers::lake::{lakers::state::InitiatorStart}::compute_ephemeral_secret]:
+    Source: 'lib/src/lake.rs', lines 454:4-460:5
+    Visibility: public -/
+def lake.InitiatorStart.compute_ephemeral_secret
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey) (self : state.InitiatorStart)
+  (crypto : C) (g_a : Array Std.U8 32#usize) :
+  RustM ((core.result.Result (Array Std.U8 32#usize)
+    lakers_shared.error.LAKEError) × C)
+  := do
+  lakers_shared.crypto.cal.p256_ecdh lakers_sharedcryptocalCalInst crypto
+    self.x g_a
+
+/-- [lakers::lake::{lakers::state::InitiatorStart}::selected_cipher_suite]:
+    Source: 'lib/src/lake.rs', lines 462:4-464:5
+    Visibility: public -/
+def lake.InitiatorStart.selected_cipher_suite
+  (self : state.InitiatorStart) : RustM Std.U8 := do
+  let i ← lakers_shared.buffer.LakeBuffer.len self.suites_i
+  let i1 ← i - 1#usize
+  lakers_shared.buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index
+    self.suites_i i1
+
 /-- [lakers::lake::encode_message_1]: loop body 0:
-    Source: 'lib/src/lake.rs', lines 610:8-617:9 -/
+    Source: 'lib/src/lake.rs', lines 671:8-678:9 -/
 @[rust_loop_body]
 def lake.encode_message_1_loop.body
   (iter : core.slice.iter.Iter Std.U8)
@@ -4901,7 +5078,7 @@ def lake.encode_message_1_loop.body
       ok (cont (iter1, output2))
 
 /-- [lakers::lake::encode_message_1]: loop 0:
-    Source: 'lib/src/lake.rs', lines 610:8-617:9 -/
+    Source: 'lib/src/lake.rs', lines 671:8-678:9 -/
 @[rust_loop]
 def lake.encode_message_1_loop
   (iter : core.slice.iter.Iter Std.U8)
@@ -4913,7 +5090,7 @@ def lake.encode_message_1_loop
     (iter, output)
 
 /-- [lakers::lake::encode_message_1]:
-    Source: 'lib/src/lake.rs', lines 586:0-628:1 -/
+    Source: 'lib/src/lake.rs', lines 647:0-689:1 -/
 def lake.encode_message_1
   (method : lakers_shared.LAKEMethod)
   (suites : lakers_shared.buffer.LakeBuffer 9#usize)
@@ -5029,35 +5206,46 @@ def lake.encode_message_1
         lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::{lakers::state::InitiatorStart}::prepare_message_1]:
-    Source: 'lib/src/lake.rs', lines 413:4-433:5
+    Source: 'lib/src/lake.rs', lines 469:4-494:5
     Visibility: public -/
 def lake.InitiatorStart.prepare_message_1
-  {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
-  lakers_shared.crypto.cal.Cal T0 Clause0_SignKey)
-  (self : state.InitiatorStart) (crypto : T0)
-  (c_i : lakers_shared.conn_id.ConnId) (ead_1 : lakers_shared.ead.EadItems) :
+  {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
+  lakers_shared.crypto.cal.Cal C Clause0_SignKey)
+  (lakers_sharedcryptocalTryCryptoRngInst :
+  lakers_shared.crypto.cal.TryCryptoRng C) (self : state.InitiatorStart)
+  (crypto : C) (c_i : core.option.Option lakers_shared.conn_id.ConnId)
+  (ead_1 : lakers_shared.ead.EadItems) :
   RustM ((core.result.Result (state.WaitM2 × (lakers_shared.buffer.LakeBuffer
-    192#usize)) lakers_shared.error.LAKEError) × T0)
+    192#usize)) lakers_shared.error.LAKEError) × C)
   := do
-  let r ← lake.encode_message_1 self.method self.suites_i self.g_x c_i ead_1
+  let (crypto1, c_i1) ←
+    match c_i with
+    | core.option.Option.None =>
+      do
+      let (c_i2, crypto2) ←
+        generate_connection_identifier_cbor
+          lakers_sharedcryptocalTryCryptoRngInst crypto
+      ok (crypto2, c_i2)
+    | core.option.Option.Some c_i2 => ok (crypto, c_i2)
+  let r ← lake.encode_message_1 self.method self.suites_i self.g_x c_i1 ead_1
   let cf ← core.result.Result.Insts.CoreOpsTry_traitTry.branch r
   match cf with
   | core.ops.control_flow.ControlFlow.Continue val =>
     let s ← lakers_shared.buffer.LakeBuffer.as_slice val
-    let (h_message_1, crypto1) ←
+    let (h_message_1, crypto2) ←
       lakers_shared.crypto.cal.sha256_digest lakers_sharedcryptocalCalInst
-        crypto s
+        crypto1 s
     ok (core.result.Result.Ok
-      ({ method := self.method, x := self.x, h_message_1 }, val), crypto1)
+      ({ method := self.method, x := self.x, h_message_1 }, val), crypto2)
   | core.ops.control_flow.ControlFlow.Break residual =>
     let r1 ←
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResultNeverE.from_residual
         (state.WaitM2 × (lakers_shared.buffer.LakeBuffer 192#usize))
         (core.convert.From.Blanket lakers_shared.error.LAKEError) residual
-    ok (r1, crypto)
+    ok (r1, crypto1)
 
 /-- [lakers::lake::{lakers::state::WaitM2}::parse_message_2]:
-    Source: 'lib/src/lake.rs', lines 437:4-469:5
+    Source: 'lib/src/lake.rs', lines 498:4-530:5
     Visibility: public -/
 def lake.WaitM2.parse_message_2
   {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5130,7 +5318,7 @@ def lake.WaitM2.parse_message_2
     ok (r1, crypto)
 
 /-- [lakers::credential_check_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 600:0-646:1
+    Source: 'lib/src/lib.rs', lines 581:0-627:1
     Visibility: public -/
 def credential_check_or_fetch
   (cred_expected : core.option.Option lakers_shared.cred.Credential)
@@ -5191,7 +5379,7 @@ def credential_check_or_fetch
         lakers_shared.error.LAKEError) residual
 
 /-- [lakers::lake::{lakers::state::ProcessingM2}::verify_message_2]:
-    Source: 'lib/src/lake.rs', lines 473:4-513:5
+    Source: 'lib/src/lake.rs', lines 534:4-574:5
     Visibility: public -/
 def lake.ProcessingM2.verify_message_2
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5323,7 +5511,7 @@ def lake.ProcessingM2.verify_message_2
       ok (r1, crypto)
 
 /-- [lakers::lake::{lakers::state::ProcessedM2<C, Clause0_SignKey>}::prepare_message_3]:
-    Source: 'lib/src/lake.rs', lines 517:4-552:5
+    Source: 'lib/src/lake.rs', lines 578:4-613:5
     Visibility: public -/
 def lake.ProcessedM2.prepare_message_3
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5446,7 +5634,7 @@ def lake.ProcessedM2.prepare_message_3
       ok (r1, crypto1)
 
 /-- [lakers::lake::decrypt_message_4]:
-    Source: 'lib/src/lake.rs', lines 1084:0-1102:1 -/
+    Source: 'lib/src/lake.rs', lines 1145:0-1163:1 -/
 def lake.decrypt_message_4
   {C : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
   lakers_shared.crypto.cal.Cal C Clause0_SignKey) (crypto : C)
@@ -5490,7 +5678,7 @@ def lake.decrypt_message_4
     ok (r1, crypto)
 
 /-- [lakers::lake::{lakers::state::WaitM4}::process_message_4]:
-    Source: 'lib/src/lake.rs', lines 556:4-571:5
+    Source: 'lib/src/lake.rs', lines 617:4-632:5
     Visibility: public -/
 def lake.WaitM4.process_message_4
   {T0 : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5526,7 +5714,7 @@ def lake.WaitM4.process_message_4
     ok (r1, crypto1)
 
 /-- [lakers::lake::{lakers::state::WaitM4}::completed_without_message_4]:
-    Source: 'lib/src/lake.rs', lines 573:4-578:5
+    Source: 'lib/src/lake.rs', lines 634:4-639:5
     Visibility: public -/
 def lake.WaitM4.completed_without_message_4
   (self : state.WaitM4) :
@@ -5536,7 +5724,7 @@ def lake.WaitM4.completed_without_message_4
     { prk_out := self.prk_out, prk_exporter := self.prk_exporter })
 
 /-- [lakers::lake::MAX_SIG_STRUCTURE_LEN]
-    Source: 'lib/src/lake.rs', lines 894:0-895:84 -/
+    Source: 'lib/src/lake.rs', lines 955:0-956:84 -/
 @[global_simps, irreducible]
 def lake.MAX_SIG_STRUCTURE_LEN : RustM Std.Usize := do
   let s ← lake.SIGNATURE1
@@ -5550,7 +5738,7 @@ def lake.MAX_SIG_STRUCTURE_LEN : RustM Std.Usize := do
   i5 + i6
 
 /-- [lakers::{lakers::LakeResponder<Crypto, Clause0_SignKey>}::new]:
-    Source: 'lib/src/lib.rs', lines 174:4-188:5
+    Source: 'lib/src/lib.rs', lines 171:4-185:5
     Visibility: public -/
 def LakeResponder.new
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5559,13 +5747,12 @@ def LakeResponder.new
   (cred_r : lakers_shared.cred.Credential) :
   RustM (LakeResponder Crypto Clause0_SignKey)
   := do
-  let ((y, g_y), crypto1) ←
-    lakers_shared.crypto.cal.p256_generate_key_pair
-      lakers_sharedcryptocalCalInst crypto
-  ok { state := { y, g_y }, r := identity, cred_r, crypto := crypto1 }
+  let (state1, crypto1) ←
+    lake.ResponderStart.new lakers_sharedcryptocalCalInst crypto
+  ok { state := state1, r := identity, cred_r, crypto := crypto1 }
 
 /-- [lakers::{lakers::LakeResponder<Crypto, Clause0_SignKey>}::process_message_1]:
-    Source: 'lib/src/lib.rs', lines 190:4-207:5
+    Source: 'lib/src/lib.rs', lines 187:4-204:5
     Visibility: public -/
 def LakeResponder.process_message_1
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5592,114 +5779,8 @@ def LakeResponder.process_message_1
       lakers_shared.conn_id.ConnId × lakers_shared.ead.EadItems)
       (core.convert.From.Blanket lakers_shared.error.LAKEError) residual
 
-/-- [lakers::generate_connection_identifier]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 593:4-595:5
-    Visibility: public -/
-@[rust_loop_body]
-def generate_connection_identifier_loop.body
-  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
-  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
-  (conn_id : Std.I8) :
-  RustM (ControlFlow (Crypto × Std.I8) (Std.I8 × Crypto))
-  := do
-  if conn_id < (-24)#i8
-  then
-    let (i, crypto1) ←
-      lakers_shared.crypto.cal.get_random_byte
-        lakers_sharedcryptocalTryCryptoRngInst crypto
-    let conn_id1 ← lift (UScalar.hcast .I8 i)
-    ok (cont (crypto1, conn_id1))
-  else
-    if conn_id > 23#i8
-    then
-      let (i, crypto1) ←
-        lakers_shared.crypto.cal.get_random_byte
-          lakers_sharedcryptocalTryCryptoRngInst crypto
-      let conn_id1 ← lift (UScalar.hcast .I8 i)
-      ok (cont (crypto1, conn_id1))
-    else ok (done (conn_id, crypto))
-
-/-- [lakers::generate_connection_identifier]: loop 0:
-    Source: 'lib/src/lib.rs', lines 593:4-595:5
-    Visibility: public -/
-@[rust_loop]
-def generate_connection_identifier_loop
-  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
-  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto)
-  (conn_id : Std.I8) :
-  RustM (Std.I8 × Crypto)
-  := do
-  loop
-    (fun (crypto1, conn_id1) => generate_connection_identifier_loop.body
-      lakers_sharedcryptocalTryCryptoRngInst crypto1 conn_id1)
-    (crypto, conn_id)
-
-/-- [lakers::generate_connection_identifier]:
-    Source: 'lib/src/lib.rs', lines 591:0-597:1
-    Visibility: public -/
-def generate_connection_identifier
-  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
-  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto) :
-  RustM (Std.I8 × Crypto)
-  := do
-  let (i, crypto1) ←
-    lakers_shared.crypto.cal.get_random_byte
-      lakers_sharedcryptocalTryCryptoRngInst crypto
-  let conn_id ← lift (UScalar.hcast .I8 i)
-  generate_connection_identifier_loop lakers_sharedcryptocalTryCryptoRngInst
-    crypto1 conn_id
-
-/-- [lakers::generate_connection_identifier_cbor]:
-    Source: 'lib/src/lib.rs', lines 577:0-588:1
-    Visibility: public -/
-def generate_connection_identifier_cbor
-  {Crypto : Type} (lakers_sharedcryptocalTryCryptoRngInst :
-  lakers_shared.crypto.cal.TryCryptoRng Crypto) (crypto : Crypto) :
-  RustM (lakers_shared.conn_id.ConnId × Crypto)
-  := do
-  let (c_i, crypto1) ←
-    generate_connection_identifier lakers_sharedcryptocalTryCryptoRngInst
-      crypto
-  let (crypto2, i) ←
-    if c_i >= 0#i8
-    then
-      if c_i <= 23#i8
-      then do
-           let i1 ← lift (IScalar.hcast .U8 c_i)
-           ok (crypto1, i1)
-      else
-        if c_i < 0#i8
-        then
-          do
-          let i1 ←
-            if c_i >= (-24)#i8
-            then
-              do
-              let i2 ← lakers_shared.consts.CBOR_NEG_INT_1BYTE_START - 1#u8
-              let i3 ← core.num.I8.unsigned_abs c_i
-              i2 + i3
-            else ok 0#u8
-          ok (crypto1, i1)
-        else ok (crypto1, 0#u8)
-    else
-      if c_i < 0#i8
-      then
-        do
-        let i1 ←
-          if c_i >= (-24)#i8
-          then
-            do
-            let i2 ← lakers_shared.consts.CBOR_NEG_INT_1BYTE_START - 1#u8
-            let i3 ← core.num.I8.unsigned_abs c_i
-            i2 + i3
-          else ok 0#u8
-        ok (crypto1, i1)
-      else ok (crypto1, 0#u8)
-  let ci ← lakers_shared.conn_id.ConnId.from_int_raw i
-  ok (ci, crypto2)
-
 /-- [lakers::{lakers::LakeResponderProcessedM1<Crypto, Clause0_SignKey>}::prepare_message_2]:
-    Source: 'lib/src/lib.rs', lines 211:4-243:5
+    Source: 'lib/src/lib.rs', lines 208:4-235:5
     Visibility: public -/
 def LakeResponderProcessedM1.prepare_message_2
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5713,18 +5794,10 @@ def LakeResponderProcessedM1.prepare_message_2
   RustM (core.result.Result ((LakeResponderWaitM3 Crypto Clause0_SignKey) ×
     (lakers_shared.buffer.LakeBuffer 192#usize)) lakers_shared.error.LAKEError)
   := do
-  let (self1, c_r1) ←
-    match c_r with
-    | core.option.Option.None =>
-      do
-      let (c_r2, t) ←
-        generate_connection_identifier_cbor
-          lakers_sharedcryptocalTryCryptoRngInst self.crypto
-      ok ({ self with crypto := t }, c_r2)
-    | core.option.Option.Some c_r2 => ok (self, c_r2)
   let (r, t) ←
     lake.ProcessingM1.prepare_message_2 lakers_sharedcryptocalCalInst
-      self1.state self1.crypto self1.r self1.cred_r cred_transfer c_r1 ead_2
+      lakers_sharedcryptocalTryCryptoRngInst self.state self.crypto self.r
+      self.cred_r cred_transfer c_r ead_2
   match r with
   | core.result.Result.Ok p =>
     let (state1, message_2) := p
@@ -5732,7 +5805,7 @@ def LakeResponderProcessedM1.prepare_message_2
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeResponderWaitM3<Crypto, Clause0_SignKey>}::parse_message_3]:
-    Source: 'lib/src/lib.rs', lines 252:4-268:5
+    Source: 'lib/src/lib.rs', lines 244:4-260:5
     Visibility: public -/
 def LakeResponderWaitM3.parse_message_3
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5754,7 +5827,7 @@ def LakeResponderWaitM3.parse_message_3
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeResponderWaitM3<Crypto, Clause0_SignKey>}::parse_message_3_with_credential_lookup]:
-    Source: 'lib/src/lib.rs', lines 277:4-301:5
+    Source: 'lib/src/lib.rs', lines 269:4-293:5
     Visibility: public -/
 def LakeResponderWaitM3.parse_message_3_with_credential_lookup
   {Crypto : Type} {F : Type} {Clause0_SignKey : Type}
@@ -5771,7 +5844,7 @@ def LakeResponderWaitM3.parse_message_3_with_credential_lookup
     lakers_shared.error.LAKEError)
   := do
   let (r, t) ←
-    lake.WaitM3.parse_message_3_with_cred_resolver
+    lake.WaitM3.parse_message_3_with_credential_lookup
       coreopsfunctionFnFTupleSharedAIdCredResultCredentialLAKEErrorInst
       lakers_sharedcryptocalCalInst self.state self.crypto message_3
       resolve_cred_i
@@ -5783,7 +5856,7 @@ def LakeResponderWaitM3.parse_message_3_with_credential_lookup
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeResponderProcessingM3<Crypto, Clause0_SignKey>}::verify_message_3]:
-    Source: 'lib/src/lib.rs', lines 305:4-320:5
+    Source: 'lib/src/lib.rs', lines 297:4-312:5
     Visibility: public -/
 def LakeResponderProcessingM3.verify_message_3
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5803,7 +5876,7 @@ def LakeResponderProcessingM3.verify_message_3
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeResponderProcessedM3<Crypto, Clause0_SignKey>}::prepare_message_4]:
-    Source: 'lib/src/lib.rs', lines 324:4-339:5
+    Source: 'lib/src/lib.rs', lines 316:4-331:5
     Visibility: public -/
 def LakeResponderProcessedM3.prepare_message_4
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5823,7 +5896,7 @@ def LakeResponderProcessedM3.prepare_message_4
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeResponderProcessedM3<Crypto, Clause0_SignKey>}::completed_without_message_4]:
-    Source: 'lib/src/lib.rs', lines 341:4-350:5
+    Source: 'lib/src/lib.rs', lines 333:4-342:5
     Visibility: public -/
 def LakeResponderProcessedM3.completed_without_message_4
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5839,7 +5912,7 @@ def LakeResponderProcessedM3.completed_without_message_4
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeResponderDone<Crypto, Clause0_SignKey>}::lake_exporter]:
-    Source: 'lib/src/lib.rs', lines 354:4-362:5
+    Source: 'lib/src/lib.rs', lines 346:4-354:5
     Visibility: public -/
 def LakeResponderDone.lake_exporter
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5855,7 +5928,7 @@ def LakeResponderDone.lake_exporter
   ok (r, { self with crypto := t }, result1)
 
 /-- [lakers::{lakers::LakeResponderDone<Crypto, Clause0_SignKey>}::lake_key_update]:
-    Source: 'lib/src/lib.rs', lines 364:4-366:5
+    Source: 'lib/src/lib.rs', lines 356:4-358:5
     Visibility: public -/
 def LakeResponderDone.lake_key_update
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5869,7 +5942,7 @@ def LakeResponderDone.lake_key_update
   ok (a, { state := c, crypto := t })
 
 /-- [lakers::{lakers::LakeInitiator<Crypto, Clause0_SignKey>}::new]:
-    Source: 'lib/src/lib.rs', lines 370:4-386:5
+    Source: 'lib/src/lib.rs', lines 362:4-372:5
     Visibility: public -/
 def LakeInitiator.new
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5878,30 +5951,19 @@ def LakeInitiator.new
   (selected_suite : lakers_shared.LAKESuite) :
   RustM (LakeInitiator Crypto Clause0_SignKey)
   := do
-  let lb ← lakers_shared.crypto.supported_suites
-  let i ←
-    core.convert.Into.Blanket.into
-      lakers_shared.U8.Insts.CoreConvertFromLAKESuite selected_suite
-  let r ← lakers_shared.crypto.prepare_suites_i lb i
-  let suites_i ←
-    core.result.Result.unwrap lakers_shared.error.LAKEError.Insts.CoreFmtDebug
-      r
-  let ((x, g_x), crypto1) ←
-    lakers_shared.crypto.cal.p256_generate_key_pair
-      lakers_sharedcryptocalCalInst crypto
-  let l ←
-    core.convert.Into.Blanket.into (core.convert.From.Blanket
-      lakers_shared.LAKEMethod) method
+  let (state1, crypto1) ←
+    lake.InitiatorStart.new lakers_sharedcryptocalCalInst crypto method
+      selected_suite
   ok
     {
-      state := { suites_i, method := l, x, g_x },
+      state := state1,
       i := core.option.Option.None,
       cred_i := core.option.Option.None,
       crypto := crypto1
     }
 
 /-- [lakers::{lakers::LakeInitiator<Crypto, Clause0_SignKey>}::set_identity]:
-    Source: 'lib/src/lib.rs', lines 388:4-399:5
+    Source: 'lib/src/lib.rs', lines 374:4-385:5
     Visibility: public -/
 def LakeInitiator.set_identity
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5933,7 +5995,7 @@ def LakeInitiator.set_identity
         })
 
 /-- [lakers::{lakers::LakeInitiator<Crypto, Clause0_SignKey>}::prepare_message_1]:
-    Source: 'lib/src/lib.rs', lines 401:4-427:5
+    Source: 'lib/src/lib.rs', lines 387:4-408:5
     Visibility: public -/
 def LakeInitiator.prepare_message_1
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5946,28 +6008,19 @@ def LakeInitiator.prepare_message_1
   RustM (core.result.Result ((LakeInitiatorWaitM2 Crypto Clause0_SignKey) ×
     (lakers_shared.buffer.LakeBuffer 192#usize)) lakers_shared.error.LAKEError)
   := do
-  let (self1, c_i1) ←
-    match c_i with
-    | core.option.Option.None =>
-      do
-      let (c_i2, t) ←
-        generate_connection_identifier_cbor
-          lakers_sharedcryptocalTryCryptoRngInst self.crypto
-      ok ({ self with crypto := t }, c_i2)
-    | core.option.Option.Some c_i2 => ok (self, c_i2)
   let (r, t) ←
     lake.InitiatorStart.prepare_message_1 lakers_sharedcryptocalCalInst
-      self1.state self1.crypto c_i1 ead_1
+      lakers_sharedcryptocalTryCryptoRngInst self.state self.crypto c_i ead_1
   match r with
   | core.result.Result.Ok p =>
     let (state1, message_1) := p
     ok (core.result.Result.Ok
-      ({ state := state1, i := self1.i, cred_i := self1.cred_i, crypto := t },
+      ({ state := state1, i := self.i, cred_i := self.cred_i, crypto := t },
       message_1))
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeInitiator<Crypto, Clause0_SignKey>}::compute_ephemeral_secret]:
-    Source: 'lib/src/lib.rs', lines 429:4-434:5
+    Source: 'lib/src/lib.rs', lines 410:4-415:5
     Visibility: public -/
 def LakeInitiator.compute_ephemeral_secret
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5977,12 +6030,12 @@ def LakeInitiator.compute_ephemeral_secret
     lakers_shared.error.LAKEError) × (LakeInitiator Crypto Clause0_SignKey))
   := do
   let (r, t) ←
-    lakers_shared.crypto.cal.p256_ecdh lakers_sharedcryptocalCalInst
-      self.crypto self.state.x g_a
+    lake.InitiatorStart.compute_ephemeral_secret lakers_sharedcryptocalCalInst
+      self.state self.crypto g_a
   ok (r, { self with crypto := t })
 
 /-- [lakers::{lakers::LakeInitiator<Crypto, Clause0_SignKey>}::selected_cipher_suite]:
-    Source: 'lib/src/lib.rs', lines 436:4-438:5
+    Source: 'lib/src/lib.rs', lines 417:4-419:5
     Visibility: public -/
 def LakeInitiator.selected_cipher_suite
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -5990,13 +6043,10 @@ def LakeInitiator.selected_cipher_suite
   (self : LakeInitiator Crypto Clause0_SignKey) :
   RustM Std.U8
   := do
-  let i ← lakers_shared.buffer.LakeBuffer.len self.state.suites_i
-  let i1 ← i - 1#usize
-  lakers_shared.buffer.LakeBuffer.Insts.CoreOpsIndexIndexUsizeU8.index
-    self.state.suites_i i1
+  lake.InitiatorStart.selected_cipher_suite self.state
 
 /-- [lakers::{lakers::LakeInitiatorWaitM2<Crypto, Clause0_SignKey>}::parse_message_2]:
-    Source: 'lib/src/lib.rs', lines 442:4-460:5
+    Source: 'lib/src/lib.rs', lines 423:4-441:5
     Visibility: public -/
 def LakeInitiatorWaitM2.parse_message_2
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6019,7 +6069,7 @@ def LakeInitiatorWaitM2.parse_message_2
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeInitiatorProcessingM2<Crypto, Clause0_SignKey>}::set_identity]:
-    Source: 'lib/src/lib.rs', lines 464:4-475:5
+    Source: 'lib/src/lib.rs', lines 445:4-456:5
     Visibility: public -/
 def LakeInitiatorProcessingM2.set_identity
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6051,7 +6101,7 @@ def LakeInitiatorProcessingM2.set_identity
         })
 
 /-- [lakers::{lakers::LakeInitiatorProcessingM2<Crypto, Clause0_SignKey>}::verify_message_2]:
-    Source: 'lib/src/lib.rs', lines 477:4-494:5
+    Source: 'lib/src/lib.rs', lines 458:4-475:5
     Visibility: public -/
 def LakeInitiatorProcessingM2.verify_message_2
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6081,7 +6131,7 @@ def LakeInitiatorProcessingM2.verify_message_2
       (core.convert.From.Blanket lakers_shared.error.LAKEError) residual
 
 /-- [lakers::{lakers::LakeInitiatorProcessedM2<Crypto, Clause0_SignKey>}::prepare_message_3]:
-    Source: 'lib/src/lib.rs', lines 498:4-528:5
+    Source: 'lib/src/lib.rs', lines 479:4-509:5
     Visibility: public -/
 def LakeInitiatorProcessedM2.prepare_message_3
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6108,7 +6158,7 @@ def LakeInitiatorProcessedM2.prepare_message_3
     | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeInitiatorWaitM4<Crypto, Clause0_SignKey>}::process_message_4]:
-    Source: 'lib/src/lib.rs', lines 532:4-547:5
+    Source: 'lib/src/lib.rs', lines 513:4-528:5
     Visibility: public -/
 def LakeInitiatorWaitM4.process_message_4
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6128,7 +6178,7 @@ def LakeInitiatorWaitM4.process_message_4
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeInitiatorWaitM4<Crypto, Clause0_SignKey>}::completed_without_message_4]:
-    Source: 'lib/src/lib.rs', lines 549:4-558:5
+    Source: 'lib/src/lib.rs', lines 530:4-539:5
     Visibility: public -/
 def LakeInitiatorWaitM4.completed_without_message_4
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6144,7 +6194,7 @@ def LakeInitiatorWaitM4.completed_without_message_4
   | core.result.Result.Err error => ok (core.result.Result.Err error)
 
 /-- [lakers::{lakers::LakeInitiatorDone<Crypto, Clause0_SignKey>}::lake_exporter]:
-    Source: 'lib/src/lib.rs', lines 562:4-570:5
+    Source: 'lib/src/lib.rs', lines 543:4-551:5
     Visibility: public -/
 def LakeInitiatorDone.lake_exporter
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6160,7 +6210,7 @@ def LakeInitiatorDone.lake_exporter
   ok (r, { self with crypto := t }, result1)
 
 /-- [lakers::{lakers::LakeInitiatorDone<Crypto, Clause0_SignKey>}::lake_key_update]:
-    Source: 'lib/src/lib.rs', lines 572:4-574:5
+    Source: 'lib/src/lib.rs', lines 553:4-555:5
     Visibility: public -/
 def LakeInitiatorDone.lake_key_update
   {Crypto : Type} {Clause0_SignKey : Type} (lakers_sharedcryptocalCalInst :
@@ -6174,7 +6224,7 @@ def LakeInitiatorDone.lake_key_update
   ok (a, { state := c, crypto := t })
 
 /-- [lakers::credential_lookup_or_fetch]: loop body 0:
-    Source: 'lib/src/lib.rs', lines 1:0-672:1
+    Source: 'lib/src/lib.rs', lines 1:0-653:1
     Visibility: public -/
 @[rust_loop_body]
 def credential_lookup_or_fetch_loop.body
@@ -6221,7 +6271,7 @@ def credential_lookup_or_fetch_loop.body
       ok (done r1)
 
 /-- [lakers::credential_lookup_or_fetch]: loop 0:
-    Source: 'lib/src/lib.rs', lines 1:0-672:1
+    Source: 'lib/src/lib.rs', lines 1:0-653:1
     Visibility: public -/
 @[rust_loop]
 def credential_lookup_or_fetch_loop
@@ -6235,7 +6285,7 @@ def credential_lookup_or_fetch_loop
     iter
 
 /-- [lakers::credential_lookup_or_fetch]:
-    Source: 'lib/src/lib.rs', lines 653:0-672:1
+    Source: 'lib/src/lib.rs', lines 634:0-653:1
     Visibility: public -/
 def credential_lookup_or_fetch
   (credentials : Slice lakers_shared.cred.Credential)
