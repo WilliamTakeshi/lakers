@@ -345,12 +345,11 @@ mod tests {
 
     fn make_ffi_initiator() -> LakeInitiator {
         LakeInitiator {
-            start: InitiatorStart {
-                suites_i: Default::default(),
-                method: LAKEMethod::StatStat,
-                x: Default::default(),
-                g_x: Default::default(),
-            },
+            start: InitiatorStart::new(
+                &mut default_crypto(),
+                LAKEMethod::StatStat,
+                LAKESuite::CipherSuite2,
+            ),
             wait_m2: WaitM2 {
                 method: LAKEMethod::StatStat,
                 x: Default::default(),

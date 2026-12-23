@@ -87,11 +87,10 @@ impl PyLakeInitiator {
         };
         let ead_1 = ead_1.try_into()?;
 
-        let start = InitiatorStart {
-            suites_i: self.start.suites_i.clone(),
-            ..self.start
-        };
-        let (state, message_1) = start.prepare_message_1(&mut default_crypto(), c_i, &ead_1)?;
+        let (state, message_1) =
+            self.start
+                .clone()
+                .prepare_message_1(&mut default_crypto(), c_i, &ead_1)?;
         self.wait_m2 = Some(state);
         Ok(PyBytes::new(py, message_1.as_slice()))
     }

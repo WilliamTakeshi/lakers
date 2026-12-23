@@ -83,7 +83,7 @@ axiom lake.SignatureOrMac.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter))
 
 /-- [lakers::state::{impl core::fmt::Debug for lakers::state::InitiatorStart}::fmt]:
-    Source: 'lib/src/state.rs', lines 4:9-4:14
+    Source: 'lib/src/state.rs', lines 4:16-4:21
     Visibility: public -/
 axiom state.InitiatorStart.Insts.CoreFmtDebug.fmt
   :

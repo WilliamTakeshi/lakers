@@ -6012,8 +6012,32 @@ def credential_lookup_or_fetch
       credentials
   credential_lookup_or_fetch_loop iter id_cred_received
 
-/-- Trait implementation: [lakers::state::{impl core::fmt::Debug for lakers::state::InitiatorStart}]
+/-- [lakers::state::{impl core::clone::Clone for lakers::state::InitiatorStart}::clone]:
+    Source: 'lib/src/state.rs', lines 4:9-4:14
+    Visibility: public -/
+def state.InitiatorStart.Insts.CoreCloneClone.clone
+  (self : state.InitiatorStart) : RustM state.InitiatorStart := do
+  let lb ←
+    lakers_shared.buffer.LakeBuffer.Insts.CoreCloneClone.clone self.suites_i
+  let l ← lakers_shared.LAKEMethod.Insts.CoreCloneClone.clone self.method
+  let a ←
+    core.Array.Insts.CoreCloneClone.clone core.U8.Insts.CoreCloneClone self.x
+  let a1 ←
+    core.Array.Insts.CoreCloneClone.clone core.U8.Insts.CoreCloneClone self.g_x
+  ok { suites_i := lb, method := l, x := a, g_x := a1 }
+
+/-- Trait implementation: [lakers::state::{impl core::clone::Clone for lakers::state::InitiatorStart}]
     Source: 'lib/src/state.rs', lines 4:9-4:14 -/
+@[reducible]
+impl_def state.InitiatorStart.Insts.CoreCloneClone : core.clone.Clone
+  state.InitiatorStart := {
+  clone := state.InitiatorStart.Insts.CoreCloneClone.clone
+  clone_from := core.clone.Clone.clone_from.default
+    state.InitiatorStart.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [lakers::state::{impl core::fmt::Debug for lakers::state::InitiatorStart}]
+    Source: 'lib/src/state.rs', lines 4:16-4:21 -/
 @[reducible]
 def state.InitiatorStart.Insts.CoreFmtDebug : core.fmt.Debug
   state.InitiatorStart := {

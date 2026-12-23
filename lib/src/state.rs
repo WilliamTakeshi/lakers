@@ -1,10 +1,10 @@
 use lakers_shared::crypto::{Cal, SignSecretKeyOf};
 use lakers_shared::*;
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 #[repr(C)]
 pub struct InitiatorStart {
-    pub suites_i: BufferSuites,
+    pub(crate) suites_i: BufferSuites,
     pub method: LAKEMethod,
     pub x: BytesP256ElemLen,   // ephemeral private key of myself
     pub g_x: BytesP256ElemLen, // ephemeral public key of myself
